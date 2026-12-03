@@ -1,182 +1,208 @@
 # Tasting core: spec
 
-3 December 2026. Covers one thing: the moment of tasting. Setup and compare are described only as far as tasting needs them. The prototype is `prototype/index.html`, a single file with no build step. The older Expo app in this repo is untouched and unused by it.
+Version 2, 3 December 2026. Covers one thing: the moment of tasting. Setup and compare are described only as far as tasting needs them. The prototype is `prototype/index.html`, a single file with no build step. The older Expo app in this repo is untouched and unused by it.
+
+**What changed from version 1.** The goal is no longer "usable without reading the screen". It is input that feels easy, natural and satisfying while you look at it. That change removed the tap-through grid and the two-in-one scale pad, and replaced them with a flavor map you drag around and separate intensity and quality controls. Faults, mouthfeel words and a QC call now have a home. Time is stored as minutes since the pour and nothing else.
 
 ## 1. How tasting works
 
-One screen, never a form. From the bottom up, in order of how often the thumb needs each thing:
+One screen with two faces, Flavor and Structure, and the same frame around both.
 
 | Zone | What it does |
 |---|---|
-| Flavor pad | A fixed 3×3 grid of the nine SCA wheel categories. Most-used, so nearest the thumb. |
-| Live line | The last mark, with a three-step strength control and a remove button. |
-| Scales | Acidity, Sweet, Body, Finish, Overall. Each button is a miniature of its own chart. |
-| Cup rail | One numbered button per cup, a table overview on the left, a typed comment on the right. |
-| Cup card | The cup number, what it is (unless blind), days off roast, the clock, and the notes so far, grouped by pass. Read often, touched rarely. |
+| Header | Cup number, what it is (unless blind), days off roast, the clock. Under it, this cup's notes as chips and its latest comment in full-size type. |
+| The middle | Flavor: the map, edge to edge. Structure: the scales. |
+| Focus bar (Flavor only) | Names the bubble at the centre of the map and where it sits in the vocabulary. Three circles, faint, medium, strong. |
+| Cup rail | One numbered button per cup, and Table. |
+| Bottom bar | Flavor or Structure, and a wide "Add a comment" field. |
 
-### Flavor: tap to narrow, flick for strength
+### The flavor map
 
-- Tap a category and a note exists at once ("fruity" is a real answer). The pad then shows that category's families in the same grid.
-- Tap a family and the same note becomes more specific. Tap a flavor and it becomes specific again, then the pad returns home.
-- To stop early, tap the cell you started from. It is under your thumb already, so "fruity, strong" is a flick and a tap in one place.
-- Strength is the direction of the touch: lift in place for medium, slide up for strong, slide down for faint. The tile previews the result before you lift, so you can change your mind mid-touch.
-- Positions never move. The outer ring of the grid runs clockwise in wheel order with Sweet in the centre, so neighbours on the grid are neighbours on the wheel. Each tile lists what sits inside it in small type, which is the learner's map of the wheel.
+One fixed map holds everything you can say about what is in the cup: 172 bubbles packed like a honeycomb.
 
-Why direction and not distance or position: it needs no reading and no haptic count. Three outcomes, three distinct movements. It also matches what the team knows, because Cropster tags descriptors low, medium or high.
+- **Drag to explore.** The map follows the thumb, glides when you let go, and settles with one bubble at the centre. Bubbles grow toward the centre and shrink toward the edges, so the eye lands where the thumb is heading. Dragging never adds a note.
+- **Neighbours are similar.** Territories meet through the flavors that connect them. Honey sits between Sweet and Floral. Dried fruit sits between Fruity and Sweet. Brown roast sits against Dark chocolate. Winey and Overripe sit between the tropical fruits and Fermented. You cross from one category to the next through what they share, which is the part a learner needs.
+- **The map never rearranges.** Positions are generated once and frozen in `prototype/flavor-map.json`. A new note may only be added in a free cell at the rim.
+- **Categories and families are bubbles too.** "Fruity" and "Berry" are real answers, with a ring to mark them as hubs. You stop at whatever level you can taste.
+- **Colour is the wheel's own.** Each bubble uses the colour the SCA wheel gives that flavor, on a pale canvas with a soft wash of the territory colour behind. All colour in the app is spent here.
 
-### Scales: one touch sets how much and how good
+Three quick ways to get a note down:
 
-Tap a scale and the pad becomes a chart. Up is more (0 to 15, the CVA intensity scale with its low, medium and high bands). Right is better (1 to 9, the CVA impression-of-quality scale). Touch, slide, lift.
+1. **Tap any bubble you can see.** It is noted at medium and glides to the centre. Change the strength or remove it in the focus bar.
+2. **Tap a strength circle** to note the centred bubble at that strength in one touch.
+3. **Find by typing.** The magnifier takes two or three letters ("rasp", "bak") and notes the match. This is the fast path until positions are learned.
 
-Two things appear on the chart while you place the mark:
+The whole-map button, or a pinch, zooms out to show every territory by name. Tap a region to dive in.
 
-- The other cups, as numbered circles. You place this cup against them, which is how cups are actually judged.
-- This cup's earlier passes, as a dotted trail. That trail is the record of how the cup changed as it cooled.
+On the map, this cup's notes wear a dark ring, thicker for stronger. Notes from an earlier pass wear a dashed ring. Tap a dashed one and it is logged again for the current pass ("still there"), so later laps are faster than the first.
 
-Overall has no "how much", so it is a single line from 1 to 9.
+### What lives on the map
 
-### Passes cost nothing
+| Kind | Shape | Count | Source |
+|---|---|---|---|
+| Flavor | Circle | 146 | The SCA wheel (9 categories, 28 families, 73 flavors) plus 36 house notes |
+| Mouthfeel | White rounded square | 15 | The CVA mouthfeel list (rough, oily, smooth, mouth-drying, metallic and their sub-words) plus Creamy, Juicy, Watery |
+| Fault | Dark hexagon, amber edge | 11 | Ten faults and a hub. See below |
 
-Every mark is stamped with seconds since the pour. One tap ("Water's on") starts the clock. The pass name is derived from the clock: dry before the pour, crust to 8 minutes, hot to 16, warm to 26, cool after. The taster never picks a pass. They can pin one if the clock has it wrong, and the mark records that it was pinned.
+**House notes** are the words your earlier version had that the wheel lacks: Lavender, Honeysuckle, Orange blossom, Hibiscus, Bergamot, Green tea, Cranberry, Blackcurrant, Apricot, Plum, Mango, Papaya, Melon, Passionfruit, Fig, Date, Lactic, Toffee, Butterscotch, Candy-like, Marshmallow, Milk chocolate, Cocoa nibs, Walnut, Pecan, Cashew, Praline, Licorice, Cardamom, Allspice, Ginger, Bread, Toast, Biscuit, Grassy and Mint. Each is flagged as a house note in the data and rolls up to a wheel family, so anything recorded still maps back to SCA vocabulary.
 
-Because the minutes are stored and the pass name is only a label, the boundaries can be changed later without touching old data.
+Two wheel names were changed to avoid a clash: the wheel's inner "Floral" family is "Flowers", and its inner "Green/Vegetative" family is "Greens".
 
-Within one pass, touching a scale again corrects the earlier mark. In a later pass it adds a new point. Earlier notes stay on the card, dimmed. Tapping one logs it again for the current pass ("still there"), which makes the second and third laps faster than the first.
+### Faults and QC: where they live, and why
 
-The cup rail puts a dot under every cup you have marked in the current pass, so you can see where you are in a lap.
+Decided now, because the map is fixed.
+
+- **Faults are on the map, as their own kind.** A taster finds a fault by tasting something, so it belongs where tasting happens. They are a different shape and colour so they are never mistaken for a flavor, and they are stored as faults, never mixed into flavor notes.
+- **The fault district sits at the bottom, between Roasted, Other and Green.** Roast faults: Baked, Underdeveloped, Quakery, Roasty, Scorched, Tipped. Age: Faded, Baggy. Those are the neighbours a fault is confused with (Baked beside Cereal and Grain, Scorched beside Burnt, Baggy beside Papery and Cardboard), so the choice between "a flavor" and "a fault" is made with both in view.
+- **Two faults sit away from the district, beside the flavor they grow out of.** Potato is next to Peapod. Over-fermented is next to Fermented.
+- **The wheel's own taints stay flavors.** Phenolic, Medicinal, Rubber, Musty, Moldy and the rest of Other are already on the wheel and stay where the wheel puts them.
+- **The QC call is not on the map.** Pass, Hold or Fail is a decision about the cup, not something tasted. It sits at the foot of the Structure page with the cup's faults listed beside it. Untouched means not called.
+
+Not included, on purpose: roast colour, moisture, weight loss, and matching against a reference profile. Those are measurements and comparisons that attach to the roast, and are in "not now".
+
+### Structure: intensity and quality are separate
+
+Acidity, Sweetness, Body and Finish each have two controls, and Overall has one.
+
+- **Intensity** is a bar, 0 to 15, with the CVA's low, medium and high bands. Touch or slide.
+- **Quality** is nine steps, 1 to 9, with the CVA's wording shown as you set it ("moderately high"). The middle step is marked.
+- **Each can be set without the other, and each can be cleared.** Untouched reads "not rated" and is stored as nothing. No default is ever recorded.
+- Other cups appear as small numbered tags on each control, so a cup is placed against the table. This cup's value from an earlier pass shows as a dashed ghost, which is the record of how it changed as it cooled.
+
+### Time
+
+- Every mark stores the clock time and **minutes since the pour**, to a tenth. That is the record.
+- One tap on "Start pour" starts the clock. Notes made before the pour are kept and get a negative minute once the pour is set.
+- Pass names (Dry, Crust from 0, Hot from 8, Warm from 16, Cool from 26) are worked out from the minutes when displaying. They are never stored on a mark. Changing the boundaries later changes how old data is grouped, and loses nothing.
+- If the pour time was wrong, shift it by a minute at a time. Every mark's minutes follow.
+- There is no pass picker and no pinning.
+
+### Comments
+
+- One wide field in the bottom bar. It opens as a large card at the top of the screen, above the keyboard, in 20 point type.
+- Type or use the keyboard's microphone.
+- If the bubble at the centre of the map is one of this cup's notes, the card offers "The whole cup" or that note. That is the nuance: "more like dulce de leche now" can hang on Caramelized.
+- The latest comment shows in the header in full. All of them show in the cup's record, where a tap edits or deletes.
 
 ### Provisional until submitted
 
-Any mark can be changed or removed until the taster submits. Notes keep the order they were made in.
+Any mark can be changed or removed until the taster submits. After submitting, the tasting is locked until it is reopened.
 
-## 2. What is captured, and what I cut
+## 2. What is captured, against the CVA
 
-The default set comes from the CVA descriptive and affective forms. Sources for the CVA details are in section 8; I could not read the SCA documents directly, so treat the exact wording as unconfirmed.
+The CVA details are from secondary sources (section 7). Treat exact wording as unconfirmed.
 
 | CVA has | This design | Why |
 |---|---|---|
-| Intensity 0 to 15 for seven sections | Kept for acidity, sweetness, mouthfeel (called Body) and aftertaste (called Finish) | These four are the ones a working table argues about. |
-| Fragrance, aroma and flavor intensity | Cut as scales | The notes carry it. A note made before the pour is fragrance, during the crust is aroma, after is flavor, and each has a strength. The clock sorts them for free. |
-| Flavor descriptors, check up to 5, two levels deep | Replaced by the full three-level wheel, any number, each with strength, in order | Richer and faster than ticking boxes. Rolls up to the CVA categories exactly, since they are the wheel's top two levels. |
-| Quality 1 to 9 for eight sections | Kept for the four scales and overall | Quality comes free with the same touch as intensity. Rating fragrance, aroma and flavor quality separately on every pass is the form pulling attention off the cup. |
-| A score out of 100 | Not calculated | The formula needs all eight quality ratings and five cups per coffee. With fewer it is not a CVA score, and showing one would mislead. See the note below. |
-| Main tastes (up to 2) | Cut | Sour and sweet are scales. Bitter and salty are on the wheel under Other, Chemical. |
-| Mouthfeel words (rough, oily, smooth, mouth-drying, metallic; up to 2) | Cut from the prototype | Typed comment for now. This is the cut I am least sure of, because "silky" and "syrupy" are product-copy words. If you find yourself typing them, they earn a place. |
-| Non-uniform and defective cup counts | Cut | They assume five cups per coffee. Your tables have one or two. A taint is a note. |
-| One rating per section for the whole session | Replaced by a rating per pass | CVA asks for at least three rounds as the coffee cools but records one number. Keeping each round is the addition that shows which coffees hold up. |
-| Positive or negative per descriptor (Cropster) | Cut | Most descriptors announce their own direction. Worth adding if the team uses it today. |
+| Intensity 0 to 15 for seven sections | Kept for acidity, sweetness, mouthfeel (Body) and aftertaste (Finish) | The four a working table argues about. |
+| Fragrance, aroma and flavor intensity | Cut as scales | The notes carry it. A note before the pour is fragrance, during the crust is aroma, after is flavor, and each has a strength. The clock sorts them. Adding them back is one line each. |
+| Quality 1 to 9 for eight sections | Kept for the four scales and Overall, each separate from intensity | As on the CVA and in Cropster. |
+| Flavor descriptors, up to 5, two levels | The full map, any number, each with strength, in order | Rolls up to the CVA categories, since they are the wheel's top two levels. |
+| Mouthfeel words, up to 2 | On the map, any number | "Silky" and "syrupy" are product-copy words. |
+| Main tastes, up to 2 | Cut | Sour and sweet are scales. Bitter and salty are on the map. |
+| Non-uniform and defective cup counts | Replaced by fault notes and the QC call | The counts assume five cups per coffee. Your tables have one or two. |
+| A score out of 100 | Not calculated | Needs all eight quality ratings and five cups. See the trap below. |
+| One rating per section per session | A rating per pass | Keeps how the cup changed. |
+| Positive or negative per descriptor (Cropster) | Cut | Faults now carry the negative case. |
 
-**A trap to avoid later.** If a CVA score is ever added, an unfinished sheet must show no score. In the formula, eight untouched ratings left at the midpoint produce 79, which looks like a result. And CVA scores are not interchangeable with 2004-form scores, so they must never share a field.
+**A trap to avoid later.** If a CVA score is ever added, an unfinished sheet must show no score. In the formula, eight ratings left at the midpoint give 79, which looks like a result. "Not rated" being stored as nothing is what protects against this. CVA scores are also not interchangeable with 2004-form scores and must never share a field.
 
-## 3. Approaches I considered for flavor
+## 3. Setup, at the depth it needs
 
-1. **Fixed grid, tap to narrow, flick for strength.** Built. Large targets, works with a wet thumb, learnable as a sequence of positions, and the narrowing teaches the wheel.
-2. **One continuous stroke** (press a category, slide out to a family, on to a flavor, lift). Faster for an expert in theory. A wet thumb that loses contact mid-stroke commits the wrong level, and the labels open under the thumb where a learner cannot read them.
-3. **A map in the manner of How We Feel**, where the place you touch sets both the flavor and its strength. This is what you pictured. With nine categories it needs each region to hold several strength bands, which makes each band too small to hit without looking. It also leans on haptics to confirm where you are, and the web cannot provide them on iPhone.
-
-Where I landed differently from you: I kept the "one touch, two values" idea but moved it to the scales, where there really are two independent axes (how much, how good). For flavor I used direction. If the grid feels flat in the hand, approach 3 is the one to revisit once haptics are available in a native build.
-
-## 4. Setup, at the depth it needs
-
-- A table is a number of cups. That alone is enough to start.
+- A table is a number of cups. New table asks only "how many".
 - Each cup may have a name, one or more roast numbers (several for a blend), and a roast date. All optional.
-- **Days off roast** is roast date against table date. In the real app the roast number should bring its date with it, from a list of roasts imported from wherever roasts are logged, so nobody types a date. The prototype takes the date by hand.
-- **Blind** hides names on the tasting screen until someone reveals them. In the real app the person who sets the table is the only one whose phone holds the names before the reveal.
-- Whoever sets the table shares it with a code or a link. Everyone else joins and gets the same cups. The pour time is part of the table, so one person taps "Water's on" and the others inherit it when they join, or tap it themselves.
+- **Days off roast** is roast date against today. In the real app the roast number should bring its date with it from wherever roasts are logged. The prototype takes the date by hand.
+- **Blind** hides names until someone reveals them.
+- Whoever sets the table shares it with a code or link, and the pour time travels with it. Not built.
 
-## 5. Compare, at the depth it needs
+## 4. Compare, at the depth it needs
 
-- Each taster's log is their own list of marks. Nobody edits anyone else's. Combining a table is therefore a plain merge with nothing to reconcile, and it does not need to be live.
-- The same views work for one taster or many: per cup, the notes by pass with how many people said each, and each scale as a cloud of points on the same chart used for capture.
-- Per cup across passes: the trail. This is where "holds up" and "falls apart" become visible.
-- The output for labels and copy is the merged note list per cup, in order, with strengths.
+- Each taster's log is their own list of marks. Nobody edits anyone else's. Combining a table is a plain merge with nothing to reconcile, and does not need to be live.
+- Per cup: notes by pass with how many people said each, faults and QC calls side by side, each scale as a spread of values.
+- The output for labels and copy is the merged note list per cup, in order, with strengths and comments. "Copy summary" in the prototype is the single-taster version of this.
 
-Not designed yet. The prototype's table view is a single-taster version so you can check a lap at a glance.
+Not designed further. The prototype's Table view shows each cup's notes, scales and QC call for one taster.
 
-## 6. Data shape
-
-Four kinds of record. Everything later (insights across tastings, reference profiles, roast curves, QC measurements, accounts) attaches to one of them without changing it.
+## 5. Data shape
 
 ```
-Table      id, createdAt, pouredAt, blind, revealedAt, vocabulary: "sca-wheel-2016", scaleSet: "default-1"
-Cup        id, tableId, position, label?, roasts: [roastNumber], kind? (production, retail, green sample, other roaster)
-Roast      roastNumber, roastery, roastedOn, coffee?        <- curves, colour, moisture, weight loss attach here later
-Mark       id, tableId, cupId, tasterId, at, sincePourSeconds,
-           pass: {name, source: clock | pinned},
-           kind: flavor | scale | text
-           flavor: {path: [category, family?, flavor?], strength: 1..3}
-           scale:  {attribute, amount: 0..15 | null, quality: 1..9}
-           text:   {body}
-Submission tableId, tasterId, submittedAt
+Table   id, createdAt, pouredAt, blind, revealedAt, submittedAt, mapVersion
+Cup     id, tableId, position, label?, roasts: [roastNumber], roastedOn?
+Roast   roastNumber, roastery, roastedOn, coffee?      <- curves, colour, moisture attach here later
+Mark    id, cupId, tasterId, at, min                   <- min: minutes since the pour, the record
+        kind: flavor | mouthfeel | fault   node, name, path: [..], strength: 1..3
+        kind: intensity                    attr, value: 0..15
+        kind: quality                      attr (acidity, sweetness, body, finish, overall), value: 1..9
+        kind: qc                           value: pass | hold | fail
+        kind: comment                      text, about?: node
 ```
 
-Decisions inside that shape:
+- **Marks are the only thing a taster creates.** The current value of a scale is its latest mark. History is the list.
+- **No pass on the mark.** Only `at` and `min`.
+- **Intensity and quality are separate marks**, so one can exist without the other and "not rated" is the absence of a mark.
+- **A note points at a map node and also carries its name and path**, so old data stays readable if the map ever gains nodes, and insights can roll up or down the vocabulary.
+- **Faults are their own kind**, so QC queries never have to pick them out of flavor notes.
+- **Days off roast is never stored.** It is derived.
+- **The taster is on the mark, not the device.** Accounts can arrive later without migrating anything. The prototype has one taster and omits the field.
 
-- **Marks are the only thing a taster creates.** The current value of a scale is its latest mark. History is the list. Nothing is overwritten after submission.
-- **Time is stored raw.** Pass names are derived, so the boundaries can change, or be replaced by a cooling model, without rewriting marks.
-- **A flavor is a path of any depth.** "Fruity" and "Fruity, Berry, Blueberry" are the same kind of record, so insights can roll up or down the wheel.
-- **Scales carry their own range.** A fuller CVA sheet or a house scale can sit beside the default set.
-- **Days off roast is never stored.** It is derived from Roast and Table.
-- **The taster is on the mark, not the device.** Accounts can arrive later without migrating anything.
+"Copy data" in the Table view gives the JSON, including the pass boundaries in force.
 
-The prototype stores `{table, cups, marks}` in this shape, minus Roast and Submission as separate records. "Copy data" in the table view gives you the JSON.
+## 6. Platform
 
-## 7. Platform recommendation
+**Decided: native iPhone, in SwiftUI, through TestFlight.** With most of the team on iPhone, the feel is the reason:
 
-**Build the real app native for iPhone, in SwiftUI, distributed through TestFlight.** Use this web prototype first to settle the interaction, because changing it costs nothing.
+- **Haptics.** A web page on iPhone cannot make the phone tick (blocked on purpose since iOS 26.5, still blocked in iOS 27). A dragged map wants a light tick each time a new bubble reaches the centre and a firmer one when a note lands. That is most of the difference between this prototype and How We Feel in the hand.
+- **Scroll feel.** Native gives the system's own glide and bounce at the screen's full refresh rate. The prototype imitates it.
+- **Edges.** A native app can stop the left-edge back swipe from stealing a drag that starts at the edge of the map. A web page cannot.
+- **Storage.** A native app's data sits in its own container and is not subject to the browser's clean-up.
 
-The reason is one finding. Since iOS 26.5 a web page on iPhone cannot trigger a haptic from code, including inside an app saved to the Home Screen. Apple closed the last workaround on purpose, and the change is still in place in iOS 27. Your goal of capturing without reading the screen depends on the hand being told what happened. On the web the phone is silent to the hand.
+This prototype is still a web page because this session runs in the cloud with no Mac attached, and SwiftUI cannot be compiled or run without Xcode. Its job is to settle the design. The native build is the next step and needs your Mac.
 
-Two further reasons, smaller:
+What carries over unchanged: `flavor-map.json` (positions, colours, kinds), the data shape, the pass boundaries, the wording. What gets rewritten: the drawing and touch code, which is about 150 lines here.
 
-- Storage. A native app's data sits in its own container. A web app's data can be removed by the browser's rules, or with the Home Screen icon.
-- Edge gestures. A web app cannot turn off the swipe-back from the left edge or soften the swipe-up at the bottom. A native app can defer both.
+Terms you will meet, one sentence each:
 
-What native costs you: an Apple Developer account, Xcode on your Mac, and each build goes out through TestFlight (up to 100 internal testers, who need a role on your developer team; external testers need the first build reviewed). Claude Code can write SwiftUI and Xcode 27 has agent support built in, though I did not verify how smooth that loop is.
+- **SwiftUI**: Apple's current way to build iPhone screens in code.
+- **SwiftData**: Apple's built-in on-phone database; the data shape above maps onto it directly.
+- **CloudKit**: Apple's sync service tied to iCloud accounts; the cheapest route to combining everyone's logs later without building logins.
+- **TestFlight**: Apple's way to put a build on the team's phones without the App Store; up to 100 internal testers.
 
-**The alternate is Capacitor**: this same web code inside a thin native shell, with a native plugin for haptics. Pick it if anyone at either roastery cups on Android, or if you want to keep changing the interface as quickly as a web page allows. You still take on Xcode and TestFlight, and nobody has measured the delay between a touch and a haptic across that bridge, which matters for a tick during a slide.
-
-Technical choices you will meet, one sentence each:
-
-- **SwiftUI**: Apple's current way to build iPhone screens in code. It is the default and the right one here.
-- **SwiftData**: Apple's built-in on-phone database. Use it; the data shape above maps onto it directly.
-- **CloudKit**: Apple's sync service tied to iCloud accounts. It is the cheapest route to "everyone's logs come together" without building logins, when you get there.
-
-## 8. What the research found, and how far to trust it
+## 7. What the research found, and how far to trust it
 
 Checked against primary sources (Apple's Safari release notes, WebKit source and commits):
 
 - Safari 27.2 on iOS 27.2 is current. Any site added to the Home Screen opens as a web app since iOS 26.
-- `navigator.vibrate` is unsupported on iPhone. The hidden-switch haptic trick stopped working in iOS 26.5; WebKit's commits say haptics should fire only for real taps on a real switch.
-- A proposed Web Haptics API exists but ships nowhere, and Apple has taken no position.
+- `navigator.vibrate` is unsupported on iPhone. The hidden-switch haptic trick stopped working in iOS 26.5.
 - Screen wake lock works in Home Screen web apps since iOS 18.4.
-- TestFlight tester limits as above.
 
 From secondary sources or search excerpts only, because the SCA and Cropster sites were blocked from this session:
 
-- The CVA form details in section 2, including the 0 to 15 scale, the quality anchors, the descriptor limits and the score formula.
-- Cropster's cupping sheets include the CVA combined form (added July 2025), and descriptors take low, medium or high plus positive or negative.
-- SCA 102-2024 asks for at least three rounds of tasting as the coffee cools and gives no fixed start time. The "taste from 8 to 10 minutes" convention comes from the older protocol, so my pass boundaries are a starting guess, not a standard.
+- The CVA form details in section 2: the 0 to 15 scale, the quality wording, the descriptor limits, the mouthfeel list, the score formula.
+- Cropster offers the CVA combined form and tags descriptors low, medium or high.
+- SCA 102-2024 asks for at least three rounds as the coffee cools and gives no fixed start time, so the pass boundaries here are a starting guess.
 
-Not verified at all:
+Not verified:
 
-- How the How We Feel check-in works in detail.
-- Any measured evidence on thumb reach newer than 2013, or on tap sequences against strokes.
-- How Cropster links a cup to a roast, or shares a session between cuppers.
+- How the How We Feel check-in is built. The map here follows your description of it, not an inspection.
+- The wheel transcription came from a third-party package and was not checked against the SCA's own file.
 
-**One thing to check before this is ever sold or made public.** The flavor wheel is published under a licence that forbids commercial use and derivatives (CC BY-NC-ND 4.0, per a third-party copy; I did not read the SCA's own terms). Internal use at two roasteries is one thing. A public app built on the wheel's structure probably needs the SCA's permission.
+**Check before this is ever sold or made public.** The flavor wheel is published under a licence that forbids commercial use and derivatives (CC BY-NC-ND 4.0, per a third-party copy). This version rearranges the wheel and adds to it, which is closer to a derivative than version 1 was. Internal use at two roasteries is one thing. A public app probably needs the SCA's permission.
 
-## 9. Assumptions I made
+## 8. Assumptions I made
 
-- A tap with no flick means medium. It is a default, not a statement, and later analysis should treat it that way.
-- Pass boundaries are 8, 16 and 26 minutes after the pour.
+- A tap means medium. It is a default, not a statement, and later analysis should treat it that way.
+- The house-note list is the earlier attempt's vocabulary minus what the wheel already has. I placed each by judgement.
+- The fault list is my reading of what a production roastery flags. It is the easiest thing to change before the team learns the map.
+- QC call is Pass, Hold, Fail.
+- "Simple and still nuanced" for comments means one big field, plus the option to hang the comment on a note.
+- A light look: pale canvas, white surfaces, one rounded typeface, colour only on the map.
+- Pass boundaries are 8, 16 and 26 minutes.
 - Body is CVA's mouthfeel intensity. Finish is CVA's aftertaste intensity.
-- A cup is one position on the table, however many bowls sit there.
-- Right-handed layout. Nothing is mirrored for the left hand yet.
-- Typed comments use the keyboard's own dictation. No separate voice feature.
 
-## 10. What the prototype does not prove
+## 9. What the prototype does not prove
 
-- Haptics. It has none on iPhone, for the reason in section 7.
+- Haptics and native scroll feel. See section 6.
 - Several people. It is one taster on one phone.
-- Whether the clock-derived passes hold when a lap straddles a boundary. Watch for cups 1 to 3 landing in "hot" and 4 to 8 in "warm" on the same lap. If that happens, the fix is to name passes by lap and keep the clock as detail.
+- That tapping to add does not litter a learner's cup with notes they only meant to look at. Dragging is the safe way to look; watch whether people do.
+- Whether clock-derived passes hold when a lap straddles a boundary. Because only minutes are stored, the fix (grouping by lap) is a display change.
+- It was tested in a desktop browser at phone size, not on an iPhone.

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7,381 +7,487 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasting">
-<meta name="theme-color" content="#14110f">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F2F3F5">
 <style>
-/* Layout idea: one fixed screen, bottom-up by thumb frequency:
-   flavor pad (most used) > live line > scales > cup rail > cup card (read, rarely touched).
-   Single dark theme by choice: the nine wheel colors are the only hues, so they must sit on a quiet ground. */
 :root{
-  color-scheme: dark;
-  --ink:#14110f;        /* ground */
-  --surface:#201c19;    /* cards, controls */
-  --raised:#2c2723;     /* pressed / selected */
-  --line:#3b352f;
-  --text:#f4eee7;
-  --muted:#a59c92;
-  --good:#a9adff;       /* the "how good" axis; a hue the wheel does not use */
-  --font-display:"Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
-  --font-body:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --gap:6px;
-  --side:10px;
-  --tile:clamp(54px, 9.4dvh, 86px);
+  --bg:#F2F3F5; --surface:#FFFFFF; --ink:#16181D; --muted:#6A707C; --soft:#E6E8EC; --line:rgba(22,24,29,.10);
+  --glass:rgba(249,250,251,.84); --amber:#E8A100; --red:#C4352B;
+  --font:ui-rounded,"SF Pro Rounded","Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --topH:120px; --botH:190px;
 }
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink)}
-body{
-  color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.3;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
-  touch-action:manipulation;
-}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:2px solid var(--good);outline-offset:2px}
-#app{
-  height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
-  padding:max(8px, env(safe-area-inset-top)) max(var(--side), env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left));
-  gap:var(--gap);
-}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:var(--bg);color:var(--ink);font:15px/1.3 var(--font);
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
 
-/* ---------- cup card ---------- */
-#card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:var(--surface);border-radius:18px;padding:12px 14px 10px;touch-action:pan-y;overflow:hidden}
-#cardHead{display:flex;align-items:flex-start;gap:12px}
-#cupNo{font-family:var(--font-display);font-weight:800;font-size:54px;line-height:.82;letter-spacing:-.03em;min-width:.62em}
-#cupId{flex:1;min-width:0;padding-top:2px}
-#cupName{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#cupMeta{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#clock{flex:none;display:flex;flex-direction:column;align-items:flex-end;padding:6px 10px;border-radius:12px;background:var(--raised);min-width:74px;min-height:44px}
-#phaseName{font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1.1}
-#clockTime{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
-#stream{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;margin-top:8px;scrollbar-width:none}
-#stream::-webkit-scrollbar{display:none}
-.prow{display:flex;gap:8px;align-items:flex-start}
-.prow.past{opacity:.62}
-.plabel{flex:none;width:44px;padding-top:7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.plabel small{display:block;letter-spacing:0;text-transform:none;font-weight:400;font-variant-numeric:tabular-nums}
-.chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
-.chip{--c:var(--muted);display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:500;border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 20%,transparent)}
-.chip i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.chip.s1{border-style:dashed;background:transparent;font-size:12.5px;min-height:26px;color:color-mix(in srgb,var(--text) 80%,transparent)}
-.chip.s3{background:var(--c);border-color:var(--c);color:var(--on,#fff);font-weight:700;font-size:16px;min-height:34px;padding-inline:13px}
-.chip.s3 i{display:none}
-.chip.text{--c:var(--muted);font-style:italic;border-style:solid;background:transparent}
-.chip.live{outline:2px solid var(--text);outline-offset:1px}
-.chip.pop{animation:pop .32s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-.empty{color:var(--muted);font-size:13px;padding:4px 0 2px}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 
-/* ---------- cup rail ---------- */
-#railRow{display:flex;gap:var(--gap);align-items:center}
-.sq{flex:none;width:46px;height:46px;border-radius:14px;background:var(--surface);display:grid;place-items:center}
-.sq svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#rail{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:1px}
+/* ---------- header ---------- */
+#top{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border-radius:0 0 24px 24px;box-shadow:0 .5px 0 var(--line),0 10px 30px rgba(22,24,29,.07)}
+.cupline{display:flex;align-items:center;gap:12px}
+#cupNo{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:24px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+#who{flex:1;min-width:0;text-align:left}
+#cupName{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+#cupMeta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#clock{flex:none;min-width:76px;height:46px;padding:0 14px;border-radius:23px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+#clock b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+#clock span{font-size:12px;color:var(--muted)}
+#clock.start{background:var(--ink);color:#fff;box-shadow:none}
+#clock.start b{font-size:15px}
+#strip{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none;min-height:34px;align-items:center}
+#strip::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 12px 0 9px;border-radius:17px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
+  display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip i{display:block;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(22,24,29,.18)}
+.chip i.s1{width:7px;height:7px}.chip i.s2{width:11px;height:11px}.chip i.s3{width:15px;height:15px}
+.chip.mouthfeel i{border-radius:3px;background:#fff}
+.chip.fault{background:#2A2D34;color:#fff;box-shadow:inset 0 0 0 1.5px var(--amber)}
+.chip.fault i{background:var(--amber)!important;border-radius:2px;box-shadow:none}
+.chip.prev{background:transparent;box-shadow:none;border:1.5px dashed rgba(22,24,29,.28);color:var(--muted)}
+.chip.prev.fault{color:var(--ink)}
+#strip .hint{font-size:14px;color:var(--muted)}
+#lastComment{display:block;width:100%;text-align:left;margin-top:8px;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lastComment span{color:var(--muted)}
+
+/* ---------- floating map tools ---------- */
+#tools{position:fixed;right:12px;top:calc(var(--topH) + 12px);z-index:9;display:flex;flex-direction:column;gap:10px}
+#tools button{width:46px;height:46px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:inset 0 0 0 1px var(--line),0 6px 18px rgba(22,24,29,.10);display:flex;align-items:center;justify-content:center}
+#tools svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools button.on{background:var(--ink)}#tools button.on svg{stroke:#fff}
+
+/* ---------- bottom stack ---------- */
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);
+  background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  border-radius:24px 24px 0 0;box-shadow:0 -.5px 0 var(--line),0 -10px 30px rgba(22,24,29,.07)}
+#focus{display:flex;align-items:center;gap:8px;min-height:64px;padding-bottom:8px}
+#fText{flex:1;min-width:0}
+#fName{font-size:22px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fPath{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#fStr{flex:none;display:flex;align-items:flex-end;gap:2px}
+#fStr button{width:48px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--muted)}
+#fStr button span{display:flex;align-items:center;justify-content:center;height:40px}
+#fStr i{display:block;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(22,24,29,.30);transition:transform .15s}
+#fStr [data-s="1"] i{width:16px;height:16px}#fStr [data-s="2"] i{width:26px;height:26px}#fStr [data-s="3"] i{width:38px;height:38px}
+#fStr #fRemove b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:19px;font-weight:500;color:var(--ink)}
+#fStr button.on{color:var(--ink);font-weight:700}
+#fStr button.on i{box-shadow:inset 0 0 0 2.5px var(--ink);transform:scale(1.06)}
+#fStr button:active i{transform:scale(.9)}
+#railRow{display:flex;align-items:center;gap:10px}
+#rail{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 #rail::-webkit-scrollbar{display:none}
-.cupBtn{flex:1 0 40px;max-width:58px;height:46px;border-radius:14px;background:var(--surface);font-family:var(--font-display);font-weight:700;font-size:19px;position:relative}
-.cupBtn.cur{background:var(--text);color:var(--ink)}
-.cupBtn.seen::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.75}
+#rail button{flex:none;position:relative;width:46px;height:46px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700}
+#rail button.on{background:var(--ink);color:#fff;box-shadow:none}
+#rail button u{position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.55}
+#tableBtn{flex:none;height:46px;padding:0 16px;border-radius:23px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;font-weight:600}
+#bar{display:flex;gap:10px;margin-top:10px}
+#seg{flex:none;display:flex;padding:3px;border-radius:25px;background:var(--soft)}
+#seg button{height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:600;color:var(--muted)}
+#seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,24,29,.14)}
+#commentBtn{flex:1;min-width:0;height:50px;border-radius:25px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
+  display:flex;align-items:center;gap:9px;padding:0 16px;font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden}
+#commentBtn u{text-decoration:none}
+#commentBtn span::first-letter{text-transform:uppercase}
+@media (max-width:389px){#commentBtn u{display:none}}
+#commentBtn svg{flex:none;width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- scales ---------- */
-#scales{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--gap)}
-.scaleBtn{height:58px;border-radius:14px;background:var(--surface);position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:12px;font-weight:600}
-.scaleBtn.open{background:var(--raised);outline:2px solid var(--good);outline-offset:-2px}
-.scaleBtn .mini{position:absolute;inset:9px 11px 25px 11px}
-.scaleBtn .mini svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.scaleBtn .mini i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--muted)}
-.scaleBtn .mini i.now{width:12px;height:12px;margin:-6px;background:var(--good)}
+/* ---------- structure page ---------- */
+#structure{position:fixed;left:0;right:0;top:0;bottom:0;z-index:5;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(var(--topH) + 14px) 16px calc(var(--botH) + 20px)}
+.attr{background:var(--surface);border-radius:20px;padding:11px 14px 10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(22,24,29,.05)}
+.attr h3{margin:0;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.attr h3 small{font-size:13px;font-weight:500;color:var(--muted);text-align:right}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:15px}
+.ctl + .ctl{margin-top:5px;margin-bottom:8px}
+.ctl label{flex:none;width:58px;font-size:13px;color:var(--muted)}
+.ctl .clr{flex:none;width:30px;height:36px;font-size:20px;line-height:1;color:var(--muted);visibility:hidden}
+.ctl.set .clr{visibility:visible}
+.track{flex:1;position:relative;height:38px;border-radius:19px;background:var(--soft);touch-action:none}
+.track .zones{position:absolute;inset:0;display:flex}
+.track .zones span{flex:1;text-align:center;font-size:12px;line-height:38px;color:var(--muted)}
+.track .zones span + span{box-shadow:-1px 0 0 rgba(22,24,29,.10)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:19px;background:var(--ink);display:none}
+.track .knob{position:absolute;top:4px;width:30px;height:30px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.ctl.set .track .fill{display:block}.ctl.set .track .knob{display:flex}
+.pips{position:absolute;left:19px;right:19px;top:0;bottom:0;pointer-events:none}
+.pips b{position:absolute;top:-15px;min-width:14px;height:13px;margin-left:-7px;border-radius:5px;background:var(--soft);text-align:center;font-size:10px;line-height:13px;font-weight:700;color:var(--muted)}
+.pips em{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px dashed #9AA1AD}
+.ctl.set .zones span,.ctl.had .zones span{color:transparent}
+.steps{flex:1;position:relative;height:38px;display:flex;touch-action:none}
+.steps span{flex:1;display:flex;align-items:center;justify-content:center}
+.steps i{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #B4BAC5;
+  font-style:normal;font-size:0;font-weight:700;color:#fff;transition:width .12s,height .12s}
+.steps span:nth-child(5) i{box-shadow:inset 0 0 0 1.5px #B4BAC5,inset 0 0 0 6px var(--surface),inset 0 0 0 8px #B4BAC5}
+.steps span.on i{width:32px;height:32px;background:var(--ink);box-shadow:none!important;font-size:15px}
+.steps span.was i{box-shadow:none!important;border:2px dashed #9AA1AD;width:24px;height:24px}
+.steps .pips{left:0;right:0}
+.steps .pips b{top:auto;bottom:-10px}
+.steps.big{height:46px}.steps.big i{width:20px;height:20px}.steps.big span.on i{width:40px;height:40px;font-size:18px}
+#qcSeg{display:flex;gap:8px;margin-top:12px}
+#qcSeg button{flex:1;height:46px;border-radius:23px;background:var(--soft);font-size:16px;font-weight:600}
+#qcSeg button.on{background:var(--ink);color:#fff}
+#qcSeg button.on[data-q="fail"]{background:var(--red)}
+#qcSeg button.on[data-q="hold"]{background:var(--amber);color:var(--ink)}
+#qcFaults{margin-top:12px;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:10px}
+#qcFaults b{color:var(--ink);font-weight:600}
+#qcFaults button{flex:none;height:34px;padding:0 12px;border-radius:17px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:600;font-size:13px}
 
-/* ---------- live line ---------- */
-#live{height:46px;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border-radius:14px;background:var(--surface)}
-#liveText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-#liveText.hint{font-weight:400;color:var(--muted);font-size:13px}
-#liveText b{font-family:var(--font-display);font-weight:700}
-#liveText span{color:var(--muted);font-weight:400}
-#strength{display:flex;gap:3px;align-items:flex-end;height:38px}
-#strength button{width:30px;height:38px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}
-#strength button::before{content:"";width:16px;border-radius:3px;background:var(--line)}
-#strength button:nth-child(1)::before{height:8px}
-#strength button:nth-child(2)::before{height:15px}
-#strength button:nth-child(3)::before{height:23px}
-#strength button.on::before{background:var(--text)}
-#liveX{width:42px;height:38px;border-radius:11px;background:var(--raised);display:grid;place-items:center}
-#liveX svg{width:16px;height:16px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round}
-#pour{flex:none;height:36px;padding:0 14px;border-radius:11px;background:var(--text);color:var(--ink);font-weight:700}
+/* ---------- sheets and overlays ---------- */
+#scrim{position:fixed;inset:0;z-index:20;background:rgba(22,24,29,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:88%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface);
+  border-radius:26px 26px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.85,.25,1)}
+#sheet.on{transform:none}
+#sheet::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--soft);margin:0 auto 12px}
+#sheet h2{margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:-.015em}
+#sheet .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
+#sheet h4{margin:18px 0 8px;font-size:14px;font-weight:600;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700}
+.row.on .n{background:var(--ink);color:#fff}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+.row .q{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--soft)}
+.row .q.fail{background:var(--red);color:#fff}.row .q.hold{background:var(--amber)}.row .q.pass{background:var(--ink);color:#fff}
+.rec{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:16px;width:100%;text-align:left}
+.rec i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(22,24,29,.18)}
+.rec.mouthfeel i{border-radius:3px;background:#fff}.rec.fault i{border-radius:2px;background:var(--amber)!important;box-shadow:none}
+.rec b{font-weight:600}.rec span{color:var(--muted);font-size:14px}.rec time{margin-left:auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.say{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:16px;background:var(--bg);font-size:17px;line-height:1.35;margin:6px 0;-webkit-user-select:text;user-select:text}
+.say small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{height:50px;border-radius:25px;background:var(--soft);font-size:16px;font-weight:600;padding:0 16px}
+.btn.primary{background:var(--ink);color:#fff}.btn.wide{grid-column:1/-1}.btn.danger{color:var(--red)}
+.field{display:flex;gap:8px;margin:6px 0}
+.field input{flex:1;min-width:0;height:46px;border-radius:14px;border:0;background:var(--bg);padding:0 12px;font-size:16px;outline:none}
+.field input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.cupEd{padding:12px 0;border-top:1px solid var(--line)}
+.cupEd:first-of-type{border-top:0}
+.cupEd header{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px}
+.cupEd header button{font-size:13px;color:var(--muted);font-weight:500;height:32px;padding:0 8px}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.nums button{height:50px;border-radius:25px;background:var(--soft);font-size:18px;font-weight:700}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:16px;font-weight:600;width:100%}
+.tog i{width:52px;height:32px;border-radius:16px;background:var(--soft);position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tog.on i{background:var(--ink)}.tog.on i::after{transform:translateX(20px)}
+#sheet textarea.copy{width:100%;height:240px;border:0;border-radius:14px;background:var(--bg);padding:12px;font-size:14px}
 
-/* ---------- flavor pad ---------- */
-#padWrap{position:relative;height:calc(var(--tile)*3 + var(--gap)*2);flex:none}
-#pad{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);touch-action:none}
-.tile{--c:#555;--on:#fff;border-radius:16px;background:var(--c);color:var(--on);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 10px;text-align:left;min-width:0;position:relative;overflow:hidden;transition:transform .08s}
-.tile .n{font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1.05;letter-spacing:-.01em}
-.tile .h{font-size:10.5px;line-height:1.2;opacity:.82;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tile.long .h{-webkit-line-clamp:1}
-.tile.dense .n{font-size:14.5px}
-.tile.dense .h{display:none}
-.tile.down{transform:scale(.96)}
-.tile.blank{background:transparent;border:1.5px dashed var(--line)}
-.tile.origin{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 2.5px var(--c)}
-.tile.origin .h{opacity:1;color:var(--muted)}
-.tile .gauge{position:absolute;right:8px;top:8px;display:none;font-family:var(--font-display);font-weight:800;font-size:13px;padding:3px 7px;border-radius:8px;background:rgba(0,0,0,.42);color:#fff}
-.tile.up .gauge,.tile.dn .gauge{display:block}
-.tile.up{transform:scale(1.05);z-index:2;filter:saturate(1.25) brightness(1.12)}
-.tile.dn{transform:scale(.9);filter:saturate(.55) brightness(.8)}
-.tile.flash{animation:flash .3s}
-@keyframes flash{0%{filter:brightness(1.6)}100%{filter:none}}
-
-/* ---------- scale field ---------- */
-#field{position:absolute;inset:0;border-radius:16px;background:var(--raised);touch-action:none;display:none;overflow:hidden}
-#field.on{display:block}
-#field svg{position:absolute;inset:0;width:100%;height:100%}
-#field text{font-family:var(--font-body);font-size:10.5px;fill:var(--muted)}
-#field .ghost{fill:var(--ink);stroke:var(--muted);stroke-width:1.5}
-#field .ghostT{fill:var(--text);font-size:11px;font-weight:600;text-anchor:middle}
-#field .trail{fill:none;stroke:var(--text);stroke-width:1.5;stroke-dasharray:3 4;opacity:.6}
-#field .tdot{fill:var(--text);opacity:.6}
-#field .cross{stroke:var(--good);stroke-width:1;opacity:.7}
-#field .dot{fill:var(--good)}
-#field .band{fill:var(--text);opacity:.035}
-
-/* ---------- sheets ---------- */
-.sheet{position:fixed;inset:0;background:var(--ink);z-index:20;display:none;flex-direction:column;padding:max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left))}
-.sheet.on{display:flex}
-.sheet>*{width:100%;max-width:520px;margin-inline:auto}
-.sheetHead{display:flex;align-items:center;gap:10px;padding-bottom:10px}
-.sheetHead h2{flex:1;font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-.02em}
-.sheetBody{flex:1;min-height:0;overflow-y:auto;-webkit-user-select:text;user-select:text;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}
-.sheetFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px}
-.btn{min-height:50px;border-radius:14px;background:var(--surface);font-weight:600;padding:0 12px}
-.btn.primary{background:var(--text);color:var(--ink)}
-.btn.wide{grid-column:1/-1}
-.note{color:var(--muted);font-size:12.5px}
-.banner{background:var(--surface);border-radius:14px;padding:10px 12px;font-size:13.5px;border-left:4px solid var(--good)}
-.trow{background:var(--surface);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:40px 1fr;gap:4px 10px;text-align:left;width:100%}
-.trow .no{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1;grid-row:span 3}
-.trow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.trow .nm span{color:var(--muted);font-weight:400}
-.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.bar{font-size:10.5px;color:var(--muted)}
-.bar div{height:6px;border-radius:3px;background:var(--line);margin-top:3px;position:relative;overflow:hidden}
-.bar div i{position:absolute;inset:0 auto 0 0;background:var(--text);border-radius:3px}
-.bar.like div i{background:var(--good)}
-.bar b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
-.tnotes{font-size:13px;color:var(--muted)}
-.tnotes b{color:var(--text);font-weight:500}
-.cupForm{background:var(--surface);border-radius:14px;padding:10px;display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:center}
-.cupForm .no{font-family:var(--font-display);font-weight:800;font-size:22px;grid-row:span 2}
-.cupForm input{grid-column:span 2}
-.cupForm input.half{grid-column:span 1}
-input[type=text],input[type=date],textarea{width:100%;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--ink);color:var(--text);font:inherit;padding:8px 10px;-webkit-user-select:text;user-select:text}
-textarea{min-height:200px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
-.stepper{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:8px 10px}
-.stepper span{flex:1;font-weight:600}
-.stepper b{font-family:var(--font-display);font-size:24px;min-width:1.4em;text-align:center}
-.stepper button{width:48px;height:44px;border-radius:12px;background:var(--raised);font-size:22px;font-weight:600}
-.toggle{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:10px 12px;min-height:52px;width:100%;text-align:left}
-.toggle span{flex:1}
-.toggle small{display:block;color:var(--muted)}
-.toggle i{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none}
-.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
-.toggle.on i{background:var(--good)}
-.toggle.on i::after{transform:translateX(18px)}
-#phaseSheet .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#noteBar{position:fixed;inset:0;z-index:30;background:rgba(10,8,7,.86);display:none;padding:max(12px, env(safe-area-inset-top)) 12px 12px}
-#noteBar.on{display:block}
-#noteBar form{max-width:520px;margin:0 auto;display:flex;gap:8px}
-#noteBar input{flex:1;min-height:50px;font-size:17px}
-#noteBar .note{max-width:520px;margin:8px auto 0}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#overlay{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:40;background:var(--surface);border-radius:24px;
+  box-shadow:0 20px 60px rgba(22,24,29,.30);padding:14px 16px 16px;display:none;max-height:calc(100% - 24px);overflow:hidden;flex-direction:column}
+#overlay.on{display:flex}
+.ovh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ovh b{font-size:18px;font-weight:700}
+.ovh button{height:36px;padding:0 10px;color:var(--muted);font-size:15px}
+#about{display:flex;padding:3px;border-radius:22px;background:var(--soft);margin-bottom:10px}
+#about button{flex:1;height:38px;border-radius:19px;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+#about button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,24,29,.14)}
+#cText{width:100%;height:132px;border:0;outline:none;resize:none;border-radius:16px;background:var(--bg);padding:14px;font-size:20px;line-height:1.35}
+.ovf{display:flex;gap:10px;margin-top:12px}.ovf .btn{flex:1}.ovf .btn.danger{flex:none}
+#find{width:100%;height:52px;border:0;outline:none;border-radius:16px;background:var(--bg);padding:0 14px;font-size:20px}
+#found{overflow-y:auto;margin-top:6px;max-height:300px}
+#found button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);font-size:17px;font-weight:600}
+#found button:first-child{border-top:0}
+#found i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(22,24,29,.18)}
+#found span{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(var(--botH) + 14px);z-index:50;transform:translate(-50%,10px);max-width:86%;padding:11px 16px;border-radius:20px;
+  background:var(--ink);color:#fff;font-size:15px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#sheet,#scrim,#toast{transition:none}}
 </style>
 </head>
 <body>
-<div id="app">
-  <section id="card" aria-label="Current cup">
-    <div id="cardHead">
-      <div id="cupNo">1</div>
-      <div id="cupId"><div id="cupName"></div><div id="cupMeta"></div></div>
-      <button id="clock" aria-label="Clock and pass"><span id="phaseName">Dry</span><span id="clockTime">not poured</span></button>
+<canvas id="map" aria-label="Flavor map"></canvas>
+<main id="structure" hidden></main>
+
+<header id="top">
+  <div class="cupline">
+    <div id="cupNo"></div>
+    <button id="who"><div id="cupName"></div><div id="cupMeta"></div></button>
+    <button id="clock"></button>
+  </div>
+  <div id="strip"></div>
+  <button id="lastComment" hidden></button>
+</header>
+
+<div id="tools">
+  <button id="findBtn" aria-label="Find a note"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  <button id="wholeBtn" aria-label="Whole map"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.2"/><circle cx="13" cy="7" r="2.2"/><circle cx="20" cy="7" r="2.2"/><circle cx="9.5" cy="13" r="2.2"/><circle cx="16.5" cy="13" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="13" cy="19" r="2.2"/></svg></button>
+</div>
+
+<footer id="bottom">
+  <div id="focus">
+    <div id="fText"><div id="fName"></div><div id="fPath"></div></div>
+    <div id="fStr">
+      <button id="fRemove" hidden><span><b>×</b></span>remove</button>
+      <button data-s="1"><span><i></i></span>faint</button>
+      <button data-s="2"><span><i></i></span>medium</button>
+      <button data-s="3"><span><i></i></span>strong</button>
     </div>
-    <div id="stream"></div>
-  </section>
-
-  <div id="railRow">
-    <button class="sq" id="tableBtn" aria-label="Whole table"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
-    <div id="rail" role="tablist" aria-label="Cups"></div>
-    <button class="sq" id="noteBtn" aria-label="Type a comment"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
   </div>
-
-  <div id="scales"></div>
-
-  <div id="live">
-    <div id="liveText" class="hint"></div>
-    <button id="pour">Water's on</button>
-    <div id="strength" role="group" aria-label="Strength"><button data-s="1" aria-label="Faint"></button><button data-s="2" aria-label="Medium"></button><button data-s="3" aria-label="Strong"></button></div>
-    <button id="liveX" aria-label="Remove this mark"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="railRow"><div id="rail"></div><button id="tableBtn">Table</button></div>
+  <div id="bar">
+    <div id="seg"><button data-m="flavor">Flavor</button><button data-m="structure">Structure</button></div>
+    <button id="commentBtn"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span><u>Add a </u>comment</span></button>
   </div>
+</footer>
 
-  <div id="padWrap">
-    <div id="pad" aria-label="Flavor pad"></div>
-    <div id="field" aria-label="Scale field"><svg id="fieldSvg"></svg></div>
-  </div>
-</div>
-
-<div class="sheet" id="tableSheet">
-  <div class="sheetHead"><h2>The table</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheetBody" id="tableBody"></div>
-  <div class="sheetFoot" id="tableFoot"></div>
-</div>
-
-<div class="sheet" id="setupSheet">
-  <div class="sheetHead"><h2>Set the table</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheetBody" id="setupBody"></div>
-  <div class="sheetFoot"><button class="btn primary wide" id="setupDone">Done</button></div>
-</div>
-
-<div class="sheet" id="phaseSheet">
-  <div class="sheetHead"><h2>Clock</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheetBody" id="phaseBody"></div>
-</div>
-
-<div class="sheet" id="copySheet">
-  <div class="sheetHead"><h2 id="copyTitle">Copy</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheetBody"><p class="note" id="copyMsg"></p><textarea id="copyArea" readonly></textarea></div>
-</div>
-
-<div id="noteBar">
-  <form id="noteForm"><input type="text" id="noteInput" placeholder="Comment on this cup" enterkeyhint="done" autocomplete="off" autocapitalize="sentences"><button class="btn primary" type="submit" style="padding:0 18px">Add</button></form>
-  <p class="note">The keyboard's microphone works here for dictation. Tap outside to cancel.</p>
-</div>
+<div id="scrim"></div>
+<div id="sheet"></div>
+<div id="overlay"></div>
+<div id="toast"></div>
 
 <script>
 "use strict";
-/* ============================================================
-   Vocabulary: SCA / WCR Coffee Taster's Flavor Wheel (2016).
-   Root cells read left to right, top to bottom. The outer ring runs
-   clockwise in wheel order (Floral, Fruity, Sour/Fermented, Green/Vegetative,
-   Other, Roasted, Spices, Nutty/Cocoa) with Sweet in the centre.
-   ============================================================ */
-const WHEEL = [
-  {id:"floral", name:"Floral", color:"#ec008c", fams:[
-    ["Black Tea"], ["Floral","Chamomile","Rose","Jasmine"]]},
-  {id:"fruity", name:"Fruity", color:"#ee1d23", fams:[
-    ["Berry","Blackberry","Raspberry","Blueberry","Strawberry"],
-    ["Dried Fruit","Raisin","Prune"],
-    ["Other Fruit","Coconut","Cherry","Pomegranate","Pineapple","Grape","Apple","Peach","Pear"],
-    ["Citrus Fruit","Grapefruit","Orange","Lemon","Lime"]]},
-  {id:"sour", name:"Sour / Fermented", color:"#f5ce02", fams:[
-    ["Sour","Sour Aromatics","Acetic Acid","Butyric Acid","Isovaleric Acid","Citric Acid","Malic Acid"],
-    ["Alcohol / Fermented","Winey","Whiskey","Fermented","Overripe"]]},
-  {id:"nutty", name:"Nutty / Cocoa", color:"#9a7b79", fams:[
-    ["Nutty","Peanuts","Hazelnut","Almond"], ["Cocoa","Chocolate","Dark Chocolate"]]},
-  {id:"sweet", name:"Sweet", color:"#f36421", fams:[
-    ["Brown Sugar","Molasses","Maple Syrup","Caramelized","Honey"],
-    ["Vanilla"], ["Vanillin"], ["Overall Sweet"], ["Sweet Aromatics"]]},
-  {id:"green", name:"Green / Vegetative", color:"#17803b", fams:[
-    ["Olive Oil"], ["Raw"],
-    ["Green / Vegetative","Under-ripe","Peapod","Fresh","Dark Green","Vegetative","Hay-like","Herb-like"],
-    ["Beany"]]},
-  {id:"spices", name:"Spices", color:"#b90d41", fams:[
-    ["Pungent"], ["Pepper"], ["Brown Spice","Anise","Nutmeg","Cinnamon","Clove"]]},
-  {id:"roasted", name:"Roasted", color:"#d33727", fams:[
-    ["Pipe Tobacco"], ["Tobacco"], ["Burnt","Acrid","Ashy","Smoky","Brown Roast"], ["Cereal","Grain","Malt"]]},
-  {id:"other", name:"Other", color:"#00a7d2", fams:[
-    ["Papery / Musty","Stale","Cardboard","Papery","Woody","Moldy / Damp","Musty / Dusty","Musty / Earthy","Animalic","Meaty Brothy","Phenolic"],
-    ["Chemical","Bitter","Salty","Medicinal","Petroleum","Skunky","Rubber"]]},
-];
-const CAT = Object.fromEntries(WHEEL.map((c,i)=>[c.id,Object.assign(c,{cell:i})]));
-function onColor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?"#1b1512":"#fff";}
+/* The flavor map. Generated by tools/build.js from tools/nodes.js and pasted in by tools/embed.js. Positions are fixed. */
+const MAP = /*MAP*/[
+{"id":"floral","name":"Floral","kind":"C","cat":"floral","parent":null,"color":"#f05794","x":-2,"y":-5.196},
+{"id":"flowers","name":"Flowers","kind":"F","cat":"floral","parent":"floral","color":"#f05794","x":-1,"y":-5.196},
+{"id":"jasmine","name":"Jasmine","kind":"f","cat":"floral","parent":"flowers","color":"#f8f7e5","x":-0.5,"y":-6.062},
+{"id":"rose","name":"Rose","kind":"f","cat":"floral","parent":"flowers","color":"#e472a7","x":0,"y":-5.196},
+{"id":"chamomile","name":"Chamomile","kind":"f","cat":"floral","parent":"flowers","color":"#fbaf25","x":-1.5,"y":-6.062},
+{"id":"lavender","name":"Lavender","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#a78bd0","x":-2.5,"y":-6.062},
+{"id":"honeysuckle","name":"Honeysuckle","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#f3c766","x":-1.5,"y":-4.33},
+{"id":"orange-blossom","name":"Orange blossom","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#f6b46a","x":0.5,"y":-6.062},
+{"id":"hibiscus","name":"Hibiscus","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#d6336c","x":1,"y":-5.196},
+{"id":"bergamot","name":"Bergamot","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#c3cf4a","x":1.5,"y":-6.062},
+{"id":"black-tea","name":"Black tea","kind":"F","cat":"floral","parent":"floral","color":"#ae667d","x":-2.5,"y":-4.33},
+{"id":"green-tea","name":"Green tea","kind":"f","cat":"floral","parent":"black-tea","house":true,"color":"#9bbf6a","x":-3,"y":-5.196},
+{"id":"fruity","name":"Fruity","kind":"C","cat":"fruity","parent":null,"color":"#ee1d23","x":3,"y":-3.464},
+{"id":"berry","name":"Berry","kind":"F","cat":"fruity","parent":"fruity","color":"#ed2c4b","x":1.5,"y":-4.33},
+{"id":"raspberry","name":"Raspberry","kind":"f","cat":"fruity","parent":"berry","color":"#e32487","x":2,"y":-5.196},
+{"id":"strawberry","name":"Strawberry","kind":"f","cat":"fruity","parent":"berry","color":"#ee293b","x":3,"y":-5.196},
+{"id":"blackberry","name":"Blackberry","kind":"f","cat":"fruity","parent":"berry","color":"#090819","x":2.5,"y":-4.33},
+{"id":"blueberry","name":"Blueberry","kind":"f","cat":"fruity","parent":"berry","color":"#666aac","x":1,"y":-3.464},
+{"id":"cranberry","name":"Cranberry","kind":"f","cat":"fruity","parent":"berry","house":true,"color":"#c8102e","x":0.5,"y":-4.33},
+{"id":"blackcurrant","name":"Blackcurrant","kind":"f","cat":"fruity","parent":"berry","house":true,"color":"#4b2a5a","x":2,"y":-3.464},
+{"id":"citrus-fruit","name":"Citrus fruit","kind":"F","cat":"fruity","parent":"fruity","color":"#fcb914","x":3.5,"y":-4.33},
+{"id":"orange","name":"Orange","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#f47921","x":2.5,"y":-6.062},
+{"id":"grapefruit","name":"Grapefruit","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#f05a5e","x":4,"y":-5.196},
+{"id":"lemon","name":"Lemon","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#f5da02","x":4.5,"y":-4.33},
+{"id":"lime","name":"Lime","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#91c355","x":5,"y":-3.464},
+{"id":"other-fruit","name":"Other fruit","kind":"F","cat":"fruity","parent":"fruity","color":"#f26648","x":3.5,"y":-2.598},
+{"id":"apple","name":"Apple","kind":"f","cat":"fruity","parent":"other-fruit","color":"#69c071","x":5,"y":-1.732},
+{"id":"pear","name":"Pear","kind":"f","cat":"fruity","parent":"other-fruit","color":"#b2aa1e","x":4,"y":-1.732},
+{"id":"peach","name":"Peach","kind":"f","cat":"fruity","parent":"other-fruit","color":"#f37f51","x":3,"y":-1.732},
+{"id":"cherry","name":"Cherry","kind":"f","cat":"fruity","parent":"other-fruit","color":"#e71158","x":2.5,"y":-2.598},
+{"id":"pomegranate","name":"Pomegranate","kind":"f","cat":"fruity","parent":"other-fruit","color":"#ef4b60","x":4,"y":-3.464},
+{"id":"grape","name":"Grape","kind":"f","cat":"fruity","parent":"other-fruit","color":"#9ec536","x":4.5,"y":-0.866},
+{"id":"pineapple","name":"Pineapple","kind":"f","cat":"fruity","parent":"other-fruit","color":"#f89d1c","x":3.5,"y":-0.866},
+{"id":"coconut","name":"Coconut","kind":"f","cat":"fruity","parent":"other-fruit","color":"#e48e2a","x":2.5,"y":-0.866},
+{"id":"apricot","name":"Apricot","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#f6a45c","x":2,"y":-1.732},
+{"id":"plum","name":"Plum","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#7b3f6e","x":1.5,"y":-2.598},
+{"id":"mango","name":"Mango","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#f9a825","x":3,"y":0},
+{"id":"papaya","name":"Papaya","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#f58a4b","x":3.5,"y":0.866},
+{"id":"melon","name":"Melon","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#b9dd8a","x":4.5,"y":-2.598},
+{"id":"passionfruit","name":"Passionfruit","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#e9b949","x":4,"y":0},
+{"id":"dried-fruit","name":"Dried fruit","kind":"F","cat":"fruity","parent":"fruity","color":"#d7444f","x":0.5,"y":-2.598},
+{"id":"raisin","name":"Raisin","kind":"f","cat":"fruity","parent":"dried-fruit","color":"#9e1e79","x":0,"y":-3.464},
+{"id":"prune","name":"Prune","kind":"f","cat":"fruity","parent":"dried-fruit","color":"#85558f","x":1,"y":-1.732},
+{"id":"fig","name":"Fig","kind":"f","cat":"fruity","parent":"dried-fruit","house":true,"color":"#7d4e6a","x":1.5,"y":-0.866},
+{"id":"date","name":"Date","kind":"f","cat":"fruity","parent":"dried-fruit","house":true,"color":"#8a5a3c","x":-0.5,"y":-2.598},
+{"id":"sour-fermented","name":"Sour / Fermented","kind":"C","cat":"sour-fermented","parent":null,"color":"#f5ce02","x":6,"y":0},
+{"id":"sour","name":"Sour","kind":"F","cat":"sour-fermented","parent":"sour-fermented","color":"#e2d925","x":6,"y":-1.732},
+{"id":"citric-acid","name":"Citric acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#e4d711","x":6,"y":-3.464},
+{"id":"malic-acid","name":"Malic acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#b4c425","x":5.5,"y":-2.598},
+{"id":"sour-aromatics","name":"Sour aromatics","kind":"f","cat":"sour-fermented","parent":"sour","color":"#c0bd1e","x":6.5,"y":-2.598},
+{"id":"acetic-acid","name":"Acetic acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#9fc78a","x":5.5,"y":-0.866},
+{"id":"butyric-acid","name":"Butyric acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#d6c509","x":7,"y":0},
+{"id":"isovaleric-acid","name":"Isovaleric acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#71c05a","x":6.5,"y":0.866},
+{"id":"lactic","name":"Lactic","kind":"f","cat":"sour-fermented","parent":"sour","house":true,"color":"#e9dfb6","x":6.5,"y":-0.866},
+{"id":"alcohol-fermented","name":"Alcohol / Fermented","kind":"F","cat":"sour-fermented","parent":"sour-fermented","color":"#b2a113","x":5.5,"y":0.866},
+{"id":"winey","name":"Winey","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#a50a71","x":5,"y":0},
+{"id":"whiskey","name":"Whiskey","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#b03a53","x":4,"y":1.732},
+{"id":"fermented","name":"Fermented","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#d2a808","x":6,"y":1.732},
+{"id":"overripe","name":"Overripe","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#7e7029","x":4.5,"y":0.866},
+{"id":"sweet","name":"Sweet","kind":"C","cat":"sweet","parent":null,"color":"#f36421","x":-1,"y":-1.732},
+{"id":"brown-sugar","name":"Brown sugar","kind":"F","cat":"sweet","parent":"sweet","color":"#ce7c92","x":-1.5,"y":-0.866},
+{"id":"honey","name":"Honey","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#f47e2a","x":-0.5,"y":-4.33},
+{"id":"caramelized","name":"Caramelized","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#e2a227","x":-2,"y":-1.732},
+{"id":"maple-syrup","name":"Maple syrup","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#d85e25","x":-1,"y":0},
+{"id":"molasses","name":"Molasses","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#230007","x":0,"y":0},
+{"id":"toffee","name":"Toffee","kind":"f","cat":"sweet","parent":"brown-sugar","house":true,"color":"#c98a3c","x":-2.5,"y":-0.866},
+{"id":"butterscotch","name":"Butterscotch","kind":"f","cat":"sweet","parent":"brown-sugar","house":true,"color":"#e0a94a","x":-1.5,"y":0.866},
+{"id":"vanilla","name":"Vanilla","kind":"F","cat":"sweet","parent":"sweet","color":"#f6997d","x":-1.5,"y":-2.598},
+{"id":"vanillin","name":"Vanillin","kind":"F","cat":"sweet","parent":"sweet","color":"#f38088","x":-2.5,"y":-2.598},
+{"id":"overall-sweet","name":"Overall sweet","kind":"F","cat":"sweet","parent":"sweet","color":"#de707a","x":0,"y":-1.732},
+{"id":"sweet-aromatics","name":"Sweet aromatics","kind":"F","cat":"sweet","parent":"sweet","color":"#ce3e6c","x":0.5,"y":-0.866},
+{"id":"candy-like","name":"Candy-like","kind":"f","cat":"sweet","parent":"sweet-aromatics","house":true,"color":"#f59ac0","x":-0.5,"y":-0.866},
+{"id":"marshmallow","name":"Marshmallow","kind":"f","cat":"sweet","parent":"vanilla","house":true,"color":"#f4cfd8","x":-1,"y":-3.464},
+{"id":"nutty-cocoa","name":"Nutty / Cocoa","kind":"C","cat":"nutty-cocoa","parent":null,"color":"#9a7b79","x":-3.5,"y":-2.598},
+{"id":"cocoa","name":"Cocoa","kind":"F","cat":"nutty-cocoa","parent":"nutty-cocoa","color":"#b37122","x":-3,"y":-1.732},
+{"id":"chocolate","name":"Chocolate","kind":"f","cat":"nutty-cocoa","parent":"cocoa","color":"#6b271f","x":-3.5,"y":-0.866},
+{"id":"dark-chocolate","name":"Dark chocolate","kind":"f","cat":"nutty-cocoa","parent":"cocoa","color":"#4a271d","x":-4,"y":-1.732},
+{"id":"milk-chocolate","name":"Milk chocolate","kind":"f","cat":"nutty-cocoa","parent":"cocoa","house":true,"color":"#8a5a44","x":-2,"y":-3.464},
+{"id":"cocoa-nibs","name":"Cocoa nibs","kind":"f","cat":"nutty-cocoa","parent":"cocoa","house":true,"color":"#5a3324","x":-5,"y":-1.732},
+{"id":"nutty","name":"Nutty","kind":"F","cat":"nutty-cocoa","parent":"nutty-cocoa","color":"#b59287","x":-4,"y":-3.464},
+{"id":"hazelnut","name":"Hazelnut","kind":"f","cat":"nutty-cocoa","parent":"nutty","color":"#935f21","x":-3.5,"y":-4.33},
+{"id":"almond","name":"Almond","kind":"f","cat":"nutty-cocoa","parent":"nutty","color":"#d9a99c","x":-4,"y":-5.196},
+{"id":"peanuts","name":"Peanuts","kind":"f","cat":"nutty-cocoa","parent":"nutty","color":"#e4b509","x":-5,"y":-3.464},
+{"id":"walnut","name":"Walnut","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#8b6b4a","x":-6,"y":-3.464},
+{"id":"pecan","name":"Pecan","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#9c6b3c","x":-4.5,"y":-2.598},
+{"id":"cashew","name":"Cashew","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#e2c9a0","x":-4.5,"y":-4.33},
+{"id":"praline","name":"Praline","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#b98556","x":-3,"y":-3.464},
+{"id":"spices","name":"Spices","kind":"C","cat":"spices","parent":null,"color":"#b90d41","x":-6,"y":0},
+{"id":"brown-spice","name":"Brown spice","kind":"F","cat":"spices","parent":"spices","color":"#be404c","x":-5.5,"y":-0.866},
+{"id":"cinnamon","name":"Cinnamon","kind":"f","cat":"spices","parent":"brown-spice","color":"#e6922f","x":-4.5,"y":-0.866},
+{"id":"nutmeg","name":"Nutmeg","kind":"f","cat":"spices","parent":"brown-spice","color":"#a61619","x":-5.5,"y":-2.598},
+{"id":"clove","name":"Clove","kind":"f","cat":"spices","parent":"brown-spice","color":"#b5796e","x":-5,"y":0},
+{"id":"anise","name":"Anise","kind":"f","cat":"spices","parent":"brown-spice","color":"#c99f19","x":-6,"y":-1.732},
+{"id":"licorice","name":"Licorice","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#33303a","x":-6.5,"y":-0.866},
+{"id":"cardamom","name":"Cardamom","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#9aa86a","x":-6.5,"y":-2.598},
+{"id":"allspice","name":"Allspice","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#8a4b3a","x":-4.5,"y":0.866},
+{"id":"ginger","name":"Ginger","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#d9b25f","x":-7,"y":0},
+{"id":"pepper","name":"Pepper","kind":"F","cat":"spices","parent":"spices","color":"#bc4747","x":-5.5,"y":0.866},
+{"id":"pungent","name":"Pungent","kind":"F","cat":"spices","parent":"spices","color":"#734864","x":-6.5,"y":0.866},
+{"id":"roasted","name":"Roasted","kind":"C","cat":"roasted","parent":null,"color":"#d33727","x":-4,"y":1.732},
+{"id":"cereal","name":"Cereal","kind":"F","cat":"roasted","parent":"roasted","color":"#e4bd2d","x":-2.5,"y":0.866},
+{"id":"malt","name":"Malt","kind":"f","cat":"roasted","parent":"cereal","color":"#ec9b65","x":-2,"y":0},
+{"id":"grain","name":"Grain","kind":"f","cat":"roasted","parent":"cereal","color":"#d0a588","x":-2,"y":1.732},
+{"id":"bread","name":"Bread","kind":"f","cat":"roasted","parent":"cereal","house":true,"color":"#d9b88a","x":-3,"y":1.732},
+{"id":"toast","name":"Toast","kind":"f","cat":"roasted","parent":"cereal","house":true,"color":"#b98a52","x":-3.5,"y":0.866},
+{"id":"biscuit","name":"Biscuit","kind":"f","cat":"roasted","parent":"cereal","house":true,"color":"#e2c58f","x":-3,"y":0},
+{"id":"brown-roast","name":"Brown roast","kind":"f","cat":"roasted","parent":"burnt","color":"#835621","x":-4,"y":0},
+{"id":"pipe-tobacco","name":"Pipe tobacco","kind":"F","cat":"roasted","parent":"roasted","color":"#a49663","x":-5,"y":1.732},
+{"id":"tobacco","name":"Tobacco","kind":"F","cat":"roasted","parent":"roasted","color":"#cfb480","x":-6,"y":1.732},
+{"id":"burnt","name":"Burnt","kind":"F","cat":"roasted","parent":"roasted","color":"#b6804d","x":-4.5,"y":2.598},
+{"id":"smoky","name":"Smoky","kind":"f","cat":"roasted","parent":"burnt","color":"#a97f34","x":-6.5,"y":2.598},
+{"id":"ashy","name":"Ashy","kind":"f","cat":"roasted","parent":"burnt","color":"#94a993","x":-3.5,"y":2.598},
+{"id":"acrid","name":"Acrid","kind":"f","cat":"roasted","parent":"burnt","color":"#b0a068","x":-5.5,"y":2.598},
+{"id":"roast-fault","name":"Roast fault","kind":"X","cat":"fault","parent":null,"group":"roast","color":"#2a2d34","x":-2,"y":3.464},
+{"id":"baked","name":"Baked","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-1.5,"y":2.598},
+{"id":"underdeveloped","name":"Underdeveloped","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":0,"y":3.464},
+{"id":"quakery","name":"Quakery","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-0.5,"y":2.598},
+{"id":"roasty","name":"Roasty","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-2.5,"y":2.598},
+{"id":"scorched","name":"Scorched","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-4,"y":3.464},
+{"id":"tipped","name":"Tipped","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-3,"y":3.464},
+{"id":"faded","name":"Faded","kind":"x","cat":"fault","parent":null,"group":"age","color":"#2a2d34","x":-1,"y":3.464},
+{"id":"baggy","name":"Baggy","kind":"x","cat":"fault","parent":null,"group":"age","color":"#2a2d34","x":0.5,"y":4.33},
+{"id":"potato","name":"Potato","kind":"x","cat":"fault","parent":null,"group":"green","color":"#2a2d34","x":2.5,"y":6.062},
+{"id":"over-fermented","name":"Over-fermented","kind":"x","cat":"fault","parent":null,"group":"green","color":"#2a2d34","x":5.5,"y":2.598},
+{"id":"other","name":"Other","kind":"C","cat":"other","parent":null,"color":"#00a7d2","x":-2.5,"y":4.33},
+{"id":"chemical","name":"Chemical","kind":"F","cat":"other","parent":"other","color":"#61c6dd","x":-4.5,"y":4.33},
+{"id":"bitter","name":"Bitter","kind":"f","cat":"other","parent":"chemical","color":"#6fc9bf","x":-3.5,"y":4.33},
+{"id":"rubber","name":"Rubber","kind":"f","cat":"other","parent":"chemical","color":"#001631","x":-5,"y":3.464},
+{"id":"petroleum","name":"Petroleum","kind":"f","cat":"other","parent":"chemical","color":"#00a9c1","x":-6,"y":3.464},
+{"id":"skunky","name":"Skunky","kind":"f","cat":"other","parent":"chemical","color":"#5c8296","x":-4,"y":5.196},
+{"id":"medicinal","name":"Medicinal","kind":"f","cat":"other","parent":"chemical","color":"#61a8c4","x":-3,"y":5.196},
+{"id":"salty","name":"Salty","kind":"f","cat":"other","parent":"chemical","color":"#ced2ca","x":-2.5,"y":6.062},
+{"id":"papery-musty","name":"Papery / Musty","kind":"F","cat":"other","parent":"other","color":"#9bbccc","x":0,"y":5.196},
+{"id":"papery","name":"Papery","kind":"f","cat":"other","parent":"papery-musty","color":"#ffffff","x":-1.5,"y":4.33},
+{"id":"cardboard","name":"Cardboard","kind":"f","cat":"other","parent":"papery-musty","color":"#dac346","x":-0.5,"y":4.33},
+{"id":"stale","name":"Stale","kind":"f","cat":"other","parent":"papery-musty","color":"#657d6b","x":-1,"y":5.196},
+{"id":"woody","name":"Woody","kind":"f","cat":"other","parent":"papery-musty","color":"#725c26","x":1,"y":5.196},
+{"id":"phenolic","name":"Phenolic","kind":"f","cat":"other","parent":"papery-musty","color":"#e97e89","x":-2,"y":5.196},
+{"id":"musty-dusty","name":"Musty / dusty","kind":"f","cat":"other","parent":"papery-musty","color":"#caa669","x":1.5,"y":6.062},
+{"id":"musty-earthy","name":"Musty / earthy","kind":"f","cat":"other","parent":"papery-musty","color":"#948547","x":2,"y":5.196},
+{"id":"moldy-damp","name":"Moldy / damp","kind":"f","cat":"other","parent":"papery-musty","color":"#a1ac74","x":0.5,"y":6.062},
+{"id":"animalic","name":"Animalic","kind":"f","cat":"other","parent":"papery-musty","color":"#a0a277","x":-0.5,"y":6.062},
+{"id":"meaty-brothy","name":"Meaty brothy","kind":"f","cat":"other","parent":"papery-musty","color":"#cb817a","x":-1.5,"y":6.062},
+{"id":"green-vegetative","name":"Green / Vegetative","kind":"C","cat":"green-vegetative","parent":null,"color":"#21b252","x":3,"y":3.464},
+{"id":"olive-oil","name":"Olive oil","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#a0b127","x":2.5,"y":2.598},
+{"id":"raw","name":"Raw","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#6c8c39","x":2,"y":3.464},
+{"id":"beany","name":"Beany","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#6f9f95","x":1.5,"y":4.33},
+{"id":"greens","name":"Greens","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#21b252","x":3.5,"y":4.33},
+{"id":"hay-like","name":"Hay-like","kind":"f","cat":"green-vegetative","parent":"greens","color":"#9fa122","x":2.5,"y":4.33},
+{"id":"peapod","name":"Peapod","kind":"f","cat":"green-vegetative","parent":"greens","color":"#47b44a","x":3,"y":5.196},
+{"id":"vegetative","name":"Vegetative","kind":"f","cat":"green-vegetative","parent":"greens","color":"#1eb26a","x":4,"y":5.196},
+{"id":"dark-green","name":"Dark green","kind":"f","cat":"green-vegetative","parent":"greens","color":"#00603d","x":4.5,"y":4.33},
+{"id":"fresh","name":"Fresh","kind":"f","cat":"green-vegetative","parent":"greens","color":"#00ab6f","x":5,"y":3.464},
+{"id":"herb-like","name":"Herb-like","kind":"f","cat":"green-vegetative","parent":"greens","color":"#79c359","x":4.5,"y":2.598},
+{"id":"under-ripe","name":"Under-ripe","kind":"f","cat":"green-vegetative","parent":"greens","color":"#aaca47","x":5,"y":1.732},
+{"id":"grassy","name":"Grassy","kind":"f","cat":"green-vegetative","parent":"greens","house":true,"color":"#7dbb4b","x":4,"y":3.464},
+{"id":"mint","name":"Mint","kind":"f","cat":"green-vegetative","parent":"greens","house":true,"color":"#5bbf9a","x":6,"y":3.464},
+{"id":"mouthfeel","name":"Mouthfeel","kind":"T","cat":"mouthfeel","parent":null,"color":"#ffffff","x":1.5,"y":0.866},
+{"id":"smooth","name":"Smooth","kind":"T","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":0.5,"y":0.866},
+{"id":"syrupy","name":"Syrupy","kind":"t","cat":"mouthfeel","parent":"smooth","color":"#ffffff","x":-0.5,"y":0.866},
+{"id":"silky","name":"Silky","kind":"t","cat":"mouthfeel","parent":"smooth","color":"#ffffff","x":0,"y":1.732},
+{"id":"velvety","name":"Velvety","kind":"t","cat":"mouthfeel","parent":"smooth","color":"#ffffff","x":-1,"y":1.732},
+{"id":"creamy","name":"Creamy","kind":"t","cat":"mouthfeel","parent":"smooth","house":true,"color":"#ffffff","x":1,"y":0},
+{"id":"juicy","name":"Juicy","kind":"t","cat":"mouthfeel","parent":"mouthfeel","house":true,"color":"#ffffff","x":2,"y":0},
+{"id":"oily","name":"Oily","kind":"t","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":2,"y":1.732},
+{"id":"watery","name":"Watery","kind":"t","cat":"mouthfeel","parent":"mouthfeel","house":true,"color":"#ffffff","x":2.5,"y":0.866},
+{"id":"mouth-drying","name":"Mouth-drying","kind":"t","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":3,"y":1.732},
+{"id":"metallic","name":"Metallic","kind":"t","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":3.5,"y":2.598},
+{"id":"rough","name":"Rough","kind":"T","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":1,"y":1.732},
+{"id":"gritty","name":"Gritty","kind":"t","cat":"mouthfeel","parent":"rough","color":"#ffffff","x":0.5,"y":2.598},
+{"id":"chalky","name":"Chalky","kind":"t","cat":"mouthfeel","parent":"rough","color":"#ffffff","x":1.5,"y":2.598},
+{"id":"sandy","name":"Sandy","kind":"t","cat":"mouthfeel","parent":"rough","color":"#ffffff","x":1,"y":3.464}
+]/*END*/;
 
-/* Scales. Names are the working-table words; cva is the section each maps to. */
-const ATTRS = [
-  {id:"acidity",   name:"Acidity",  cva:"acidity"},
-  {id:"sweetness", name:"Sweet",    cva:"sweetness"},
-  {id:"body",      name:"Body",     cva:"mouthfeel"},
-  {id:"finish",    name:"Finish",   cva:"aftertaste"},
-  {id:"overall",   name:"Overall",  cva:"overall", likingOnly:true},
-];
-const ATTR = Object.fromEntries(ATTRS.map(a=>[a.id,a]));
-const AMOUNT_MAX = 15, LIKE_MAX = 9;
-const amountWord = v => v===0 ? "none" : v<=5 ? "low" : v<=10 ? "medium" : "high";
-const LIKE_WORDS = ["","extremely low","very low","moderately low","slightly low","neither high nor low","slightly high","moderately high","very high","extremely high"];
-const STRENGTH = ["","faint","medium","strong"];
-
-/* Passes are a lens over the clock. Minutes since the pour are stored on every mark. */
-const PHASES = [
-  {id:"dry",   name:"Dry",   from:-Infinity},
-  {id:"crust", name:"Crust", from:0},
-  {id:"hot",   name:"Hot",   from:8},
-  {id:"warm",  name:"Warm",  from:16},
-  {id:"cool",  name:"Cool",  from:26},
-];
-const PHASE = Object.fromEntries(PHASES.map((p,i)=>[p.id,Object.assign(p,{i})]));
-
-/* ============================================================ state */
-const KEY = "tasting-table-proto-v1";
-let S = null;                       // {v, savedAt, table, marks, ui}
-let pad = {level:0};                // 0 root, 1 families, 2 flavors
-let fieldAttr = null, fieldVal = null;
-let popId = null;
-const uid = () => Math.random().toString(36).slice(2,10);
+/* ================= helpers ================= */
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const INK = "#16181D", FONT = getComputedStyle(document.documentElement).getPropertyValue("--font");
+function tick(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }   // Android only; iPhone web pages cannot buzz
+let toastT = 0;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2600); }
 
-function newTable(n, demo){
-  const cups = Array.from({length:n},(_,i)=>({id:uid(),pos:i+1,label:"",roast:"",roastedOn:""}));
-  return {v:1,savedAt:Date.now(),
-    table:{id:uid(),createdAt:Date.now(),pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:!!demo,cups},
-    marks:[], ui:{cup:0,live:null,phasePin:null}};
-}
-function demoState(){
-  const s = newTable(6,true), t = s.table, now = Date.now(), m = 60000, day = 86400000;
-  t.pouredAt = now - 11.6*m;
-  const iso = d => new Date(now - d*day).toISOString().slice(0,10);
-  [["Ethiopia Guji natural","2291",6],["House espresso blend","2288, 2290",4],["Colombia Huila washed","2293",2],
-   ["Kenya AB, green sample","S-114",1],["Another roaster's retail bag","",19],["Decaf Colombia","2279",11]]
-   .forEach(([l,r,d],i)=>Object.assign(t.cups[i],{label:l,roast:r,roastedOn:iso(d)}));
-  const add = (ci,min,o)=>{const at=t.pouredAt+min*m;s.marks.push(Object.assign({id:uid(),cup:t.cups[ci].id,at,since:Math.round(min*60),phase:autoPhase(at,t),phaseSrc:"clock"},o));};
-  const fl = (cat,path,strength)=>({kind:"flavor",cat,path,strength});
-  add(0,-3,fl("floral",["Floral","Floral","Jasmine"],3));
-  add(0,-2.6,fl("fruity",["Fruity","Berry"],2));
-  add(0,4.4,fl("fruity",["Fruity","Berry","Blueberry"],3));
-  add(0,9.1,fl("fruity",["Fruity","Berry","Blueberry"],3));
-  add(0,9.4,fl("sweet",["Sweet","Brown Sugar","Honey"],2));
-  add(0,9.8,{kind:"scale",attr:"acidity",amount:11,liking:7});
-  add(0,10.0,{kind:"scale",attr:"sweetness",amount:9,liking:7});
-  add(0,10.3,{kind:"text",text:"juicy, almost jammy"});
-  add(0,10.5,{kind:"scale",attr:"overall",amount:null,liking:7});
-  add(1,-2,fl("nutty",["Nutty / Cocoa","Cocoa"],2));
-  add(1,9.9,fl("nutty",["Nutty / Cocoa","Cocoa","Dark Chocolate"],3));
-  add(1,10.2,fl("roasted",["Roasted"],1));
-  add(1,10.6,{kind:"scale",attr:"acidity",amount:4,liking:5});
-  add(1,10.8,{kind:"scale",attr:"body",amount:12,liking:7});
-  add(1,11.0,{kind:"scale",attr:"overall",amount:null,liking:6});
-  add(2,11.2,fl("fruity",["Fruity","Citrus Fruit","Orange"],2));
-  add(2,11.4,{kind:"scale",attr:"acidity",amount:9,liking:6});
-  s.ui.cup = 2;
-  return s;
-}
+/* ================= map data ================= */
+const P = 90, BASE = 70;                       // P: distance between bubble centres, BASE: bubble width, both in screen points
+const N = Object.fromEntries(MAP.map(n=>[n.id,n]));
+const BREAK = {underdeveloped:["Under-","developed"],passionfruit:["Passion","fruit"],butterscotch:["Butter-","scotch"],marshmallow:["Marsh-","mallow"],
+  honeysuckle:["Honey-","suckle"],blackcurrant:["Black-","currant"],pomegranate:["Pome-","granate"],"over-fermented":["Over-","fermented"],"mouth-drying":["Mouth-","drying"]};
+const GROUPNAME = {roast:"Roast fault",age:"Age fault",green:"Green fault"};
+const CATCOLOR = c => c==="fault" ? "#3A3D46" : c==="mouthfeel" ? "#AEB4BF" : (N[c] ? N[c].color : "#999999");
+const lum = h => { const n=parseInt(h.slice(1),16); return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255); };
+const typeOf = n => n.cat==="fault" ? "fault" : n.cat==="mouthfeel" ? "mouthfeel" : "flavor";
+function pathOf(n){ const out=[]; let p=n.parent&&N[n.parent]; while(p){ out.unshift(p.name); p=p.parent&&N[p.parent]; } if(!out.length&&n.cat==="fault"&&n.kind==="x") out.push(GROUPNAME[n.group]||"Fault"); return out; }
+let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+(function prep(){
+  const c=document.createElement("canvas").getContext("2d"); c.font="600 13px "+FONT;
+  for(const n of MAP){
+    n.px=n.x*P; n.py=n.y*P; minX=Math.min(minX,n.px); maxX=Math.max(maxX,n.px); minY=Math.min(minY,n.py); maxY=Math.max(maxY,n.py);
+    n.hub = n.kind==="C"||n.kind==="X"||n.id==="mouthfeel";
+    if(BREAK[n.id]) n.lines=BREAK[n.id];
+    else if(n.name.length<=9) n.lines=[n.name];
+    else { n.lines=[]; for(const t of n.name.split(" ")){ const l=n.lines.length-1; if(l>=0&&(n.lines[l]+" "+t).length<=10) n.lines[l]+=" "+t; else n.lines.push(t); } }
+    n.w13=Math.max(...n.lines.map(l=>c.measureText(l).width));
+    n.type=typeOf(n);
+    if(n.type==="fault") n.color="#2A2D34";
+    n.tc = n.type==="mouthfeel" ? INK : lum(n.color)>160 ? INK : "#fff";
+    n.pale = lum(n.color)>205;
+    n.path=pathOf(n);
+  }
+})();
+const midX=(minX+maxX)/2, midY=(minY+maxY)/2;
+function nearest(x,y){ let b=null,bd=1e18; for(const n of MAP){ const d=(n.px-x)**2+(n.py-y)**2; if(d<bd){bd=d;b=n;} } return b; }
+/* soft colour wash behind the bubbles, painted once: this is what makes territories readable when zoomed out */
+const TS=.2, TPAD=P*1.6, tint=document.createElement("canvas");
+(function paintTint(){
+  tint.width=Math.ceil((maxX-minX+TPAD*2)*TS); tint.height=Math.ceil((maxY-minY+TPAD*2)*TS);
+  const c=tint.getContext("2d"), R=P*1.25*TS;
+  for(const n of MAP){ const x=(n.px-minX+TPAD)*TS, y=(n.py-minY+TPAD)*TS, col=CATCOLOR(n.cat), g=c.createRadialGradient(x,y,0,x,y,R);
+    g.addColorStop(0,col+"70"); g.addColorStop(1,col+"00"); c.fillStyle=g; c.fillRect(x-R,y-R,R*2,R*2); }
+})();
 
-/* ---------- time ---------- */
-function autoPhase(at,t){
-  t = t || S.table;
-  if(t.pouredAt==null) return "dry";
-  const min = (at - t.pouredAt)/60000;
-  let p = "dry"; for(const ph of PHASES) if(min>=ph.from) p = ph.id;
-  return p;
-}
-const curPhase = () => S.ui.phasePin || autoPhase(Date.now());
-const since = at => S.table.pouredAt==null ? null : Math.round((at - S.table.pouredAt)/1000);
-function clockText(){
-  const t = S.table; if(t.pouredAt==null) return "not poured";
-  const s = Math.max(0,Math.floor((Date.now()-t.pouredAt)/1000));
-  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-}
-function daysOff(c){
-  if(!c.roastedOn) return null;
-  const d = Math.floor((new Date(S.table.createdAt).setHours(12,0,0,0) - new Date(c.roastedOn+"T12:00:00").getTime())/86400000);
-  return isFinite(d) ? d : null;
-}
-
-/* ---------- persistence: this phone first, the viewer's Claude account as a mirror ---------- */
+/* ================= state ================= */
+const KEY = "tasting-table-proto-v2";
+const PASSES = [{n:"Dry",from:-1e9},{n:"Crust",from:0},{n:"Hot",from:8},{n:"Warm",from:16},{n:"Cool",from:26}];   // display only: the record is minutes since the pour
+const ATTRS = [["acidity","Acidity"],["sweetness","Sweetness"],["body","Body"],["finish","Finish"]];
+const QW = [,"extremely low","very low","moderately low","slightly low","neither high nor low","slightly high","moderately high","very high","extremely high"];
+const SW = [,"faint","medium","strong"];
+const iso = t => new Date(t).toISOString().slice(0,10);
+function demo(){ const d=Date.now(), day=864e5; return {v:2,savedAt:0,
+  table:{id:uid(),createdAt:d,pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:true,cups:[
+    {id:"c1",pos:1,label:"Ethiopia Guji natural",roast:"1482",roastedOn:iso(d-6*day)},
+    {id:"c2",pos:2,label:"Colombia Huila washed",roast:"1479",roastedOn:iso(d-9*day)},
+    {id:"c3",pos:3,label:"House blend",roast:"1475, 1476",roastedOn:iso(d-12*day)},
+    {id:"c4",pos:4,label:"Retail bag, Kenya AB",roast:"",roastedOn:iso(d-31*day)},
+    {id:"c5",pos:5,label:"Green sample B",roast:"",roastedOn:""}]},
+  marks:[], ui:{cup:"c1",mode:"flavor",focus:"sweet"}}; }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.v===2&&s.table&&s.table.cups.length) return s; }catch(e){} return null; }
+let S = load() || demo();
 const cloud = {ref:null, ok:false, busy:false, dirty:false, timer:0};
 function save(){
   S.savedAt = Date.now();
@@ -391,8 +497,7 @@ function save(){
 async function flushCloud(){
   if(!cloud.ref || cloud.busy || !cloud.dirty) return;
   cloud.busy = true; cloud.dirty = false;
-  try{ await cloud.ref.set({json:JSON.stringify(S), savedAt:S.savedAt}); cloud.ok = true; }
-  catch(e){ cloud.ok = false; }
+  try{ await cloud.ref.set({json:JSON.stringify(S), savedAt:S.savedAt}); cloud.ok = true; }catch(e){ cloud.ok = false; }
   cloud.busy = false;
   if(cloud.dirty){ clearTimeout(cloud.timer); cloud.timer = setTimeout(flushCloud, 1500); }
 }
@@ -406,456 +511,350 @@ async function initCloud(){
     const snap = await ref.get();
     cloud.ref = ref; cloud.ok = true;
     if(snap.exists){
-      const d = snap.data();
-      const remote = d && d.json ? JSON.parse(d.json) : null;
-      if(remote && remote.v===1 && (S.table.demo || remote.savedAt > S.savedAt) && !remote.table.demo){
-        S = remote; pad = {level:0}; closeField(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-        render();
+      const d = snap.data(), remote = d && d.json ? JSON.parse(d.json) : null;
+      if(remote && remote.v===2 && (S.table.demo || remote.savedAt > S.savedAt) && !remote.table.demo){
+        S = remote; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+        goTo(N[S.ui.focus]||N.sweet,true); render();
       }
     }
     if(!S.table.demo){ cloud.dirty = true; flushCloud(); }
   }catch(e){ cloud.ok = false; }
 }
-function load(){
-  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(s && s.v===1 && s.table && s.marks) return s; } }catch(e){}
-  return demoState();
-}
 
-/* ---------- haptics: Android only. iOS has blocked script-triggered haptics on the web since 26.5,
-   so on an iPhone this prototype is silent to the hand. That gap is the case for a native build. ---------- */
-function tick(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+/* ---- time: every mark stores the clock time and the minutes since the pour ---- */
+const minAt = at => S.table.pouredAt ? Math.round((at-S.table.pouredAt)/6000)/10 : null;
+const nowMin = () => minAt(Date.now());
+function passOf(min){ if(min==null) return 0; let p=0; for(let i=0;i<PASSES.length;i++) if(min>=PASSES[i].from) p=i; return p; }
+const curPass = () => passOf(nowMin());
+function setPour(t){ S.table.pouredAt=t; for(const m of S.marks) m.min=minAt(m.at); touch(); render(); }
+const fmtMin = min => min==null||min<0 ? "before pour" : Math.floor(min)+" min";
 
-/* ============================================================ marks */
-const cup = () => S.table.cups[S.ui.cup];
-const cupMarks = id => S.marks.filter(m=>m.cup===id);
-const liveMark = () => S.marks.find(m=>m.id===S.ui.live && m.cup===cup().id) || null;
-function stamp(o){
-  const at = Date.now();
-  return Object.assign({id:uid(),cup:cup().id,at,since:since(at),phase:curPhase(),phaseSrc:S.ui.phasePin?"pinned":"clock"},o);
-}
-function addMark(o){ const m = stamp(o); S.marks.push(m); S.ui.live = m.id; popId = m.id; S.table.demo = false; return m; }
-function removeMark(id){ S.marks = S.marks.filter(m=>m.id!==id); if(S.ui.live===id) S.ui.live = null; }
-/* Refining one note onto a note that already exists in this pass keeps one, not two. */
-function dedupe(m){
-  const twin = S.marks.find(x=>x!==m && x.kind==="flavor" && x.cup===m.cup && x.phase===m.phase && x.path.join(">")===m.path.join(">"));
-  if(!twin) return m;
-  twin.strength = m.strength; removeMark(m.id); S.ui.live = twin.id; popId = twin.id; return twin;
-}
-function latestScale(cupId, attr, phase){
-  let r = null; for(const m of S.marks) if(m.kind==="scale" && m.cup===cupId && m.attr===attr && (!phase || m.phase===phase)) r = m;
-  return r;
-}
-const flavorName = m => m.path[m.path.length-1];
+/* ---- cups ---- */
+const cup = () => S.table.cups.find(c=>c.id===S.ui.cup) || S.table.cups[0];
+const hidden = () => S.table.blind && !S.table.revealedAt;
+const cupName = c => hidden() || !c.label ? "Cup "+c.pos : c.label;
+function daysOff(c){ if(!c.roastedOn) return null; const d=Math.floor((Date.now()-new Date(c.roastedOn+"T12:00:00").getTime())/864e5); return d>=0?d:null; }
+function cupMeta(c){ if(hidden()) return "Blind"; const out=[]; if(c.roast) out.push("Roast "+c.roast); const d=daysOff(c); if(d!=null) out.push(d===0?"roasted today":d+(d===1?" day":" days")+" off roast"); return out.join(", "); }
+const locked = () => { if(S.table.submittedAt){ toast("This tasting is submitted. Reopen it from Table to change it."); return true; } return false; };
+function touch(){ if(S.table.demo) S.table.demo=false; save(); }
 
-/* ============================================================ render */
-function render(){
-  const c = cup(), t = S.table, ph = curPhase(), hidden = t.blind && !t.revealedAt;
-  $("cupNo").textContent = c.pos;
-  const d = daysOff(c);
-  $("cupName").textContent = hidden ? "Blind" : (c.label || "Cup "+c.pos);
-  $("cupMeta").textContent = hidden ? "Revealed when you choose" :
-    [c.roast && "roast "+c.roast, d!=null && (d===0?"roasted today":"day "+d+" off roast"), t.demo && "example table"].filter(Boolean).join(" · ") || "No details";
-  $("phaseName").textContent = PHASE[ph].name + (S.ui.phasePin ? " •" : "");
-  $("clockTime").textContent = clockText();
+/* ---- marks ---- */
+function push(m){ const at=Date.now(); const mk=Object.assign({id:uid(),cup:S.ui.cup,at,min:minAt(at)},m); S.marks.push(mk); return mk; }
+const pops = {}; let NS = {};                                                   // nodeId -> {cur, prev} for the current cup
+function noteState(cupId){ const cp=curPass(), o={};
+  for(const m of S.marks){ if(m.cup!==cupId||!m.node) continue; const e=o[m.node]||(o[m.node]={cur:null,prev:null});
+    if(passOf(m.min)===cp) e.cur=m; else if(!e.prev||m.at>e.prev.at) e.prev=m; }
+  return o; }
+function setNote(id,strength){ if(locked()) return; const n=N[id], e=NS[id];
+  if(e&&e.cur) e.cur.strength=strength; else push({kind:n.type,node:id,name:n.name,path:n.path,strength});
+  pops[id]=performance.now(); tick(); touch(); render(); }
+function removeNote(id){ if(locked()) return; const e=NS[id]; if(!e||!e.cur) return; S.marks=S.marks.filter(m=>m!==e.cur); touch(); render(); }
+function scaleMarks(cupId,attr,kind){ return S.marks.filter(m=>m.cup===cupId&&m.kind===kind&&m.attr===attr); }
+function scaleNow(cupId,attr,kind){ const cp=curPass(); let cur=null; const prev={};
+  for(const m of scaleMarks(cupId,attr,kind)){ const p=passOf(m.min); if(p===cp){ if(!cur||m.at>cur.at) cur=m; } else if(!prev[p]||m.at>prev[p].at) prev[p]=m; }
+  return {cur, prev:Object.keys(prev).sort().map(k=>prev[k])}; }
+function setScale(attr,kind,value){ const s=scaleNow(S.ui.cup,attr,kind).cur;
+  if(s&&Date.now()-s.at<90000){ if(s.value===value) return; s.value=value; s.at=Date.now(); s.min=minAt(s.at); } else push({kind,attr,value});
+  touch(); }
+function clearScale(attr,kind){ if(locked()) return; const cp=curPass(); S.marks=S.marks.filter(m=>!(m.cup===S.ui.cup&&m.kind===kind&&m.attr===attr&&passOf(m.min)===cp)); touch(); render(); }
+const qcOf = cupId => { let q=null; for(const m of S.marks) if(m.cup===cupId&&m.kind==="qc") q=m; return q; };
+function setQC(v){ if(locked()) return; const q=qcOf(S.ui.cup), same=q&&q.value===v; S.marks=S.marks.filter(m=>!(m.cup===S.ui.cup&&m.kind==="qc")); if(!same) push({kind:"qc",value:v}); tick(); touch(); render(); }
+const commentsOf = cupId => S.marks.filter(m=>m.cup===cupId&&m.kind==="comment");
 
-  // stream: one row per pass that has marks, oldest at top, the current pass last and nearest the thumb
-  const ms = cupMarks(c.id).filter(m=>m.kind!=="scale");
-  let html = "";
-  for(const p of PHASES){
-    const row = ms.filter(m=>m.phase===p.id);
-    if(!row.length && p.id!==ph) continue;
-    const mins = row.map(m=>m.since).filter(v=>v!=null && v>=0).map(v=>Math.floor(v/60));
-    const span = mins.length ? (Math.min(...mins)===Math.max(...mins) ? Math.min(...mins)+"′" : Math.min(...mins)+"–"+Math.max(...mins)+"′") : "";
-    html += `<div class="prow ${p.id===ph?"":"past"}"><div class="plabel">${p.name}<small>${span}</small></div><div class="chips">`;
-    if(!row.length) html += `<span class="empty">${ms.length ? "Nothing yet this pass. Tap an earlier note if it is still there." : "Nothing yet."}</span>`;
-    for(const m of row){
-      const cls = (m.id===S.ui.live?" live":"")+(m.id===popId?" pop":"");
-      if(m.kind==="text") html += `<button class="chip text${cls}" data-m="${m.id}">“${esc(m.text)}”</button>`;
-      else { const col = CAT[m.cat].color; html += `<button class="chip s${m.strength}${cls}" data-m="${m.id}" style="--c:${col};--on:${onColor(col)}"><i></i>${esc(flavorName(m))}</button>`; }
-    }
-    html += `</div></div>`;
+/* ================= the map ================= */
+const cv=$("map"), ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1,focusY=0,zFit=.28,focusId=S.ui.focus&&N[S.ui.focus]?S.ui.focus:"sweet",raf=0,lastT=0,wholeOn=false;
+const cam={x:N[focusId].px,y:N[focusId].py,z:1,tx:null,ty:null,tz:1};
+const ptrs=new Map(); let drag=null, pinch=null;
+function layout(){
+  DPR=Math.min(window.devicePixelRatio||1,3); W=window.innerWidth; H=window.innerHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  const t=$("top").getBoundingClientRect().bottom, b=$("bottom").getBoundingClientRect().top;
+  focusY=(t+b)/2; const st=document.documentElement.style; st.setProperty("--topH",t+"px"); st.setProperty("--botH",(H-b)+"px");
+  zFit=Math.min((W-12)/(maxX-minX+P),(b-t-12)/(maxY-minY+P)); request();
+}
+function request(){ if(!raf) raf=requestAnimationFrame(frame); }
+function frame(t){ raf=0; const dt=Math.min(.05,(t-lastT)/1000||.016); lastT=t;
+  if(cam.tx!=null){ const k=1-Math.exp(-dt*10); cam.x+=(cam.tx-cam.x)*k; cam.y+=(cam.ty-cam.y)*k; cam.z+=(cam.tz-cam.z)*k;
+    if(Math.abs(cam.tx-cam.x)<.3&&Math.abs(cam.ty-cam.y)<.3&&Math.abs(cam.tz-cam.z)<.002){ cam.x=cam.tx; cam.y=cam.ty; cam.z=cam.tz; cam.tx=null; }
+    else request(); updateFocus(); }
+  draw(); }
+function goTo(n,instant){ cam.tx=n.px; cam.ty=n.py; cam.tz=1; $("wholeBtn").classList.remove("on");
+  if(instant){ cam.x=cam.tx; cam.y=cam.ty; cam.z=1; cam.tx=null; } updateFocus(); lastT=performance.now(); request(); }
+function updateFocus(){
+  const gliding=cam.tx!=null&&!drag, z=gliding?cam.tz:cam.z;
+  if(z<.6){ if(!wholeOn){ wholeOn=true; renderFocus(); } return; }
+  const n=nearest(gliding?cam.tx:cam.x, gliding?cam.ty:cam.y);
+  if(n.id!==focusId||wholeOn){ wholeOn=false; focusId=n.id; S.ui.focus=n.id; renderFocus(); if(drag) tick(); } }
+function shape(n,x,y,r){ ctx.beginPath();
+  if(n.type==="mouthfeel"){ const q=r*.56, a=r*.94; ctx.moveTo(x-a+q,y-a); ctx.arcTo(x+a,y-a,x+a,y+a,q); ctx.arcTo(x+a,y+a,x-a,y+a,q); ctx.arcTo(x-a,y+a,x-a,y-a,q); ctx.arcTo(x-a,y-a,x+a,y-a,q); ctx.closePath(); }
+  else if(n.type==="fault"){ const R=r*1.07, q=r*.22, pts=[]; for(let i=0;i<6;i++){ const a=Math.PI/6+i*Math.PI/3; pts.push([x+R*Math.cos(a),y+R*Math.sin(a)]); }
+    ctx.moveTo((pts[5][0]+pts[0][0])/2,(pts[5][1]+pts[0][1])/2); for(let i=0;i<6;i++){ const p=pts[i], nx=pts[(i+1)%6]; ctx.arcTo(p[0],p[1],(p[0]+nx[0])/2,(p[1]+nx[1])/2,q); } ctx.closePath(); }
+  else ctx.arc(x,y,r,0,Math.PI*2); }
+function drawNode(n,zk,focus){
+  const x=n.sx,y=n.sy,r=n.sd/2;
+  if(focus){ ctx.save(); ctx.shadowColor="rgba(22,24,29,.30)"; ctx.shadowBlur=20; ctx.shadowOffsetY=7; }
+  shape(n,x,y,r); ctx.fillStyle=n.type==="mouthfeel"?"#fff":n.color; ctx.fill();
+  if(focus) ctx.restore();
+  if(n.type==="mouthfeel"){ ctx.lineWidth=1.25; ctx.strokeStyle="rgba(22,24,29,.22)"; ctx.stroke(); }
+  else if(n.type==="fault"){ ctx.lineWidth=1.75; ctx.strokeStyle="#E8A100"; ctx.stroke(); }
+  else if(n.pale){ ctx.lineWidth=1; ctx.strokeStyle="rgba(22,24,29,.16)"; ctx.stroke(); }
+  if(n.hub&&zk>.4){ shape(n,x,y,r-4.5); ctx.lineWidth=1.5; ctx.strokeStyle=n.tc==="#fff"?"rgba(255,255,255,.6)":"rgba(22,24,29,.4)"; ctx.stroke(); }
+  const e=NS[n.id];
+  if(e&&(e.cur||e.prev)){ const m=e.cur||e.prev, lw=(1.2+m.strength*1.3)*Math.max(.5,cam.z); ctx.lineWidth=lw; ctx.strokeStyle=INK;
+    if(!e.cur) ctx.setLineDash([lw*1.6,lw*1.8]); shape(n,x,y,r+2.5+lw/2); ctx.stroke(); ctx.setLineDash([]); }
+  if(zk>.55){ const k=n.lines.length, avail=n.sd*(k===1?.84:k===2?.78:.66), fs=Math.max(7,Math.min(n.sd*.2,13*avail/n.w13,17));
+    ctx.globalAlpha=clamp((zk-.55)/.3); ctx.fillStyle=n.tc; ctx.font=(n.hub?800:n.kind==="F"||n.kind==="T"?700:600)+" "+fs.toFixed(1)+"px "+FONT;
+    ctx.textAlign="center"; ctx.textBaseline="middle"; const lh=fs*1.1, y0=y-(k-1)*lh/2+fs*.04;
+    for(let i=0;i<k;i++) ctx.fillText(n.lines[i],x,y0+i*lh); ctx.globalAlpha=1; }
+}
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  const z=cam.z, zk=clamp((z-zFit)/(1-zFit));
+  ctx.globalAlpha=.26+.5*(1-zk); ctx.drawImage(tint,W/2+(minX-TPAD-cam.x)*z,focusY+(minY-TPAD-cam.y)*z,tint.width/TS*z,tint.height/TS*z); ctx.globalAlpha=1;
+  let f=null, popping=false;
+  for(const n of MAP){ const sx=W/2+(n.px-cam.x)*z, sy=focusY+(n.py-cam.y)*z; if(sx<-70||sx>W+70||sy<-70||sy>H+70){ n.sx=null; continue; }
+    const d=Math.hypot(sx-W/2,sy-focusY), t=Math.min(1,d/(W*.62)), fish=1.2-.42*t*t;
+    n.sx=sx; n.sy=sy; n.sd=BASE*z*(1+(fish-1)*zk)*(n.hub?1.07:1);
+    const pa=pops[n.id]; if(pa){ const age=performance.now()-pa; if(age<300){ n.sd*=1+.15*Math.sin(Math.PI*age/300); popping=true; } else delete pops[n.id]; }
+    if(n.id===focusId&&zk>.6) f=n; else drawNode(n,zk,false); }
+  if(f) drawNode(f,zk,true);
+  if(popping) request();
+  if(zk<.4){ ctx.globalAlpha=1-zk/.4; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="800 13px "+FONT; ctx.lineJoin="round";
+    for(const n of MAP){ if(!n.hub) continue; const sx=W/2+(n.px-cam.x)*z, sy=focusY+(n.py-cam.y)*z, label=n.name.split(" / ")[0];
+      ctx.lineWidth=4; ctx.strokeStyle="rgba(242,243,245,.92)"; ctx.strokeText(label,sx,sy); ctx.fillStyle=INK; ctx.fillText(label,sx,sy); }
+    ctx.globalAlpha=1; }
+}
+/* ---- touch: drag to pan, flick to glide, it settles on the nearest bubble; tap a bubble to note it; pinch for the whole map ---- */
+const cx=x=>clamp(x,minX,maxX), cy=y=>clamp(y,minY,maxY);
+cv.addEventListener("pointerdown",e=>{ try{cv.setPointerCapture(e.pointerId);}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){ cam.tx=null; drag={x0:e.clientX,y0:e.clientY,cx:cam.x,cy:cam.y,moved:false,hist:[]}; }
+  else if(ptrs.size===2){ drag=null; const [a,b]=[...ptrs.values()]; pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:cam.z}; } });
+cv.addEventListener("pointermove",e=>{ const p=ptrs.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY;
+  if(pinch&&ptrs.size>=2){ const [a,b]=[...ptrs.values()]; cam.z=clamp(pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0,zFit,1.05); cam.tx=null; updateFocus(); request(); return; }
+  if(!drag) return; const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0; if(!drag.moved&&Math.hypot(dx,dy)<8) return; drag.moved=true;
+  cam.x=cx(drag.cx-dx/cam.z); cam.y=cy(drag.cy-dy/cam.z); drag.hist.push({t:performance.now(),x:cam.x,y:cam.y}); if(drag.hist.length>5) drag.hist.shift();
+  updateFocus(); request(); });
+function pointerEnd(e){ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
+  if(pinch){ if(ptrs.size<2){ pinch=null; drag=null; if(cam.z>.6) goTo(nearest(cam.x,cam.y)); else whole(true); } return; }
+  if(!drag) return; const d=drag; drag=null;
+  if(!d.moved){ if(cam.z!==1&&cam.z>=.6&&cam.tx==null){ cam.tx=cam.x; cam.ty=cam.y; cam.tz=1; } tap(e.clientX,e.clientY); return; }
+  const h=d.hist, a=h[0], b=h[h.length-1]; let vx=0,vy=0;
+  if(h.length>1&&b.t>a.t&&performance.now()-b.t<90){ vx=(b.x-a.x)/(b.t-a.t)*1000; vy=(b.y-a.y)/(b.t-a.t)*1000; }
+  if(cam.z<.6){ cam.tx=cx(cam.x+vx*.2); cam.ty=cy(cam.y+vy*.2); cam.tz=cam.z; lastT=performance.now(); request(); }
+  else goTo(nearest(cx(cam.x+vx*.22),cy(cam.y+vy*.22))); }
+cv.addEventListener("pointerup",pointerEnd); cv.addEventListener("pointercancel",pointerEnd);
+function tap(x,y){
+  const mx=cam.x+(x-W/2)/cam.z, my=cam.y+(y-focusY)/cam.z;
+  if(cam.z<.6){ goTo(nearest(mx,my)); return; }
+  let hit=null,bd=1e9; for(const n of MAP){ if(n.sx==null) continue; const d=Math.hypot(n.sx-x,n.sy-y); if(d<n.sd/2+5&&d<bd){bd=d;hit=n;} }
+  if(!hit){ goTo(N[focusId]); return; }
+  const e=NS[hit.id]; if(!S.table.submittedAt&&(!e||!e.cur)) setNote(hit.id,e&&e.prev?e.prev.strength:2);
+  goTo(hit); }
+function whole(on){ if(on){ cam.tx=midX; cam.ty=midY; cam.tz=zFit; } else { const n=N[focusId]; cam.tx=n.px; cam.ty=n.py; cam.tz=1; }
+  $("wholeBtn").classList.toggle("on",on); updateFocus(); lastT=performance.now(); request(); }
+
+/* ================= rendering the chrome ================= */
+function render(){ NS=noteState(S.ui.cup); renderHeader(); renderStrip(); renderFocus(); renderRail(); renderMode(); syncStructure(); request(); }
+function renderHeader(){ const c=cup(); $("cupNo").textContent=c.pos; $("cupName").textContent=cupName(c); $("cupMeta").textContent=cupMeta(c)||"Tap for this cup's record"; renderClock(); }
+let shownPass=-1;
+function renderClock(){ const b=$("clock"), p=S.table.pouredAt;
+  if(!p){ b.className="start"; b.innerHTML="<b>Start pour</b>"; shownPass=-1; return; }
+  const s=Math.max(0,Math.floor((Date.now()-p)/1000)), cp=curPass();
+  b.className=""; b.innerHTML="<b>"+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"</b><span>"+PASSES[cp].n+"</span>";
+  const was=shownPass; shownPass=cp;
+  if(was!==-1&&cp!==was){ if(cp>was&&cp>1) toast(PASSES[cp].n+" now. Earlier notes stay as dashed rings."); render(); } }
+function chipHTML(id,m,prev){ const n=N[id]; return '<button class="chip '+n.type+(prev?" prev":"")+'" data-n="'+id+'"><i class="s'+m.strength+'" style="background:'+n.color+'"></i>'+esc(n.name)+"</button>"; }
+function renderStrip(){ const cur=[],prev=[], str=S.ui.mode==="structure"; $("strip").hidden=str; for(const id in NS){ const e=NS[id]; if(e.cur) cur.push([id,e.cur]); else prev.push([id,e.prev]); }
+  cur.sort((a,b)=>a[1].at-b[1].at); prev.sort((a,b)=>a[1].at-b[1].at);
+  $("strip").innerHTML = cur.length||prev.length ? cur.map(x=>chipHTML(x[0],x[1],false)).join("")+prev.map(x=>chipHTML(x[0],x[1],true)).join("")
+    : '<span class="hint">'+(S.ui.mode==="flavor"?"Drag the map. Tap a flavor to note it.":"No flavor notes on this cup yet.")+"</span>";
+  const cs=commentsOf(S.ui.cup), lc=$("lastComment");
+  if(cs.length&&!str){ const m=cs[cs.length-1]; lc.hidden=false; lc.innerHTML=(m.about&&N[m.about]?"<span>"+esc(N[m.about].name)+": </span>":"")+esc(m.text)+(cs.length>1?" <span>+"+(cs.length-1)+"</span>":""); } else lc.hidden=true; }
+function renderFocus(){ const n=N[focusId], e=NS[n.id], noted=e&&e.cur;
+  if(wholeOn){ $("fName").style.fontSize="22px"; $("fName").textContent="The whole map"; $("fPath").textContent="Tap a region to go there"; $("fStr").hidden=true; $("fRemove").hidden=true; return; }
+  $("fStr").hidden=false; $("fName").textContent=n.name;
+  let path=n.path.length?n.path.join(", "):n.kind==="C"?"Flavor category":n.kind==="X"?"Faults":"Texture";
+  if(noted) path+=", noted "+SW[e.cur.strength]; else if(e&&e.prev) path+=", noted when "+PASSES[passOf(e.prev.min)].n.toLowerCase();
+  $("fPath").textContent=path; $("fRemove").hidden=!noted;
+  $("fName").style.fontSize=(n.name.length<=11?22:n.name.length<=15?19:16)+"px";
+  for(const b of $("fStr").querySelectorAll("[data-s]")){ const on=noted&&e.cur.strength===+b.dataset.s; b.classList.toggle("on",!!on); b.querySelector("i").style.background=on?(n.type==="mouthfeel"?"#fff":n.color):"transparent"; } }
+function renderRail(){ const cp=curPass(); $("rail").innerHTML=S.table.cups.map(c=>{ const any=S.marks.some(m=>m.cup===c.id&&passOf(m.min)===cp);
+  return '<button data-c="'+c.id+'" class="'+(c.id===S.ui.cup?"on":"")+'">'+c.pos+(any?"<u></u>":"")+"</button>"; }).join(""); }
+let lastMode="", lastTopH=0;
+function renderMode(){ const m=S.ui.mode; for(const b of $("seg").children) b.classList.toggle("on",b.dataset.m===m);
+  $("structure").hidden=m!=="structure"; $("focus").hidden=m!=="flavor"; $("tools").hidden=m!=="flavor";
+  const th=$("top").offsetHeight; if(m!==lastMode||th!==lastTopH){ lastMode=m; lastTopH=th; layout(); } }
+
+/* ================= structure page: intensity and quality are separate controls ================= */
+function buildStructure(){
+  const row=(id,name,withInt)=>'<section class="attr" data-attr="'+id+'"><h3>'+name+'<small></small></h3>'+
+    (withInt?'<div class="ctl int"><label>Intensity</label><div class="track" data-kind="intensity"><div class="zones"><span>low</span><span>medium</span><span>high</span></div><div class="fill"></div><div class="pips"></div><div class="knob"></div></div><button class="clr" aria-label="Clear intensity">×</button></div>':"")+
+    '<div class="ctl qual"><label>Quality</label><div class="steps'+(withInt?"":" big")+'" data-kind="quality">'+"<span><i></i></span>".repeat(9)+'<div class="pips"></div></div><button class="clr" aria-label="Clear quality">×</button></div></section>';
+  $("structure").innerHTML=ATTRS.map(a=>row(a[0],a[1],true)).join("")+row("overall","Overall",false)+
+    '<section class="attr" id="qc"><h3>QC call<small></small></h3><div id="qcSeg"><button data-q="pass">Pass</button><button data-q="hold">Hold</button><button data-q="fail">Fail</button></div><div id="qcFaults"></div></section>';
+  for(const el of $("structure").querySelectorAll(".track,.steps")){
+    const attr=el.closest(".attr").dataset.attr, kind=el.dataset.kind;
+    const val=e=>{ const r=el.getBoundingClientRect(); return kind==="intensity" ? Math.round(clamp((e.clientX-r.left-19)/(r.width-38))*15) : clamp(Math.floor((e.clientX-r.left)/r.width*9)+1,1,9); };
+    let down=false, last=null;
+    const set=e=>{ const v=val(e); if(v===last) return; last=v; setScale(attr,kind,v); tick(); syncStructure(); };
+    el.addEventListener("pointerdown",e=>{ if(locked()) return; down=true; last=null; try{el.setPointerCapture(e.pointerId);}catch(_){} set(e); });
+    el.addEventListener("pointermove",e=>{ if(down) set(e); });
+    const up=()=>{ if(down){ down=false; renderRail(); } };
+    el.addEventListener("pointerup",up); el.addEventListener("pointercancel",up);
   }
-  $("stream").innerHTML = html; popId = null;
-  $("stream").scrollTop = 1e6;
-
-  // rail
-  $("rail").innerHTML = t.cups.map((x,i)=>{
-    const seen = S.marks.some(m=>m.cup===x.id && m.phase===ph);
-    return `<button class="cupBtn${i===S.ui.cup?" cur":""}${seen?" seen":""}" role="tab" aria-selected="${i===S.ui.cup}" data-cup="${i}">${x.pos}</button>`;
-  }).join("");
-  const curBtn = $("rail").querySelector(".cur"); if(curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({block:"nearest",inline:"nearest"});
-
-  // scales: each button is a miniature of its field
-  $("scales").innerHTML = ATTRS.map(a=>{
-    const trail = S.marks.filter(m=>m.kind==="scale" && m.cup===c.id && m.attr===a.id);
-    const pts = trail.map(m=>[ (m.liking-1)/(LIKE_MAX-1)*100, a.likingOnly ? 50 : 100 - m.amount/AMOUNT_MAX*100 ]);
-    const line = pts.length>1 ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>` : "";
-    const dots = pts.map((p,i)=>`<i class="${i===pts.length-1?"now":""}" style="left:${p[0]}%;top:${p[1]}%"></i>`).join("");
-    return `<button class="scaleBtn${fieldAttr===a.id?" open":""}" data-attr="${a.id}"><span class="mini">${line}${dots}</span>${a.name}</button>`;
-  }).join("");
-
-  renderLive(); renderPad();
-}
-
-function renderLive(){
-  const t = S.table, lt = $("liveText"), m = liveMark();
-  let showS = false, showX = false, showPour = false;
-  lt.className = "";
-  if(fieldAttr){
-    const a = ATTR[fieldAttr], v = fieldVal;
-    if(!v){ lt.className = "hint"; lt.textContent = a.likingOnly ? "Overall: touch left to right for how good it is." : a.name+": up is more, right is better. Touch, slide, lift."; }
-    else lt.innerHTML = `<b>${a.name}</b> ` + (a.likingOnly ? "" : `${amountWord(v.amount)} <span>${v.amount}/15</span> · `) + `quality ${v.liking}<span>/9 ${LIKE_WORDS[v.liking]}</span>`;
-    showX = true;
-  } else if(m){
-    if(m.kind==="flavor"){ lt.innerHTML = `<b>${esc(flavorName(m))}</b> <span>${m.path.length>1?esc(m.path.slice(0,-1).join(" › ")):""}</span>`; showS = true; }
-    else if(m.kind==="text") lt.textContent = "“"+m.text+"”";
-    else { const a = ATTR[m.attr]; lt.innerHTML = `<b>${a.name}</b> ` + (a.likingOnly ? "" : `${amountWord(m.amount)} <span>${m.amount}/15</span> · `) + `quality ${m.liking}<span>/9</span>`; }
-    showX = true;
-  } else {
-    lt.className = "hint";
-    if(t.pouredAt==null){ lt.textContent = "Dry fragrance now. Then:"; showPour = true; }
-    else lt.textContent = "Tap a flavor. Flick up for strong, down for faint.";
-  }
-  if(t.pouredAt==null && !m && !fieldAttr) showPour = true;
-  $("pour").style.display = showPour ? "" : "none";
-  $("strength").style.display = showS ? "" : "none";
-  $("liveX").style.display = showX ? "" : "none";
-  if(showS) [...$("strength").children].forEach(b=>b.classList.toggle("on", +b.dataset.s <= m.strength));
-}
-
-function tileHtml(o){
-  // o: {kind, name, hint, color, cls, data}
-  const data = Object.entries(o.data||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(" ");
-  if(o.name.length>12) o.cls = (o.cls||"")+" long";
-  return `<button class="tile ${o.cls||""}" ${data} style="--c:${o.color};--on:${onColor(o.color)}"><span class="n">${esc(o.name)}</span>${o.hint?`<span class="h">${esc(o.hint)}</span>`:""}<span class="gauge"></span></button>`;
-}
-function renderPad(){
-  const el = $("pad"); let cells = [];
-  if(pad.level && !S.marks.some(m=>m.id===pad.mark)) pad = {level:0};
-  if(pad.level===0){
-    cells = WHEEL.map(c=>tileHtml({name:c.name, hint:c.fams.map(f=>f[0]).join(" · "), color:c.color, data:{act:"cat", cat:c.id}}));
-  } else {
-    const c = CAT[pad.cat];
-    let items, origin, originIdx;
-    if(pad.level===1){
-      items = c.fams.map((f,i)=>({name:f[0], hint:f.slice(1).join(" · "), color:c.color, data:{act:"fam", fam:i}}));
-      origin = {name:c.name, hint:"Just this. Tap to finish.", color:c.color, cls:"origin", data:{act:"done"}};
-      originIdx = c.cell;
-    } else {
-      const f = c.fams[pad.fam];
-      items = f.slice(1).map(n=>({name:n, color:c.color, data:{act:"flavor", flavor:n}}));
-      origin = {name:f[0], hint:"Just this. Tap to finish.", color:c.color, cls:"origin", data:{act:"done"}};
-      originIdx = pad.famCell;
-    }
-    const n = Math.max(9, Math.ceil((items.length+1)/3)*3), dense = n>9;
-    let k = 0;
-    for(let i=0;i<n;i++){
-      if(i===originIdx) cells.push(tileHtml(Object.assign({},origin,{cls:"origin"+(dense?" dense":"")})));
-      else if(k<items.length){ const it = items[k++]; if(pad.level===1) it.data.cell = i; if(dense) it.cls = "dense"; cells.push(tileHtml(it)); }
-      else cells.push(`<div class="tile blank"></div>`);
-    }
-  }
-  el.innerHTML = cells.join("");
-  el.style.gridTemplateRows = `repeat(${Math.ceil(cells.length/3)}, 1fr)`;
-}
-
-/* ============================================================ flavor pad gestures
-   One touch per tile. Lift in place = medium. Slide up past the threshold = strong, down = faint.
-   The preview shows before you lift, so you can change your mind without lifting. */
-const FLICK = 22;
-let g = null;
-$("pad").addEventListener("pointerdown", e=>{
-  const tile = e.target.closest(".tile"); if(!tile || tile.classList.contains("blank") || g) return;
-  e.preventDefault();
-  g = {tile, id:e.pointerId, x:e.clientX, y:e.clientY, s:0};
-  try{ $("pad").setPointerCapture(e.pointerId); }catch(_){}
-  tile.classList.add("down");
-});
-$("pad").addEventListener("pointermove", e=>{
-  if(!g || e.pointerId!==g.id) return;
-  const dy = e.clientY - g.y, s = dy < -FLICK ? 3 : dy > FLICK ? 1 : 0;
-  if(s!==g.s){
-    g.s = s; g.tile.classList.toggle("up", s===3); g.tile.classList.toggle("dn", s===1);
-    g.tile.querySelector(".gauge").textContent = s===3 ? "strong" : s===1 ? "faint" : "";
-    tick();
-  }
-});
-function endPad(e, cancel){
-  if(!g || e.pointerId!==g.id) return;
-  const {tile, s} = g; g = null;
-  tile.classList.remove("down","up","dn");
-  if(cancel) return;
-  tick(); actTile(tile.dataset, s);
-}
-$("pad").addEventListener("pointerup", e=>endPad(e,false));
-$("pad").addEventListener("pointercancel", e=>endPad(e,true));
-
-function actTile(d, s){           // s: 0 = plain tap, 1 = faint, 3 = strong
-  let m = S.marks.find(x=>x.id===pad.mark);
-  if(d.act==="cat"){
-    const c = CAT[d.cat];
-    m = addMark({kind:"flavor", cat:c.id, path:[c.name], strength:s||2});
-    m = dedupe(m);
-    pad = {level:1, cat:c.id, mark:m.id};
-  } else if(d.act==="done"){
-    if(s && m){ m.strength = s; S.ui.live = m.id; } else pad = {level:0};
-  } else if(d.act==="fam" && m){
-    const c = CAT[pad.cat], f = c.fams[+d.fam];
-    m.path = [c.name, f[0]]; if(s) m.strength = s;
-    m = dedupe(m);
-    pad = f.length>1 ? {level:2, cat:c.id, fam:+d.fam, famCell:+d.cell, mark:m.id} : {level:0};
-  } else if(d.act==="flavor" && m){
-    const c = CAT[pad.cat], f = c.fams[pad.fam];
-    m.path = [c.name, f[0], d.flavor]; if(s) m.strength = s;
-    dedupe(m); pad = {level:0};
-  }
-  save(); render();
-}
-
-/* ============================================================ scale field
-   x = how good (1 to 9), y = how much (0 to 15). One touch sets both. */
-const FP = 26;                       // inner margin so the extremes are reachable
-function fieldGeom(){ const r = $("field").getBoundingClientRect(); return {w:r.width,h:r.height,l:r.left,t:r.top}; }
-function fx(l,G){ return FP + (l-1)/(LIKE_MAX-1)*(G.w-2*FP); }
-function fy(a,G,only){ return only ? G.h/2 : FP + (1 - a/AMOUNT_MAX)*(G.h-2*FP); }
-function openField(attr){
-  if(fieldAttr===attr){ closeField(); render(); return; }
-  fieldAttr = attr; fieldVal = null; $("field").classList.add("on"); drawField(); render();
-}
-function closeField(){ fieldAttr = null; fieldVal = null; $("field").classList.remove("on"); }
-function drawField(){
-  if(!fieldAttr) return;
-  const a = ATTR[fieldAttr], G = fieldGeom(), c = cup(), only = !!a.likingOnly;
-  let s = "";
-  if(only){
-    for(let l=1;l<=LIKE_MAX;l++){ const x = fx(l,G); s += `<line x1="${x}" y1="${G.h*0.3}" x2="${x}" y2="${G.h*0.7}" stroke="var(--line)" stroke-width="${l===5?2:1}"/><text x="${x}" y="${G.h*0.7+16}" text-anchor="middle">${l}</text>`; }
-  } else {
-    const yHi = fy(10.5,G), yLo = fy(5.5,G);
-    s += `<rect class="band" x="0" y="0" width="${G.w}" height="${yHi}"/><rect class="band" x="0" y="${yLo}" width="${G.w}" height="${G.h-yLo}"/>`;
-    s += `<text x="8" y="${fy(13,G)+4}">high</text><text x="8" y="${fy(8,G)+4}">medium</text><text x="8" y="${fy(3,G)+4}">low</text>`;
-    s += `<line x1="${fx(5,G)}" y1="6" x2="${fx(5,G)}" y2="${G.h-18}" stroke="var(--line)"/>`;
-  }
-  s += `<text x="8" y="${G.h-6}">◀ low quality</text><text x="${G.w-8}" y="${G.h-6}" text-anchor="end">high quality ▶</text>`;
-  // the other cups, so this one is placed against them
-  S.table.cups.forEach(x=>{
-    if(x.id===c.id) return; const m = latestScale(x.id, a.id); if(!m) return;
-    const X = fx(m.liking,G), Y = fy(m.amount,G,only) + (only ? ((x.pos%2)?-22:22) : 0);
-    s += `<circle class="ghost" cx="${X}" cy="${Y}" r="11"/><text class="ghostT" x="${X}" y="${Y+4}">${x.pos}</text>`;
+  $("structure").addEventListener("click",e=>{
+    const c=e.target.closest(".clr"); if(c){ const ctl=c.closest(".ctl"); clearScale(ctl.closest(".attr").dataset.attr, ctl.classList.contains("int")?"intensity":"quality"); return; }
+    const q=e.target.closest("#qcSeg button"); if(q){ setQC(q.dataset.q); return; }
+    if(e.target.closest("#showFaults")){ S.ui.mode="flavor"; render(); goTo(N["roast-fault"]); }
   });
-  // this cup's earlier passes
-  const trail = S.marks.filter(m=>m.kind==="scale" && m.cup===c.id && m.attr===a.id);
-  if(trail.length){
-    const pts = trail.map(m=>[fx(m.liking,G), fy(m.amount,G,only)]);
-    if(fieldVal) pts.push([fx(fieldVal.liking,G), fy(fieldVal.amount,G,only)]);
-    s += `<polyline class="trail" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
-    trail.forEach((m,i)=>{ s += `<circle class="tdot" cx="${pts[i][0]}" cy="${pts[i][1]}" r="6"/><text x="${pts[i][0]+9}" y="${pts[i][1]-8}">${PHASE[m.phase].name.toLowerCase()}</text>`; });
+}
+const iword = v => v===0?"none":v<=5?"low":v<=10?"medium":"high";
+function syncStructure(){
+  if(S.ui.mode!=="structure") return;
+  const others=S.table.cups.filter(c=>c.id!==S.ui.cup);
+  for(const sec of $("structure").querySelectorAll(".attr[data-attr]")){
+    const attr=sec.dataset.attr, read=[];
+    const ic=sec.querySelector(".ctl.int");
+    if(ic){ const s=scaleNow(S.ui.cup,attr,"intensity"), v=s.cur?s.cur.value:null, f=v==null?0:v/15;
+      ic.classList.toggle("set",v!=null); ic.classList.toggle("had",s.prev.length>0); ic.querySelector(".fill").style.width="calc(38px + (100% - 38px) * "+f+")";
+      const k=ic.querySelector(".knob"); k.style.left="calc(4px + (100% - 38px) * "+f+")"; k.textContent=v==null?"":v;
+      ic.querySelector(".pips").innerHTML=others.map(c=>{ const o=scaleNow(c.id,attr,"intensity"), m=o.cur||o.prev[o.prev.length-1]; return m?'<b style="left:'+(m.value/15*100)+'%">'+c.pos+"</b>":""; }).join("")+
+        s.prev.slice(-1).map(m=>'<em style="left:'+(m.value/15*100)+'%"></em>').join("");
+      if(v!=null) read.push(iword(v)); }
+    const qc=sec.querySelector(".ctl.qual"), s=scaleNow(S.ui.cup,attr,"quality"), q=s.cur?s.cur.value:null, was=s.prev.length?s.prev[s.prev.length-1].value:null;
+    qc.classList.toggle("set",q!=null);
+    qc.querySelectorAll(".steps span").forEach((sp,i)=>{ sp.classList.toggle("on",q===i+1); sp.classList.toggle("was",was===i+1&&q!==i+1); sp.firstChild.textContent=q===i+1?q:""; });
+    qc.querySelector(".pips").innerHTML=others.map(c=>{ const o=scaleNow(c.id,attr,"quality"), m=o.cur||o.prev[o.prev.length-1]; return m?'<b style="left:'+((m.value-.5)/9*100)+'%">'+c.pos+"</b>":""; }).join("");
+    read.push(q!=null ? QW[q]+(ic?" quality":"") : ic&&read.length ? "quality not rated" : "not rated");
+    sec.querySelector("h3 small").textContent=read.join(", ");
   }
-  if(fieldVal){
-    const X = fx(fieldVal.liking,G), Y = fy(fieldVal.amount,G,only);
-    s += `<line class="cross" x1="0" y1="${Y}" x2="${G.w}" y2="${Y}"/><line class="cross" x1="${X}" y1="0" x2="${X}" y2="${G.h}"/><circle class="dot" cx="${X}" cy="${Y}" r="17"/>`;
-  }
-  $("fieldSvg").innerHTML = s;
-}
-function fieldAt(e){
-  const a = ATTR[fieldAttr], G = fieldGeom(), x = e.clientX - G.l, y = e.clientY - G.t;
-  const liking = Math.min(LIKE_MAX, Math.max(1, Math.round((x-FP)/(G.w-2*FP)*(LIKE_MAX-1))+1));
-  const amount = a.likingOnly ? null : Math.min(AMOUNT_MAX, Math.max(0, Math.round((1-(y-FP)/(G.h-2*FP))*AMOUNT_MAX)));
-  return {liking, amount};
-}
-let fp = null;
-$("field").addEventListener("pointerdown", e=>{
-  if(!fieldAttr || fp!=null) return; e.preventDefault(); fp = e.pointerId;
-  try{ $("field").setPointerCapture(fp); }catch(_){}
-  fieldVal = fieldAt(e); tick(); drawField(); renderLive();
-});
-$("field").addEventListener("pointermove", e=>{
-  if(e.pointerId!==fp) return; const v = fieldAt(e);
-  if(!fieldVal || v.liking!==fieldVal.liking || v.amount!==fieldVal.amount){ fieldVal = v; tick(); drawField(); renderLive(); }
-});
-$("field").addEventListener("pointerup", e=>{
-  if(e.pointerId!==fp) return; fp = null;
-  const v = fieldVal, attr = fieldAttr; if(!v) return;
-  // within one pass a new touch corrects the old one; in a later pass it adds a point to the trail
-  const prev = latestScale(cup().id, attr, curPhase());
-  if(prev){ Object.assign(prev, {amount:v.amount, liking:v.liking, at:Date.now(), since:since(Date.now())}); S.ui.live = prev.id; S.table.demo = false; }
-  else addMark({kind:"scale", attr, amount:v.amount, liking:v.liking});
-  tick(); save(); closeField(); render();
-});
-$("field").addEventListener("pointercancel", e=>{ if(e.pointerId===fp){ fp = null; fieldVal = null; drawField(); renderLive(); } });
-
-/* ============================================================ the rest of the main screen */
-$("scales").addEventListener("click", e=>{ const b = e.target.closest("[data-attr]"); if(b){ tick(); pad = {level:0}; openField(b.dataset.attr); } });
-function goCup(i){
-  const n = S.table.cups.length; S.ui.cup = (i+n)%n; S.ui.live = null; pad = {level:0}; closeField(); tick(); save(); render();
-}
-$("rail").addEventListener("click", e=>{ const b = e.target.closest("[data-cup]"); if(b) goCup(+b.dataset.cup); });
-$("strength").addEventListener("click", e=>{ const b = e.target.closest("[data-s]"), m = liveMark(); if(b && m && m.kind==="flavor"){ m.strength = +b.dataset.s; tick(); save(); render(); } });
-$("liveX").addEventListener("click", ()=>{
-  if(fieldAttr){ closeField(); render(); return; }
-  const m = liveMark(); if(m){ removeMark(m.id); pad = {level:0}; tick(); save(); render(); }
-});
-$("pour").addEventListener("click", ()=>{ S.table.pouredAt = Date.now(); S.table.demo = false; tick(); save(); render(); });
-$("stream").addEventListener("click", e=>{
-  const b = e.target.closest("[data-m]"); if(!b) return;
-  const m = S.marks.find(x=>x.id===b.dataset.m); if(!m) return;
-  pad = {level:0}; closeField();
-  if(m.phase!==curPhase() && m.kind==="flavor"){            // an earlier pass: "still there"
-    const twin = S.marks.find(x=>x.kind==="flavor" && x.cup===m.cup && x.phase===curPhase() && x.path.join(">")===m.path.join(">"));
-    if(twin) S.ui.live = twin.id; else addMark({kind:"flavor", cat:m.cat, path:m.path.slice(), strength:m.strength});
-  } else S.ui.live = (S.ui.live===m.id ? null : m.id);
-  tick(); save(); render();
-});
-// swipe the card sideways to flip cups; it is the only horizontal gesture on the screen
-let sw = null;
-$("card").addEventListener("pointerdown", e=>{ sw = {x:e.clientX, y:e.clientY, id:e.pointerId}; });
-$("card").addEventListener("pointerup", e=>{
-  if(!sw || sw.id!==e.pointerId) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
-  if(Math.abs(dx) > 56 && Math.abs(dx) > 2*Math.abs(dy)) goCup(S.ui.cup + (dx<0 ? 1 : -1));
-});
-$("card").addEventListener("pointercancel", ()=>{ sw = null; });
-
-/* ---------- typed comment ---------- */
-$("noteBtn").addEventListener("click", ()=>{ $("noteBar").classList.add("on"); $("noteInput").value = ""; $("noteInput").focus(); });
-$("noteBar").addEventListener("click", e=>{ if(e.target===$("noteBar")) $("noteBar").classList.remove("on"); });
-$("noteForm").addEventListener("submit", e=>{
-  e.preventDefault(); const v = $("noteInput").value.trim(); $("noteBar").classList.remove("on"); $("noteInput").blur();
-  if(v){ addMark({kind:"text", text:v}); save(); render(); }
-});
-
-/* ---------- sheets ---------- */
-function openSheet(id){ document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on")); $(id).classList.add("on"); }
-document.addEventListener("click", e=>{ if(e.target.closest("[data-close]")){ e.target.closest(".sheet").classList.remove("on"); render(); } });
-
-$("clock").addEventListener("click", ()=>{ renderPhaseSheet(); openSheet("phaseSheet"); });
-function renderPhaseSheet(){
-  const t = S.table, pin = S.ui.phasePin;
-  $("phaseBody").innerHTML = `
-    <p class="note">Every mark is stamped with the minutes since the pour, so nobody has to say which pass they are on. The clock names the pass for you. Pin one only if the clock has it wrong.</p>
-    <div class="opts">
-      <button class="btn ${!pin?"primary":""}" data-pin="">Follow clock</button>
-      ${PHASES.map(p=>`<button class="btn ${pin===p.id?"primary":""}" data-pin="${p.id}">${p.name}</button>`).join("")}
-    </div>
-    <p class="note">By the clock: crust from the pour, hot from 8 min, warm from 16, cool from 26.</p>
-    ${t.pouredAt==null ? `<button class="btn primary" data-pour="now">Water's on now</button>` : `
-    <div class="stepper"><span>Poured ${clockText()} ago</span><button data-adj="-1" aria-label="One minute less">−</button><button data-adj="1" aria-label="One minute more">+</button></div>
-    <button class="btn" data-pour="clear">Clear the pour time</button>`}`;
-}
-$("phaseBody").addEventListener("click", e=>{
-  const b = e.target.closest("button"); if(!b) return;
-  if(b.dataset.pin!==undefined) S.ui.phasePin = b.dataset.pin || null;
-  if(b.dataset.adj) S.table.pouredAt -= (+b.dataset.adj)*60000;
-  if(b.dataset.pour==="now") S.table.pouredAt = Date.now();
-  if(b.dataset.pour==="clear") S.table.pouredAt = null;
-  S.table.demo = false; save(); renderPhaseSheet(); render();
-});
-
-$("tableBtn").addEventListener("click", ()=>{ renderTable(); openSheet("tableSheet"); });
-function renderTable(){
-  const t = S.table, hidden = t.blind && !t.revealedAt;
-  let h = t.demo ? `<div class="banner">This is an example table so you can try the screen. Start your own before a real cupping.</div>` : "";
-  if(t.submittedAt) h += `<div class="banner">Submitted ${new Date(t.submittedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}. Marks are still editable in this prototype.</div>`;
-  for(const [i,c] of t.cups.entries()){
-    const d = daysOff(c), ms = cupMarks(c.id);
-    const bars = ATTRS.map(a=>{ const m = latestScale(c.id,a.id); const v = m ? (a.likingOnly ? m.liking/LIKE_MAX : m.amount/AMOUNT_MAX) : 0;
-      return `<div class="bar ${a.likingOnly?"like":""}">${a.name} <b>${m ? (a.likingOnly ? m.liking : m.amount) : "·"}</b><div><i style="width:${v*100}%"></i></div></div>`; }).join("");
-    const notes = PHASES.map(p=>{ const r = ms.filter(m=>m.phase===p.id && m.kind!=="scale"); if(!r.length) return "";
-      return `${p.name.toLowerCase()}: <b>${r.map(m=>m.kind==="text" ? "“"+esc(m.text)+"”" : esc(flavorName(m).toLowerCase())+(m.strength===3?" ▲":m.strength===1?" ▽":"")).join(", ")}</b>`; }).filter(Boolean).join(" · ");
-    h += `<button class="trow" data-jump="${i}"><span class="no">${c.pos}</span>
-      <span class="nm">${hidden ? "Blind" : esc(c.label||"Cup "+c.pos)} <span>${hidden ? "" : esc([c.roast&&"roast "+c.roast, d!=null&&"day "+d].filter(Boolean).join(" · "))}</span></span>
-      <span class="bars">${bars}</span><span class="tnotes">${notes || "No notes yet"}</span></button>`;
-  }
-  h += `<p class="note">Bars show the latest mark for each scale. ▲ strong, ▽ faint. ${cloud.ok ? "Saved on this phone and backed up to your Claude account." : "Saved on this phone only. Copy your log before closing the page."}</p>`;
-  $("tableBody").innerHTML = h;
-  $("tableFoot").innerHTML = `
-    ${t.blind && !t.revealedAt ? `<button class="btn primary wide" data-do="reveal">Reveal the coffees</button>` : ""}
-    <button class="btn" data-do="summary">Copy summary</button><button class="btn" data-do="json">Copy data</button>
-    <button class="btn" data-do="setup">Edit cups</button><button class="btn" data-do="new">New table</button>
-    <button class="btn ${t.submittedAt?"":"primary"} wide" data-do="submit">${t.submittedAt ? "Submitted" : "Submit my log"}</button>`;
-}
-$("tableBody").addEventListener("click", e=>{ const b = e.target.closest("[data-jump]"); if(b){ $("tableSheet").classList.remove("on"); goCup(+b.dataset.jump); } });
-let armed = null;
-$("tableFoot").addEventListener("click", e=>{
-  const b = e.target.closest("[data-do]"); if(!b) return; const k = b.dataset.do;
-  if(k==="reveal" || k==="new"){                       // two taps, since the frame has no confirm dialog
-    if(armed!==k){ armed = k; b.textContent = k==="reveal" ? "Tap again to reveal" : "Tap again: this clears the table"; return; }
-    armed = null;
-    if(k==="reveal"){ S.table.revealedAt = Date.now(); save(); renderTable(); }
-    else { S = newTable(Math.max(1,S.table.cups.length), false); pad = {level:0}; closeField(); save(); renderSetup(); openSheet("setupSheet"); }
-    return;
-  }
-  armed = null;
-  if(k==="setup"){ renderSetup(); openSheet("setupSheet"); }
-  if(k==="submit" && !S.table.submittedAt){ S.table.submittedAt = Date.now(); save(); renderTable(); }
-  if(k==="summary") copyOut("Summary", summaryText());
-  if(k==="json") copyOut("Data", JSON.stringify({table:S.table, marks:S.marks}, null, 1));
-});
-function copyOut(title, text){
-  $("copyTitle").textContent = title; $("copyArea").value = text; $("copyMsg").textContent = "Select all and copy if the button could not reach your clipboard.";
-  const done = ok => { $("copyMsg").textContent = ok ? "Copied to your clipboard. The text is below as well." : "Could not reach the clipboard. Press and hold the text below, select all, copy."; openSheet("copySheet"); };
-  try{ navigator.clipboard.writeText(text).then(()=>done(true), ()=>done(false)); }catch(e){ done(false); }
-}
-function summaryText(){
-  const t = S.table, hidden = t.blind && !t.revealedAt, L = [];
-  L.push(`Table ${new Date(t.createdAt).toISOString().slice(0,10)} · ${t.cups.length} cups` + (t.pouredAt ? ` · poured ${new Date(t.pouredAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}` : ""));
-  for(const c of t.cups){
-    const d = daysOff(c), ms = cupMarks(c.id);
-    L.push(""); L.push(`Cup ${c.pos}` + (hidden ? " (blind)" : [c.label && " · "+c.label, c.roast && " · roast "+c.roast, d!=null && " · day "+d+" off roast"].filter(Boolean).join("")));
-    for(const p of PHASES){
-      const r = ms.filter(m=>m.phase===p.id && m.kind!=="scale"); if(!r.length) continue;
-      const mins = r.map(m=>m.since).filter(v=>v!=null && v>=0).map(v=>Math.floor(v/60));
-      const lo = Math.min(...mins), hi = Math.max(...mins);
-      L.push(`  ${p.name.toLowerCase()}${mins.length ? ` (${lo===hi ? lo : lo+"–"+hi} min)` : ""}: ` + r.map(m=>m.kind==="text" ? `"${m.text}"` : flavorName(m).toLowerCase()+(m.strength!==2 ? ` (${STRENGTH[m.strength]})` : "")).join(", "));
-    }
-    for(const a of ATTRS){
-      const r = ms.filter(m=>m.kind==="scale" && m.attr===a.id); if(!r.length) continue;
-      L.push(`  ${a.name.toLowerCase()}: ` + r.map(m=>`${PHASE[m.phase].name.toLowerCase()} ` + (a.likingOnly ? "" : `${m.amount}/15, `) + `quality ${m.liking}/9`).join(" → "));
-    }
-  }
-  return L.join("\n");
+  const q=qcOf(S.ui.cup); for(const b of $("qcSeg").children) b.classList.toggle("on",!!q&&q.value===b.dataset.q);
+  $("qc").querySelector("h3 small").textContent=q?"":"not called";
+  const faults=[...new Set(S.marks.filter(m=>m.cup===S.ui.cup&&m.kind==="fault").map(m=>m.name))];
+  $("qcFaults").innerHTML=(faults.length?"<span>Faults noted: <b>"+esc(faults.join(", "))+"</b></span>":"<span>No faults noted on this cup.</span>")+'<button id="showFaults">Faults on the map</button>';
 }
 
-/* ---------- setup ---------- */
-function renderSetup(){
-  const t = S.table;
-  $("setupBody").innerHTML = `
-    <div class="stepper"><span>Cups on the table</span><button data-n="-1" aria-label="One fewer">−</button><b>${t.cups.length}</b><button data-n="1" aria-label="One more">+</button></div>
-    <button class="toggle ${t.blind?"on":""}" data-blind><span>Blind table<small>Names stay hidden on the tasting screen until someone reveals them.</small></span><i></i></button>
-    <p class="note">Everything below is optional. A cup can be just a number.</p>
-    ${t.cups.map((c,i)=>`<div class="cupForm"><span class="no">${c.pos}</span>
-      <input type="text" id="cl${i}" data-f="label" data-i="${i}" value="${esc(c.label)}" placeholder="What is it? A name is enough" autocomplete="off" aria-label="Cup ${c.pos} name">
-      <input type="text" class="half" id="cr${i}" data-f="roast" data-i="${i}" value="${esc(c.roast)}" placeholder="Roast #, or several" autocomplete="off" aria-label="Cup ${c.pos} roast numbers">
-      <input type="date" class="half" id="cd${i}" data-f="roastedOn" data-i="${i}" value="${esc(c.roastedOn)}" aria-label="Cup ${c.pos} roast date"></div>`).join("")}
-    <p class="note">In the real app a roast number brings its roast date with it, so days off roast needs no typing. Here you set the date by hand.</p>`;
-}
-$("setupBody").addEventListener("click", e=>{
-  const n = e.target.closest("[data-n]"), b = e.target.closest("[data-blind]"), t = S.table;
-  if(n){
-    if(+n.dataset.n>0 && t.cups.length<16) t.cups.push({id:uid(),pos:t.cups.length+1,label:"",roast:"",roastedOn:""});
-    if(+n.dataset.n<0 && t.cups.length>1){ const gone = t.cups.pop(); S.marks = S.marks.filter(m=>m.cup!==gone.id); S.ui.cup = Math.min(S.ui.cup, t.cups.length-1); }
-    t.demo = false; save(); renderSetup();
-  }
-  if(b){ t.blind = !t.blind; t.revealedAt = null; t.demo = false; save(); renderSetup(); }
-});
-$("setupBody").addEventListener("input", e=>{ const f = e.target.dataset.f; if(f){ S.table.cups[+e.target.dataset.i][f] = e.target.value; S.table.demo = false; save(); } });
-$("setupDone").addEventListener("click", ()=>{ $("setupSheet").classList.remove("on"); render(); });
+/* ================= sheets ================= */
+let sheetKind="";
+function openSheet(kind,html){ sheetKind=kind; $("sheet").innerHTML=html; $("sheet").scrollTop=0; $("sheet").classList.add("on"); $("scrim").classList.add("on"); }
+function closeSheet(){ sheetKind=""; $("sheet").classList.remove("on"); if(!$("overlay").classList.contains("on")) $("scrim").classList.remove("on"); }
+function closeOverlay(){ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); $("overlay").classList.remove("on"); $("overlay").innerHTML=""; if(!sheetKind) $("scrim").classList.remove("on"); }
+$("scrim").addEventListener("click",()=>{ if($("overlay").classList.contains("on")) closeOverlay(); else closeSheet(); });
+function confirmTap(btn,fn){ if(btn.dataset.armed){ fn(); return; } const t=btn.textContent; btn.dataset.armed="1"; btn.textContent="Tap again to confirm"; setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.armed; btn.textContent=t; } },3000); }
 
-/* ============================================================ boot */
-S = load();
-if(S.ui.cup >= S.table.cups.length) S.ui.cup = 0;
-render();
-initCloud();
-let lastPhase = curPhase();
-setInterval(()=>{
-  $("clockTime").textContent = clockText();
-  const p = curPhase(); if(p!==lastPhase){ lastPhase = p; if(!g && fp==null) render(); }
-}, 1000);
-window.addEventListener("resize", ()=>{ if(fieldAttr) drawField(); });
-// keep the screen awake at the table where the browser allows it
-let wake = null;
-async function keepAwake(){ try{ if(navigator.wakeLock && document.visibilityState==="visible") wake = await navigator.wakeLock.request("screen"); }catch(e){} }
-document.addEventListener("visibilitychange", keepAwake);
-document.addEventListener("pointerdown", function once(){ keepAwake(); document.removeEventListener("pointerdown", once); });
-document.addEventListener("gesturestart", e=>e.preventDefault());
+/* ---- one cup's record, by pass ---- */
+function scaleLine(m){ const name=m.attr==="overall"?"Overall":ATTRS.find(a=>a[0]===m.attr)[1]; return m.kind==="intensity" ? "<b>"+name+"</b><span>intensity "+m.value+", "+iword(m.value)+"</span>" : "<b>"+name+"</b><span>quality "+m.value+", "+QW[m.value]+"</span>"; }
+function openRecord(){ const c=cup(), ms=S.marks.filter(m=>m.cup===c.id).sort((a,b)=>a.at-b.at), q=qcOf(c.id); let h="<h2>"+esc(cupName(c))+'</h2><div class="sub">'+esc(cupMeta(c)||"Cup "+c.pos)+(q?", QC "+q.value:"")+"</div>";
+  if(!ms.length) h+='<div class="sub">Nothing noted yet. What you add builds up here, pass by pass.</div>';
+  for(let p=0;p<PASSES.length;p++){ const g=ms.filter(m=>passOf(m.min)===p&&m.kind!=="qc"); if(!g.length) continue; h+="<h4>"+PASSES[p].n+"</h4>";
+    for(const m of g){ if(m.node){ const n=N[m.node]; h+='<button class="rec '+n.type+'" data-n="'+m.node+'"><i style="background:'+n.color+'"></i><b>'+esc(n.name)+"</b><span>"+SW[m.strength]+"</span><time>"+fmtMin(m.min)+"</time></button>"; }
+      else if(m.kind==="comment") h+='<button class="say" data-edit="'+m.id+'">'+esc(m.text)+"<small>"+(m.about&&N[m.about]?"About "+esc(N[m.about].name)+", ":"")+fmtMin(m.min)+"</small></button>";
+      else h+='<div class="rec"><i style="background:var(--soft)"></i>'+scaleLine(m)+"<time>"+fmtMin(m.min)+"</time></div>"; } }
+  h+='<div class="acts"><button class="btn primary wide" data-a="comment">Add a comment</button></div>';
+  openSheet("record",h); }
+
+/* ---- the table: all cups side by side ---- */
+function cupDigest(c){ const names=[...new Set(S.marks.filter(m=>m.cup===c.id&&m.node).map(m=>m.name))]; const sc=[];
+  for(const a of ATTRS){ const s=scaleNow(c.id,a[0],"intensity"), m=s.cur||s.prev[s.prev.length-1]; if(m) sc.push(a[1]+" "+m.value); }
+  const o=scaleNow(c.id,"overall","quality"), om=o.cur||o.prev[o.prev.length-1]; if(om) sc.push("Overall "+om.value);
+  return (names.length?esc(names.slice(0,6).join(", "))+(names.length>6?" +"+(names.length-6):""):"No notes yet")+(sc.length?"<br>"+sc.join(", "):""); }
+function openTable(){ const T=S.table; let h="<h2>Table</h2>"+'<div class="sub">'+T.cups.length+" cups"+(T.pouredAt?", poured "+new Date(T.pouredAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")+(T.submittedAt?", submitted":"")+(T.blind?(T.revealedAt?", revealed":", blind"):"")+"</div>";
+  h+=T.cups.map(c=>{ const q=qcOf(c.id); return '<button class="row'+(c.id===S.ui.cup?" on":"")+'" data-c="'+c.id+'"><span class="n">'+c.pos+'</span><span class="t"><b>'+esc(cupName(c))+"</b><span>"+cupDigest(c)+"</span></span>"+(q?'<span class="q '+q.value+'">'+q.value+"</span>":"")+"</button>"; }).join("");
+  h+='<div class="acts">'+(T.blind&&!T.revealedAt?'<button class="btn wide" data-a="reveal">Reveal the coffees</button>':"")+
+    '<button class="btn" data-a="setup">Set up cups</button><button class="btn" data-a="copy">Copy summary</button>'+
+    (T.submittedAt?'<button class="btn primary wide" data-a="reopen">Reopen tasting</button>':'<button class="btn primary wide" data-a="submit">Submit tasting</button>')+
+    '<button class="btn" data-a="json">Copy data</button><button class="btn danger" data-a="new">New table</button></div>';
+  openSheet("table",h); }
+function openSetup(){ const T=S.table; let h="<h2>Set up cups</h2>"+'<div class="sub">A name is enough. Roast number and roast date are optional.</div>'+
+    '<button class="tog'+(T.blind?" on":"")+'" data-a="blind">Blind table<i></i></button>';
+  h+=T.cups.map(c=>'<div class="cupEd" data-c="'+c.id+'"><header>Cup '+c.pos+(T.cups.length>1?'<button data-a="del">Remove</button>':"")+"</header>"+
+    '<div class="field"><input data-f="label" placeholder="What is in it" value="'+esc(c.label||"")+'" autocomplete="off"></div>'+
+    '<div class="field"><input data-f="roast" placeholder="Roast number(s)" value="'+esc(c.roast||"")+'" autocomplete="off"><input data-f="roastedOn" type="date" value="'+esc(c.roastedOn||"")+'"></div></div>').join("");
+  h+='<div class="acts"><button class="btn" data-a="add">Add a cup</button><button class="btn primary" data-a="done">Done</button></div>';
+  openSheet("setup",h); }
+function openNew(){ openSheet("new","<h2>New table</h2>"+'<div class="sub">How many cups? You can name them later, or never.</div><div class="nums">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'<button data-n="'+n+'">'+n+"</button>").join("")+"</div>"); }
+function openPour(){ const m=nowMin(); openSheet("pour","<h2>Pour time</h2>"+'<div class="sub">Poured '+Math.max(0,Math.round(m))+" min ago. Every mark keeps its minutes since the pour, so fixing this fixes them all.</div>"+
+  '<div class="acts"><button class="btn" data-a="earlier">1 min earlier</button><button class="btn" data-a="later">1 min later</button><button class="btn" data-a="now">Pour is now</button><button class="btn danger" data-a="clear">Clear pour time</button><button class="btn primary wide" data-a="done">Done</button></div>'); }
+function summaryText(){ const T=S.table, L=["Tasting table, "+new Date(T.createdAt).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})+(T.pouredAt?", poured "+new Date(T.pouredAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")];
+  for(const c of T.cups){ const meta=cupMeta(c), q=qcOf(c.id); L.push("",c.pos+". "+cupName(c)+(meta&&meta!=="Blind"?" ("+meta+")":"")+(q?" QC "+q.value.toUpperCase():""));
+    const ms=S.marks.filter(m=>m.cup===c.id).sort((a,b)=>a.at-b.at);
+    for(let p=0;p<PASSES.length;p++){ const g=ms.filter(m=>passOf(m.min)===p); if(!g.length) continue; const part=[];
+      const by=t=>g.filter(m=>m.kind===t).map(m=>m.name+(m.strength!==2?" ("+SW[m.strength]+")":""));
+      const fl=by("flavor"), mf=by("mouthfeel"), fa=by("fault"); if(fl.length) part.push(fl.join(", ")); if(mf.length) part.push("mouthfeel "+mf.join(", ")); if(fa.length) part.push("FAULTS "+fa.join(", "));
+      for(const a of ATTRS.concat([["overall","Overall"]])){ const i=g.filter(m=>m.kind==="intensity"&&m.attr===a[0]).pop(), ql=g.filter(m=>m.kind==="quality"&&m.attr===a[0]).pop(); if(i||ql) part.push(a[1].toLowerCase()+(i?" intensity "+i.value:"")+(ql?" quality "+ql.value:"")); }
+      const mins=g.filter(m=>m.min!=null&&m.min>=0).map(m=>Math.floor(m.min)), lo=Math.min(...mins), hi=Math.max(...mins), range=mins.length?(lo===hi?" ("+lo+" min)":" ("+lo+" to "+hi+" min)"):"";
+      if(part.length) L.push("   "+PASSES[p].n+range+": "+part.join("; "));
+      for(const m of g.filter(m=>m.kind==="comment")) L.push('   "'+m.text+'"'+(m.about&&N[m.about]?" (about "+N[m.about].name+")":"")); } }
+  return L.join("\n"); }
+function copyOut(text,label){ const fallback=()=>{ openSheet("copy","<h2>"+label+"</h2>"+'<div class="sub">Select all and copy.</div><textarea class="copy" readonly>'+esc(text)+"</textarea>"); };
+  try{ navigator.clipboard.writeText(text).then(()=>{ toast(label+" copied"); },fallback); }catch(e){ fallback(); } }
+function newTable(n){ const cups=[]; for(let i=1;i<=n;i++) cups.push({id:uid(),pos:i,label:"",roast:"",roastedOn:""});
+  S={v:2,savedAt:0,table:{id:uid(),createdAt:Date.now(),pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:false,cups},marks:[],ui:{cup:cups[0].id,mode:"flavor",focus:focusId}};
+  shownPass=-1; save(); closeSheet(); render(); toast("Table ready. Tap Start pour when the water goes in."); }
+$("sheet").addEventListener("click",e=>{ const T=S.table, a=e.target.closest("[data-a]"), act=a&&a.dataset.a;
+  if(sheetKind==="record"){ const n=e.target.closest("[data-n]"), ed=e.target.closest("[data-edit]");
+    if(n){ closeSheet(); S.ui.mode="flavor"; render(); goTo(N[n.dataset.n]); } else if(ed){ closeSheet(); openComposer(ed.dataset.edit); } else if(act==="comment"){ closeSheet(); openComposer(); } return; }
+  if(sheetKind==="table"){ const r=e.target.closest(".row");
+    if(r){ S.ui.cup=r.dataset.c; save(); closeSheet(); render(); }
+    else if(act==="setup") openSetup(); else if(act==="copy") copyOut(summaryText(),"Summary");
+    else if(act==="json") copyOut(JSON.stringify({table:T,marks:S.marks,passBoundaries:PASSES.slice(1).map(p=>({name:p.n,fromMinute:p.from})),mapVersion:1},null,1),"Data");
+    else if(act==="reveal") confirmTap(a,()=>{ T.revealedAt=Date.now(); touch(); render(); openTable(); });
+    else if(act==="submit") confirmTap(a,()=>{ T.submittedAt=Date.now(); touch(); render(); openTable(); toast("Submitted. Notes are final until you reopen."); });
+    else if(act==="reopen"){ T.submittedAt=null; touch(); render(); openTable(); }
+    else if(act==="new") confirmTap(a,openNew); return; }
+  if(sheetKind==="setup"){ const ed=e.target.closest(".cupEd");
+    if(act==="blind"){ T.blind=!T.blind; if(T.blind) T.revealedAt=null; touch(); render(); openSetup(); }
+    else if(act==="add"){ T.cups.push({id:uid(),pos:T.cups.length+1,label:"",roast:"",roastedOn:""}); touch(); render(); openSetup(); $("sheet").scrollTop=1e6; }
+    else if(act==="del"&&ed) confirmTap(a,()=>{ T.cups=T.cups.filter(c=>c.id!==ed.dataset.c); T.cups.forEach((c,i)=>c.pos=i+1); S.marks=S.marks.filter(m=>m.cup!==ed.dataset.c); if(!T.cups.some(c=>c.id===S.ui.cup)) S.ui.cup=T.cups[0].id; touch(); render(); openSetup(); });
+    else if(act==="done"){ closeSheet(); } return; }
+  if(sheetKind==="new"){ const n=e.target.closest("[data-n]"); if(n) newTable(+n.dataset.n); return; }
+  if(sheetKind==="pour"){ if(act==="earlier") setPour(T.pouredAt-60000); else if(act==="later") setPour(Math.min(Date.now(),T.pouredAt+60000)); else if(act==="now") setPour(Date.now()); else if(act==="clear"){ setPour(null); closeSheet(); return; } else if(act==="done"){ closeSheet(); return; } if(act) openPour(); }
+});
+$("sheet").addEventListener("input",e=>{ if(sheetKind!=="setup") return; const ed=e.target.closest(".cupEd"), f=e.target.dataset.f; if(!ed||!f) return; const c=S.table.cups.find(c=>c.id===ed.dataset.c); c[f]=e.target.value.trim(); touch(); renderHeader(); });
+
+/* ---- comments: one big field, type or dictate; it can be about the cup or about one note ---- */
+let composing=null;
+function openComposer(editId){ if(locked()) return; const c=cup(), ed=editId&&S.marks.find(m=>m.id===editId), e=NS[focusId], canAbout=!ed&&S.ui.mode==="flavor"&&!wholeOn&&e&&(e.cur||e.prev);
+  composing={edit:ed||null,about:ed?ed.about:null};
+  $("overlay").innerHTML='<div class="ovh"><b>'+(ed?"Edit comment":"Comment on cup "+c.pos)+'</b><button data-a="x">Cancel</button></div>'+
+    (canAbout?'<div id="about"><button class="on" data-about="">The whole cup</button><button data-about="'+focusId+'">'+esc(N[focusId].name)+"</button></div>":"")+
+    '<textarea id="cText" placeholder="What stands out? Type it, or use the mic on the keyboard.">'+(ed?esc(ed.text):"")+"</textarea>"+
+    '<div class="ovf">'+(ed?'<button class="btn danger" data-a="del">Delete</button>':"")+'<button class="btn primary" data-a="save">Save comment</button></div>';
+  $("overlay").classList.add("on"); $("scrim").classList.add("on"); const t=$("cText"); t.focus(); t.setSelectionRange(t.value.length,t.value.length); }
+function saveComment(){ const text=$("cText").value.trim(); if(!text){ closeOverlay(); return; }
+  if(composing.edit) composing.edit.text=text; else push({kind:"comment",text,about:composing.about||null});
+  touch(); closeOverlay(); render(); toast("Comment saved"); }
+/* ---- find a note by typing: the quick way before the map is learned ---- */
+function openFind(){ $("overlay").innerHTML='<div class="ovh"><b>Find a note</b><button data-a="x">Cancel</button></div><input id="find" placeholder="Start typing, like rasp or baked" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div id="found"></div>';
+  $("overlay").classList.add("on"); $("scrim").classList.add("on"); $("find").focus();
+  $("find").addEventListener("input",()=>{ const q=$("find").value.trim().toLowerCase(); if(!q){ $("found").innerHTML=""; return; }
+    const hits=MAP.filter(n=>n.name.toLowerCase().includes(q)).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.length-b.name.length).slice(0,7);
+    $("found").innerHTML=hits.length?hits.map(n=>'<button data-n="'+n.id+'"><i style="background:'+(n.type==="mouthfeel"?"#fff":n.type==="fault"?"#E8A100":n.color)+'"></i>'+esc(n.name)+"<span>"+esc(n.path.join(", "))+"</span></button>").join(""):'<div style="padding:12px 4px;color:var(--muted)">Not on the map. Add it as a comment instead.</div>'; }); }
+$("overlay").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"), ab=e.target.closest("[data-about]"), n=e.target.closest("#found [data-n]");
+  if(ab){ composing.about=ab.dataset.about||null; for(const b of $("about").children) b.classList.toggle("on",b===ab); $("cText").focus(); return; }
+  if(n){ const node=N[n.dataset.n], st=NS[node.id]; closeOverlay(); if(!S.table.submittedAt&&(!st||!st.cur)) setNote(node.id,st&&st.prev?st.prev.strength:2); goTo(node); return; }
+  if(!a) return; if(a.dataset.a==="x") closeOverlay(); else if(a.dataset.a==="save") saveComment();
+  else if(a.dataset.a==="del") confirmTap(a,()=>{ S.marks=S.marks.filter(m=>m!==composing.edit); touch(); closeOverlay(); render(); }); });
+
+/* ================= wiring ================= */
+$("who").addEventListener("click",openRecord); $("lastComment").addEventListener("click",openRecord);
+$("clock").addEventListener("click",()=>{ if(!S.table.pouredAt){ setPour(Date.now()); tick(); toast("Pour started. Every mark now carries its minute."); } else openPour(); });
+$("strip").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(!c) return; if(S.ui.mode!=="flavor"){ S.ui.mode="flavor"; render(); } goTo(N[c.dataset.n]); });
+$("fStr").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.id==="fRemove") removeNote(focusId); else setNote(focusId,+b.dataset.s); });
+$("rail").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.dataset.c===S.ui.cup) return; S.ui.cup=b.dataset.c; tick(); save(); render(); });
+$("tableBtn").addEventListener("click",openTable);
+$("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; S.ui.mode=b.dataset.m; save(); render(); });
+$("commentBtn").addEventListener("click",()=>openComposer());
+$("findBtn").addEventListener("click",openFind);
+$("wholeBtn").addEventListener("click",()=>whole(!wholeOn));
+window.addEventListener("resize",layout);
+document.addEventListener("gesturestart",e=>e.preventDefault());   // stops Safari zooming the whole page on a pinch
+setInterval(()=>{ if(S.table.pouredAt) renderClock(); },1000);
+let wl=null; async function wake(){ try{ if(navigator.wakeLock&&document.visibilityState==="visible") wl=await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange",wake); wake();
+buildStructure(); render(); layout(); initCloud();
+if(S.table.demo) setTimeout(()=>toast("A practice table. Drag the map, tap a flavor."),600);
 </script>
 </body>
 </html>
