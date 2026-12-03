@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasting Table Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tasting">
+<meta name="theme-color" content="#14110f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one fixed screen, bottom-up by thumb frequency:
+   flavor pad (most used) > live line > scales > cup rail > cup card (read, rarely touched).
+   Single dark theme by choice: the nine wheel colors are the only hues, so they must sit on a quiet ground. */
+:root{
+  color-scheme: dark;
+  --ink:#14110f;        /* ground */
+  --surface:#201c19;    /* cards, controls */
+  --raised:#2c2723;     /* pressed / selected */
+  --line:#3b352f;
+  --text:#f4eee7;
+  --muted:#a59c92;
+  --good:#a9adff;       /* the "how good" axis; a hue the wheel does not use */
+  --font-display:"Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+  --font-body:"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gap:6px;
+  --side:10px;
+  --tile:clamp(54px, 9.4dvh, 86px);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink)}
+body{
+  color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.3;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  touch-action:manipulation;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--good);outline-offset:2px}
+#app{
+  height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  padding:max(8px, env(safe-area-inset-top)) max(var(--side), env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left));
+  gap:var(--gap);
+}
+
+/* ---------- cup card ---------- */
+#card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:var(--surface);border-radius:18px;padding:12px 14px 10px;touch-action:pan-y;overflow:hidden}
+#cardHead{display:flex;align-items:flex-start;gap:12px}
+#cupNo{font-family:var(--font-display);font-weight:800;font-size:54px;line-height:.82;letter-spacing:-.03em;min-width:.62em}
+#cupId{flex:1;min-width:0;padding-top:2px}
+#cupName{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cupMeta{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#clock{flex:none;display:flex;flex-direction:column;align-items:flex-end;padding:6px 10px;border-radius:12px;background:var(--raised);min-width:74px;min-height:44px}
+#phaseName{font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1.1}
+#clockTime{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+#stream{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;margin-top:8px;scrollbar-width:none}
+#stream::-webkit-scrollbar{display:none}
+.prow{display:flex;gap:8px;align-items:flex-start}
+.prow.past{opacity:.62}
+.plabel{flex:none;width:44px;padding-top:7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.plabel small{display:block;letter-spacing:0;text-transform:none;font-weight:400;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0}
+.chip{--c:var(--muted);display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;border-radius:999px;font-size:14px;font-weight:500;border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 20%,transparent)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.chip.s1{border-style:dashed;background:transparent;font-size:12.5px;min-height:26px;color:color-mix(in srgb,var(--text) 80%,transparent)}
+.chip.s3{background:var(--c);border-color:var(--c);color:var(--on,#fff);font-weight:700;font-size:16px;min-height:34px;padding-inline:13px}
+.chip.s3 i{display:none}
+.chip.text{--c:var(--muted);font-style:italic;border-style:solid;background:transparent}
+.chip.live{outline:2px solid var(--text);outline-offset:1px}
+.chip.pop{animation:pop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.empty{color:var(--muted);font-size:13px;padding:4px 0 2px}
+
+/* ---------- cup rail ---------- */
+#railRow{display:flex;gap:var(--gap);align-items:center}
+.sq{flex:none;width:46px;height:46px;border-radius:14px;background:var(--surface);display:grid;place-items:center}
+.sq svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rail{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:1px}
+#rail::-webkit-scrollbar{display:none}
+.cupBtn{flex:1 0 40px;max-width:58px;height:46px;border-radius:14px;background:var(--surface);font-family:var(--font-display);font-weight:700;font-size:19px;position:relative}
+.cupBtn.cur{background:var(--text);color:var(--ink)}
+.cupBtn.seen::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.75}
+
+/* ---------- scales ---------- */
+#scales{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--gap)}
+.scaleBtn{height:58px;border-radius:14px;background:var(--surface);position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font-size:12px;font-weight:600}
+.scaleBtn.open{background:var(--raised);outline:2px solid var(--good);outline-offset:-2px}
+.scaleBtn .mini{position:absolute;inset:9px 11px 25px 11px}
+.scaleBtn .mini svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scaleBtn .mini i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--muted)}
+.scaleBtn .mini i.now{width:12px;height:12px;margin:-6px;background:var(--good)}
+
+/* ---------- live line ---------- */
+#live{height:46px;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border-radius:14px;background:var(--surface)}
+#liveText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#liveText.hint{font-weight:400;color:var(--muted);font-size:13px}
+#liveText b{font-family:var(--font-display);font-weight:700}
+#liveText span{color:var(--muted);font-weight:400}
+#strength{display:flex;gap:3px;align-items:flex-end;height:38px}
+#strength button{width:30px;height:38px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}
+#strength button::before{content:"";width:16px;border-radius:3px;background:var(--line)}
+#strength button:nth-child(1)::before{height:8px}
+#strength button:nth-child(2)::before{height:15px}
+#strength button:nth-child(3)::before{height:23px}
+#strength button.on::before{background:var(--text)}
+#liveX{width:42px;height:38px;border-radius:11px;background:var(--raised);display:grid;place-items:center}
+#liveX svg{width:16px;height:16px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round}
+#pour{flex:none;height:36px;padding:0 14px;border-radius:11px;background:var(--text);color:var(--ink);font-weight:700}
+
+/* ---------- flavor pad ---------- */
+#padWrap{position:relative;height:calc(var(--tile)*3 + var(--gap)*2);flex:none}
+#pad{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);touch-action:none}
+.tile{--c:#555;--on:#fff;border-radius:16px;background:var(--c);color:var(--on);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6px 10px;text-align:left;min-width:0;position:relative;overflow:hidden;transition:transform .08s}
+.tile .n{font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1.05;letter-spacing:-.01em}
+.tile .h{font-size:10.5px;line-height:1.2;opacity:.82;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile.long .h{-webkit-line-clamp:1}
+.tile.dense .n{font-size:14.5px}
+.tile.dense .h{display:none}
+.tile.down{transform:scale(.96)}
+.tile.blank{background:transparent;border:1.5px dashed var(--line)}
+.tile.origin{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 2.5px var(--c)}
+.tile.origin .h{opacity:1;color:var(--muted)}
+.tile .gauge{position:absolute;right:8px;top:8px;display:none;font-family:var(--font-display);font-weight:800;font-size:13px;padding:3px 7px;border-radius:8px;background:rgba(0,0,0,.42);color:#fff}
+.tile.up .gauge,.tile.dn .gauge{display:block}
+.tile.up{transform:scale(1.05);z-index:2;filter:saturate(1.25) brightness(1.12)}
+.tile.dn{transform:scale(.9);filter:saturate(.55) brightness(.8)}
+.tile.flash{animation:flash .3s}
+@keyframes flash{0%{filter:brightness(1.6)}100%{filter:none}}
+
+/* ---------- scale field ---------- */
+#field{position:absolute;inset:0;border-radius:16px;background:var(--raised);touch-action:none;display:none;overflow:hidden}
+#field.on{display:block}
+#field svg{position:absolute;inset:0;width:100%;height:100%}
+#field text{font-family:var(--font-body);font-size:10.5px;fill:var(--muted)}
+#field .ghost{fill:var(--ink);stroke:var(--muted);stroke-width:1.5}
+#field .ghostT{fill:var(--text);font-size:11px;font-weight:600;text-anchor:middle}
+#field .trail{fill:none;stroke:var(--text);stroke-width:1.5;stroke-dasharray:3 4;opacity:.6}
+#field .tdot{fill:var(--text);opacity:.6}
+#field .cross{stroke:var(--good);stroke-width:1;opacity:.7}
+#field .dot{fill:var(--good)}
+#field .band{fill:var(--text);opacity:.035}
+
+/* ---------- sheets ---------- */
+.sheet{position:fixed;inset:0;background:var(--ink);z-index:20;display:none;flex-direction:column;padding:max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left))}
+.sheet.on{display:flex}
+.sheet>*{width:100%;max-width:520px;margin-inline:auto}
+.sheetHead{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+.sheetHead h2{flex:1;font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-.02em}
+.sheetBody{flex:1;min-height:0;overflow-y:auto;-webkit-user-select:text;user-select:text;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}
+.sheetFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px}
+.btn{min-height:50px;border-radius:14px;background:var(--surface);font-weight:600;padding:0 12px}
+.btn.primary{background:var(--text);color:var(--ink)}
+.btn.wide{grid-column:1/-1}
+.note{color:var(--muted);font-size:12.5px}
+.banner{background:var(--surface);border-radius:14px;padding:10px 12px;font-size:13.5px;border-left:4px solid var(--good)}
+.trow{background:var(--surface);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:40px 1fr;gap:4px 10px;text-align:left;width:100%}
+.trow .no{font-family:var(--font-display);font-weight:800;font-size:30px;line-height:1;grid-row:span 3}
+.trow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .nm span{color:var(--muted);font-weight:400}
+.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bar{font-size:10.5px;color:var(--muted)}
+.bar div{height:6px;border-radius:3px;background:var(--line);margin-top:3px;position:relative;overflow:hidden}
+.bar div i{position:absolute;inset:0 auto 0 0;background:var(--text);border-radius:3px}
+.bar.like div i{background:var(--good)}
+.bar b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.tnotes{font-size:13px;color:var(--muted)}
+.tnotes b{color:var(--text);font-weight:500}
+.cupForm{background:var(--surface);border-radius:14px;padding:10px;display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:center}
+.cupForm .no{font-family:var(--font-display);font-weight:800;font-size:22px;grid-row:span 2}
+.cupForm input{grid-column:span 2}
+.cupForm input.half{grid-column:span 1}
+input[type=text],input[type=date],textarea{width:100%;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--ink);color:var(--text);font:inherit;padding:8px 10px;-webkit-user-select:text;user-select:text}
+textarea{min-height:200px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.stepper{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:8px 10px}
+.stepper span{flex:1;font-weight:600}
+.stepper b{font-family:var(--font-display);font-size:24px;min-width:1.4em;text-align:center}
+.stepper button{width:48px;height:44px;border-radius:12px;background:var(--raised);font-size:22px;font-weight:600}
+.toggle{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:10px 12px;min-height:52px;width:100%;text-align:left}
+.toggle span{flex:1}
+.toggle small{display:block;color:var(--muted)}
+.toggle i{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
+.toggle.on i{background:var(--good)}
+.toggle.on i::after{transform:translateX(18px)}
+#phaseSheet .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#noteBar{position:fixed;inset:0;z-index:30;background:rgba(10,8,7,.86);display:none;padding:max(12px, env(safe-area-inset-top)) 12px 12px}
+#noteBar.on{display:block}
+#noteBar form{max-width:520px;margin:0 auto;display:flex;gap:8px}
+#noteBar input{flex:1;min-height:50px;font-size:17px}
+#noteBar .note{max-width:520px;margin:8px auto 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="card" aria-label="Current cup">
+    <div id="cardHead">
+      <div id="cupNo">1</div>
+      <div id="cupId"><div id="cupName"></div><div id="cupMeta"></div></div>
+      <button id="clock" aria-label="Clock and pass"><span id="phaseName">Dry</span><span id="clockTime">not poured</span></button>
+    </div>
+    <div id="stream"></div>
+  </section>
+
+  <div id="railRow">
+    <button class="sq" id="tableBtn" aria-label="Whole table"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></button>
+    <div id="rail" role="tablist" aria-label="Cups"></div>
+    <button class="sq" id="noteBtn" aria-label="Type a comment"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
+  </div>
+
+  <div id="scales"></div>
+
+  <div id="live">
+    <div id="liveText" class="hint"></div>
+    <button id="pour">Water's on</button>
+    <div id="strength" role="group" aria-label="Strength"><button data-s="1" aria-label="Faint"></button><button data-s="2" aria-label="Medium"></button><button data-s="3" aria-label="Strong"></button></div>
+    <button id="liveX" aria-label="Remove this mark"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <div id="padWrap">
+    <div id="pad" aria-label="Flavor pad"></div>
+    <div id="field" aria-label="Scale field"><svg id="fieldSvg"></svg></div>
+  </div>
+</div>
+
+<div class="sheet" id="tableSheet">
+  <div class="sheetHead"><h2>The table</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheetBody" id="tableBody"></div>
+  <div class="sheetFoot" id="tableFoot"></div>
+</div>
+
+<div class="sheet" id="setupSheet">
+  <div class="sheetHead"><h2>Set the table</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheetBody" id="setupBody"></div>
+  <div class="sheetFoot"><button class="btn primary wide" id="setupDone">Done</button></div>
+</div>
+
+<div class="sheet" id="phaseSheet">
+  <div class="sheetHead"><h2>Clock</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheetBody" id="phaseBody"></div>
+</div>
+
+<div class="sheet" id="copySheet">
+  <div class="sheetHead"><h2 id="copyTitle">Copy</h2><button class="sq" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheetBody"><p class="note" id="copyMsg"></p><textarea id="copyArea" readonly></textarea></div>
+</div>
+
+<div id="noteBar">
+  <form id="noteForm"><input type="text" id="noteInput" placeholder="Comment on this cup" enterkeyhint="done" autocomplete="off" autocapitalize="sentences"><button class="btn primary" type="submit" style="padding:0 18px">Add</button></form>
+  <p class="note">The keyboard's microphone works here for dictation. Tap outside to cancel.</p>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Vocabulary: SCA / WCR Coffee Taster's Flavor Wheel (2016).
+   Root cells read left to right, top to bottom. The outer ring runs
+   clockwise in wheel order (Floral, Fruity, Sour/Fermented, Green/Vegetative,
+   Other, Roasted, Spices, Nutty/Cocoa) with Sweet in the centre.
+   ============================================================ */
+const WHEEL = [
+  {id:"floral", name:"Floral", color:"#ec008c", fams:[
+    ["Black Tea"], ["Floral","Chamomile","Rose","Jasmine"]]},
+  {id:"fruity", name:"Fruity", color:"#ee1d23", fams:[
+    ["Berry","Blackberry","Raspberry","Blueberry","Strawberry"],
+    ["Dried Fruit","Raisin","Prune"],
+    ["Other Fruit","Coconut","Cherry","Pomegranate","Pineapple","Grape","Apple","Peach","Pear"],
+    ["Citrus Fruit","Grapefruit","Orange","Lemon","Lime"]]},
+  {id:"sour", name:"Sour / Fermented", color:"#f5ce02", fams:[
+    ["Sour","Sour Aromatics","Acetic Acid","Butyric Acid","Isovaleric Acid","Citric Acid","Malic Acid"],
+    ["Alcohol / Fermented","Winey","Whiskey","Fermented","Overripe"]]},
+  {id:"nutty", name:"Nutty / Cocoa", color:"#9a7b79", fams:[
+    ["Nutty","Peanuts","Hazelnut","Almond"], ["Cocoa","Chocolate","Dark Chocolate"]]},
+  {id:"sweet", name:"Sweet", color:"#f36421", fams:[
+    ["Brown Sugar","Molasses","Maple Syrup","Caramelized","Honey"],
+    ["Vanilla"], ["Vanillin"], ["Overall Sweet"], ["Sweet Aromatics"]]},
+  {id:"green", name:"Green / Vegetative", color:"#17803b", fams:[
+    ["Olive Oil"], ["Raw"],
+    ["Green / Vegetative","Under-ripe","Peapod","Fresh","Dark Green","Vegetative","Hay-like","Herb-like"],
+    ["Beany"]]},
+  {id:"spices", name:"Spices", color:"#b90d41", fams:[
+    ["Pungent"], ["Pepper"], ["Brown Spice","Anise","Nutmeg","Cinnamon","Clove"]]},
+  {id:"roasted", name:"Roasted", color:"#d33727", fams:[
+    ["Pipe Tobacco"], ["Tobacco"], ["Burnt","Acrid","Ashy","Smoky","Brown Roast"], ["Cereal","Grain","Malt"]]},
+  {id:"other", name:"Other", color:"#00a7d2", fams:[
+    ["Papery / Musty","Stale","Cardboard","Papery","Woody","Moldy / Damp","Musty / Dusty","Musty / Earthy","Animalic","Meaty Brothy","Phenolic"],
+    ["Chemical","Bitter","Salty","Medicinal","Petroleum","Skunky","Rubber"]]},
+];
+const CAT = Object.fromEntries(WHEEL.map((c,i)=>[c.id,Object.assign(c,{cell:i})]));
+function onColor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?"#1b1512":"#fff";}
+
+/* Scales. Names are the working-table words; cva is the section each maps to. */
+const ATTRS = [
+  {id:"acidity",   name:"Acidity",  cva:"acidity"},
+  {id:"sweetness", name:"Sweet",    cva:"sweetness"},
+  {id:"body",      name:"Body",     cva:"mouthfeel"},
+  {id:"finish",    name:"Finish",   cva:"aftertaste"},
+  {id:"overall",   name:"Overall",  cva:"overall", likingOnly:true},
+];
+const ATTR = Object.fromEntries(ATTRS.map(a=>[a.id,a]));
+const AMOUNT_MAX = 15, LIKE_MAX = 9;
+const amountWord = v => v===0 ? "none" : v<=5 ? "low" : v<=10 ? "medium" : "high";
+const LIKE_WORDS = ["","extremely low","very low","moderately low","slightly low","neither high nor low","slightly high","moderately high","very high","extremely high"];
+const STRENGTH = ["","faint","medium","strong"];
+
+/* Passes are a lens over the clock. Minutes since the pour are stored on every mark. */
+const PHASES = [
+  {id:"dry",   name:"Dry",   from:-Infinity},
+  {id:"crust", name:"Crust", from:0},
+  {id:"hot",   name:"Hot",   from:8},
+  {id:"warm",  name:"Warm",  from:16},
+  {id:"cool",  name:"Cool",  from:26},
+];
+const PHASE = Object.fromEntries(PHASES.map((p,i)=>[p.id,Object.assign(p,{i})]));
+
+/* ============================================================ state */
+const KEY = "tasting-table-proto-v1";
+let S = null;                       // {v, savedAt, table, marks, ui}
+let pad = {level:0};                // 0 root, 1 families, 2 flavors
+let fieldAttr = null, fieldVal = null;
+let popId = null;
+const uid = () => Math.random().toString(36).slice(2,10);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function newTable(n, demo){
+  const cups = Array.from({length:n},(_,i)=>({id:uid(),pos:i+1,label:"",roast:"",roastedOn:""}));
+  return {v:1,savedAt:Date.now(),
+    table:{id:uid(),createdAt:Date.now(),pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:!!demo,cups},
+    marks:[], ui:{cup:0,live:null,phasePin:null}};
+}
+function demoState(){
+  const s = newTable(6,true), t = s.table, now = Date.now(), m = 60000, day = 86400000;
+  t.pouredAt = now - 11.6*m;
+  const iso = d => new Date(now - d*day).toISOString().slice(0,10);
+  [["Ethiopia Guji natural","2291",6],["House espresso blend","2288, 2290",4],["Colombia Huila washed","2293",2],
+   ["Kenya AB, green sample","S-114",1],["Another roaster's retail bag","",19],["Decaf Colombia","2279",11]]
+   .forEach(([l,r,d],i)=>Object.assign(t.cups[i],{label:l,roast:r,roastedOn:iso(d)}));
+  const add = (ci,min,o)=>{const at=t.pouredAt+min*m;s.marks.push(Object.assign({id:uid(),cup:t.cups[ci].id,at,since:Math.round(min*60),phase:autoPhase(at,t),phaseSrc:"clock"},o));};
+  const fl = (cat,path,strength)=>({kind:"flavor",cat,path,strength});
+  add(0,-3,fl("floral",["Floral","Floral","Jasmine"],3));
+  add(0,-2.6,fl("fruity",["Fruity","Berry"],2));
+  add(0,4.4,fl("fruity",["Fruity","Berry","Blueberry"],3));
+  add(0,9.1,fl("fruity",["Fruity","Berry","Blueberry"],3));
+  add(0,9.4,fl("sweet",["Sweet","Brown Sugar","Honey"],2));
+  add(0,9.8,{kind:"scale",attr:"acidity",amount:11,liking:7});
+  add(0,10.0,{kind:"scale",attr:"sweetness",amount:9,liking:7});
+  add(0,10.3,{kind:"text",text:"juicy, almost jammy"});
+  add(0,10.5,{kind:"scale",attr:"overall",amount:null,liking:7});
+  add(1,-2,fl("nutty",["Nutty / Cocoa","Cocoa"],2));
+  add(1,9.9,fl("nutty",["Nutty / Cocoa","Cocoa","Dark Chocolate"],3));
+  add(1,10.2,fl("roasted",["Roasted"],1));
+  add(1,10.6,{kind:"scale",attr:"acidity",amount:4,liking:5});
+  add(1,10.8,{kind:"scale",attr:"body",amount:12,liking:7});
+  add(1,11.0,{kind:"scale",attr:"overall",amount:null,liking:6});
+  add(2,11.2,fl("fruity",["Fruity","Citrus Fruit","Orange"],2));
+  add(2,11.4,{kind:"scale",attr:"acidity",amount:9,liking:6});
+  s.ui.cup = 2;
+  return s;
+}
+
+/* ---------- time ---------- */
+function autoPhase(at,t){
+  t = t || S.table;
+  if(t.pouredAt==null) return "dry";
+  const min = (at - t.pouredAt)/60000;
+  let p = "dry"; for(const ph of PHASES) if(min>=ph.from) p = ph.id;
+  return p;
+}
+const curPhase = () => S.ui.phasePin || autoPhase(Date.now());
+const since = at => S.table.pouredAt==null ? null : Math.round((at - S.table.pouredAt)/1000);
+function clockText(){
+  const t = S.table; if(t.pouredAt==null) return "not poured";
+  const s = Math.max(0,Math.floor((Date.now()-t.pouredAt)/1000));
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function daysOff(c){
+  if(!c.roastedOn) return null;
+  const d = Math.floor((new Date(S.table.createdAt).setHours(12,0,0,0) - new Date(c.roastedOn+"T12:00:00").getTime())/86400000);
+  return isFinite(d) ? d : null;
+}
+
+/* ---------- persistence: this phone first, the viewer's Claude account as a mirror ---------- */
+const cloud = {ref:null, ok:false, busy:false, dirty:false, timer:0};
+function save(){
+  S.savedAt = Date.now();
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  if(cloud.ref){ cloud.dirty = true; clearTimeout(cloud.timer); cloud.timer = setTimeout(flushCloud, 1500); }
+}
+async function flushCloud(){
+  if(!cloud.ref || cloud.busy || !cloud.dirty) return;
+  cloud.busy = true; cloud.dirty = false;
+  try{ await cloud.ref.set({json:JSON.stringify(S), savedAt:S.savedAt}); cloud.ok = true; }
+  catch(e){ cloud.ok = false; }
+  cloud.busy = false;
+  if(cloud.dirty){ clearTimeout(cloud.timer); cloud.timer = setTimeout(flushCloud, 1500); }
+}
+async function initCloud(){
+  try{
+    if(!window.claude || !window.claude.use) return;
+    const [db,user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if(!db || !user) return;
+    const id = await user.id(); if(!id) return;
+    const ref = db.doc("data/users/"+id+"/table");
+    const snap = await ref.get();
+    cloud.ref = ref; cloud.ok = true;
+    if(snap.exists){
+      const d = snap.data();
+      const remote = d && d.json ? JSON.parse(d.json) : null;
+      if(remote && remote.v===1 && (S.table.demo || remote.savedAt > S.savedAt) && !remote.table.demo){
+        S = remote; pad = {level:0}; closeField(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+        render();
+      }
+    }
+    if(!S.table.demo){ cloud.dirty = true; flushCloud(); }
+  }catch(e){ cloud.ok = false; }
+}
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(s && s.v===1 && s.table && s.marks) return s; } }catch(e){}
+  return demoState();
+}
+
+/* ---------- haptics: Android only. iOS has blocked script-triggered haptics on the web since 26.5,
+   so on an iPhone this prototype is silent to the hand. That gap is the case for a native build. ---------- */
+function tick(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+
+/* ============================================================ marks */
+const cup = () => S.table.cups[S.ui.cup];
+const cupMarks = id => S.marks.filter(m=>m.cup===id);
+const liveMark = () => S.marks.find(m=>m.id===S.ui.live && m.cup===cup().id) || null;
+function stamp(o){
+  const at = Date.now();
+  return Object.assign({id:uid(),cup:cup().id,at,since:since(at),phase:curPhase(),phaseSrc:S.ui.phasePin?"pinned":"clock"},o);
+}
+function addMark(o){ const m = stamp(o); S.marks.push(m); S.ui.live = m.id; popId = m.id; S.table.demo = false; return m; }
+function removeMark(id){ S.marks = S.marks.filter(m=>m.id!==id); if(S.ui.live===id) S.ui.live = null; }
+/* Refining one note onto a note that already exists in this pass keeps one, not two. */
+function dedupe(m){
+  const twin = S.marks.find(x=>x!==m && x.kind==="flavor" && x.cup===m.cup && x.phase===m.phase && x.path.join(">")===m.path.join(">"));
+  if(!twin) return m;
+  twin.strength = m.strength; removeMark(m.id); S.ui.live = twin.id; popId = twin.id; return twin;
+}
+function latestScale(cupId, attr, phase){
+  let r = null; for(const m of S.marks) if(m.kind==="scale" && m.cup===cupId && m.attr===attr && (!phase || m.phase===phase)) r = m;
+  return r;
+}
+const flavorName = m => m.path[m.path.length-1];
+
+/* ============================================================ render */
+function render(){
+  const c = cup(), t = S.table, ph = curPhase(), hidden = t.blind && !t.revealedAt;
+  $("cupNo").textContent = c.pos;
+  const d = daysOff(c);
+  $("cupName").textContent = hidden ? "Blind" : (c.label || "Cup "+c.pos);
+  $("cupMeta").textContent = hidden ? "Revealed when you choose" :
+    [c.roast && "roast "+c.roast, d!=null && (d===0?"roasted today":"day "+d+" off roast"), t.demo && "example table"].filter(Boolean).join(" · ") || "No details";
+  $("phaseName").textContent = PHASE[ph].name + (S.ui.phasePin ? " •" : "");
+  $("clockTime").textContent = clockText();
+
+  // stream: one row per pass that has marks, oldest at top, the current pass last and nearest the thumb
+  const ms = cupMarks(c.id).filter(m=>m.kind!=="scale");
+  let html = "";
+  for(const p of PHASES){
+    const row = ms.filter(m=>m.phase===p.id);
+    if(!row.length && p.id!==ph) continue;
+    const mins = row.map(m=>m.since).filter(v=>v!=null && v>=0).map(v=>Math.floor(v/60));
+    const span = mins.length ? (Math.min(...mins)===Math.max(...mins) ? Math.min(...mins)+"′" : Math.min(...mins)+"–"+Math.max(...mins)+"′") : "";
+    html += `<div class="prow ${p.id===ph?"":"past"}"><div class="plabel">${p.name}<small>${span}</small></div><div class="chips">`;
+    if(!row.length) html += `<span class="empty">${ms.length ? "Nothing yet this pass. Tap an earlier note if it is still there." : "Nothing yet."}</span>`;
+    for(const m of row){
+      const cls = (m.id===S.ui.live?" live":"")+(m.id===popId?" pop":"");
+      if(m.kind==="text") html += `<button class="chip text${cls}" data-m="${m.id}">“${esc(m.text)}”</button>`;
+      else { const col = CAT[m.cat].color; html += `<button class="chip s${m.strength}${cls}" data-m="${m.id}" style="--c:${col};--on:${onColor(col)}"><i></i>${esc(flavorName(m))}</button>`; }
+    }
+    html += `</div></div>`;
+  }
+  $("stream").innerHTML = html; popId = null;
+  $("stream").scrollTop = 1e6;
+
+  // rail
+  $("rail").innerHTML = t.cups.map((x,i)=>{
+    const seen = S.marks.some(m=>m.cup===x.id && m.phase===ph);
+    return `<button class="cupBtn${i===S.ui.cup?" cur":""}${seen?" seen":""}" role="tab" aria-selected="${i===S.ui.cup}" data-cup="${i}">${x.pos}</button>`;
+  }).join("");
+  const curBtn = $("rail").querySelector(".cur"); if(curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({block:"nearest",inline:"nearest"});
+
+  // scales: each button is a miniature of its field
+  $("scales").innerHTML = ATTRS.map(a=>{
+    const trail = S.marks.filter(m=>m.kind==="scale" && m.cup===c.id && m.attr===a.id);
+    const pts = trail.map(m=>[ (m.liking-1)/(LIKE_MAX-1)*100, a.likingOnly ? 50 : 100 - m.amount/AMOUNT_MAX*100 ]);
+    const line = pts.length>1 ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>` : "";
+    const dots = pts.map((p,i)=>`<i class="${i===pts.length-1?"now":""}" style="left:${p[0]}%;top:${p[1]}%"></i>`).join("");
+    return `<button class="scaleBtn${fieldAttr===a.id?" open":""}" data-attr="${a.id}"><span class="mini">${line}${dots}</span>${a.name}</button>`;
+  }).join("");
+
+  renderLive(); renderPad();
+}
+
+function renderLive(){
+  const t = S.table, lt = $("liveText"), m = liveMark();
+  let showS = false, showX = false, showPour = false;
+  lt.className = "";
+  if(fieldAttr){
+    const a = ATTR[fieldAttr], v = fieldVal;
+    if(!v){ lt.className = "hint"; lt.textContent = a.likingOnly ? "Overall: touch left to right for how good it is." : a.name+": up is more, right is better. Touch, slide, lift."; }
+    else lt.innerHTML = `<b>${a.name}</b> ` + (a.likingOnly ? "" : `${amountWord(v.amount)} <span>${v.amount}/15</span> · `) + `quality ${v.liking}<span>/9 ${LIKE_WORDS[v.liking]}</span>`;
+    showX = true;
+  } else if(m){
+    if(m.kind==="flavor"){ lt.innerHTML = `<b>${esc(flavorName(m))}</b> <span>${m.path.length>1?esc(m.path.slice(0,-1).join(" › ")):""}</span>`; showS = true; }
+    else if(m.kind==="text") lt.textContent = "“"+m.text+"”";
+    else { const a = ATTR[m.attr]; lt.innerHTML = `<b>${a.name}</b> ` + (a.likingOnly ? "" : `${amountWord(m.amount)} <span>${m.amount}/15</span> · `) + `quality ${m.liking}<span>/9</span>`; }
+    showX = true;
+  } else {
+    lt.className = "hint";
+    if(t.pouredAt==null){ lt.textContent = "Dry fragrance now. Then:"; showPour = true; }
+    else lt.textContent = "Tap a flavor. Flick up for strong, down for faint.";
+  }
+  if(t.pouredAt==null && !m && !fieldAttr) showPour = true;
+  $("pour").style.display = showPour ? "" : "none";
+  $("strength").style.display = showS ? "" : "none";
+  $("liveX").style.display = showX ? "" : "none";
+  if(showS) [...$("strength").children].forEach(b=>b.classList.toggle("on", +b.dataset.s <= m.strength));
+}
+
+function tileHtml(o){
+  // o: {kind, name, hint, color, cls, data}
+  const data = Object.entries(o.data||{}).map(([k,v])=>`data-${k}="${esc(v)}"`).join(" ");
+  if(o.name.length>12) o.cls = (o.cls||"")+" long";
+  return `<button class="tile ${o.cls||""}" ${data} style="--c:${o.color};--on:${onColor(o.color)}"><span class="n">${esc(o.name)}</span>${o.hint?`<span class="h">${esc(o.hint)}</span>`:""}<span class="gauge"></span></button>`;
+}
+function renderPad(){
+  const el = $("pad"); let cells = [];
+  if(pad.level && !S.marks.some(m=>m.id===pad.mark)) pad = {level:0};
+  if(pad.level===0){
+    cells = WHEEL.map(c=>tileHtml({name:c.name, hint:c.fams.map(f=>f[0]).join(" · "), color:c.color, data:{act:"cat", cat:c.id}}));
+  } else {
+    const c = CAT[pad.cat];
+    let items, origin, originIdx;
+    if(pad.level===1){
+      items = c.fams.map((f,i)=>({name:f[0], hint:f.slice(1).join(" · "), color:c.color, data:{act:"fam", fam:i}}));
+      origin = {name:c.name, hint:"Just this. Tap to finish.", color:c.color, cls:"origin", data:{act:"done"}};
+      originIdx = c.cell;
+    } else {
+      const f = c.fams[pad.fam];
+      items = f.slice(1).map(n=>({name:n, color:c.color, data:{act:"flavor", flavor:n}}));
+      origin = {name:f[0], hint:"Just this. Tap to finish.", color:c.color, cls:"origin", data:{act:"done"}};
+      originIdx = pad.famCell;
+    }
+    const n = Math.max(9, Math.ceil((items.length+1)/3)*3), dense = n>9;
+    let k = 0;
+    for(let i=0;i<n;i++){
+      if(i===originIdx) cells.push(tileHtml(Object.assign({},origin,{cls:"origin"+(dense?" dense":"")})));
+      else if(k<items.length){ const it = items[k++]; if(pad.level===1) it.data.cell = i; if(dense) it.cls = "dense"; cells.push(tileHtml(it)); }
+      else cells.push(`<div class="tile blank"></div>`);
+    }
+  }
+  el.innerHTML = cells.join("");
+  el.style.gridTemplateRows = `repeat(${Math.ceil(cells.length/3)}, 1fr)`;
+}
+
+/* ============================================================ flavor pad gestures
+   One touch per tile. Lift in place = medium. Slide up past the threshold = strong, down = faint.
+   The preview shows before you lift, so you can change your mind without lifting. */
+const FLICK = 22;
+let g = null;
+$("pad").addEventListener("pointerdown", e=>{
+  const tile = e.target.closest(".tile"); if(!tile || tile.classList.contains("blank") || g) return;
+  e.preventDefault();
+  g = {tile, id:e.pointerId, x:e.clientX, y:e.clientY, s:0};
+  try{ $("pad").setPointerCapture(e.pointerId); }catch(_){}
+  tile.classList.add("down");
+});
+$("pad").addEventListener("pointermove", e=>{
+  if(!g || e.pointerId!==g.id) return;
+  const dy = e.clientY - g.y, s = dy < -FLICK ? 3 : dy > FLICK ? 1 : 0;
+  if(s!==g.s){
+    g.s = s; g.tile.classList.toggle("up", s===3); g.tile.classList.toggle("dn", s===1);
+    g.tile.querySelector(".gauge").textContent = s===3 ? "strong" : s===1 ? "faint" : "";
+    tick();
+  }
+});
+function endPad(e, cancel){
+  if(!g || e.pointerId!==g.id) return;
+  const {tile, s} = g; g = null;
+  tile.classList.remove("down","up","dn");
+  if(cancel) return;
+  tick(); actTile(tile.dataset, s);
+}
+$("pad").addEventListener("pointerup", e=>endPad(e,false));
+$("pad").addEventListener("pointercancel", e=>endPad(e,true));
+
+function actTile(d, s){           // s: 0 = plain tap, 1 = faint, 3 = strong
+  let m = S.marks.find(x=>x.id===pad.mark);
+  if(d.act==="cat"){
+    const c = CAT[d.cat];
+    m = addMark({kind:"flavor", cat:c.id, path:[c.name], strength:s||2});
+    m = dedupe(m);
+    pad = {level:1, cat:c.id, mark:m.id};
+  } else if(d.act==="done"){
+    if(s && m){ m.strength = s; S.ui.live = m.id; } else pad = {level:0};
+  } else if(d.act==="fam" && m){
+    const c = CAT[pad.cat], f = c.fams[+d.fam];
+    m.path = [c.name, f[0]]; if(s) m.strength = s;
+    m = dedupe(m);
+    pad = f.length>1 ? {level:2, cat:c.id, fam:+d.fam, famCell:+d.cell, mark:m.id} : {level:0};
+  } else if(d.act==="flavor" && m){
+    const c = CAT[pad.cat], f = c.fams[pad.fam];
+    m.path = [c.name, f[0], d.flavor]; if(s) m.strength = s;
+    dedupe(m); pad = {level:0};
+  }
+  save(); render();
+}
+
+/* ============================================================ scale field
+   x = how good (1 to 9), y = how much (0 to 15). One touch sets both. */
+const FP = 26;                       // inner margin so the extremes are reachable
+function fieldGeom(){ const r = $("field").getBoundingClientRect(); return {w:r.width,h:r.height,l:r.left,t:r.top}; }
+function fx(l,G){ return FP + (l-1)/(LIKE_MAX-1)*(G.w-2*FP); }
+function fy(a,G,only){ return only ? G.h/2 : FP + (1 - a/AMOUNT_MAX)*(G.h-2*FP); }
+function openField(attr){
+  if(fieldAttr===attr){ closeField(); render(); return; }
+  fieldAttr = attr; fieldVal = null; $("field").classList.add("on"); drawField(); render();
+}
+function closeField(){ fieldAttr = null; fieldVal = null; $("field").classList.remove("on"); }
+function drawField(){
+  if(!fieldAttr) return;
+  const a = ATTR[fieldAttr], G = fieldGeom(), c = cup(), only = !!a.likingOnly;
+  let s = "";
+  if(only){
+    for(let l=1;l<=LIKE_MAX;l++){ const x = fx(l,G); s += `<line x1="${x}" y1="${G.h*0.3}" x2="${x}" y2="${G.h*0.7}" stroke="var(--line)" stroke-width="${l===5?2:1}"/><text x="${x}" y="${G.h*0.7+16}" text-anchor="middle">${l}</text>`; }
+  } else {
+    const yHi = fy(10.5,G), yLo = fy(5.5,G);
+    s += `<rect class="band" x="0" y="0" width="${G.w}" height="${yHi}"/><rect class="band" x="0" y="${yLo}" width="${G.w}" height="${G.h-yLo}"/>`;
+    s += `<text x="8" y="${fy(13,G)+4}">high</text><text x="8" y="${fy(8,G)+4}">medium</text><text x="8" y="${fy(3,G)+4}">low</text>`;
+    s += `<line x1="${fx(5,G)}" y1="6" x2="${fx(5,G)}" y2="${G.h-18}" stroke="var(--line)"/>`;
+  }
+  s += `<text x="8" y="${G.h-6}">◀ low quality</text><text x="${G.w-8}" y="${G.h-6}" text-anchor="end">high quality ▶</text>`;
+  // the other cups, so this one is placed against them
+  S.table.cups.forEach(x=>{
+    if(x.id===c.id) return; const m = latestScale(x.id, a.id); if(!m) return;
+    const X = fx(m.liking,G), Y = fy(m.amount,G,only) + (only ? ((x.pos%2)?-22:22) : 0);
+    s += `<circle class="ghost" cx="${X}" cy="${Y}" r="11"/><text class="ghostT" x="${X}" y="${Y+4}">${x.pos}</text>`;
+  });
+  // this cup's earlier passes
+  const trail = S.marks.filter(m=>m.kind==="scale" && m.cup===c.id && m.attr===a.id);
+  if(trail.length){
+    const pts = trail.map(m=>[fx(m.liking,G), fy(m.amount,G,only)]);
+    if(fieldVal) pts.push([fx(fieldVal.liking,G), fy(fieldVal.amount,G,only)]);
+    s += `<polyline class="trail" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+    trail.forEach((m,i)=>{ s += `<circle class="tdot" cx="${pts[i][0]}" cy="${pts[i][1]}" r="6"/><text x="${pts[i][0]+9}" y="${pts[i][1]-8}">${PHASE[m.phase].name.toLowerCase()}</text>`; });
+  }
+  if(fieldVal){
+    const X = fx(fieldVal.liking,G), Y = fy(fieldVal.amount,G,only);
+    s += `<line class="cross" x1="0" y1="${Y}" x2="${G.w}" y2="${Y}"/><line class="cross" x1="${X}" y1="0" x2="${X}" y2="${G.h}"/><circle class="dot" cx="${X}" cy="${Y}" r="17"/>`;
+  }
+  $("fieldSvg").innerHTML = s;
+}
+function fieldAt(e){
+  const a = ATTR[fieldAttr], G = fieldGeom(), x = e.clientX - G.l, y = e.clientY - G.t;
+  const liking = Math.min(LIKE_MAX, Math.max(1, Math.round((x-FP)/(G.w-2*FP)*(LIKE_MAX-1))+1));
+  const amount = a.likingOnly ? null : Math.min(AMOUNT_MAX, Math.max(0, Math.round((1-(y-FP)/(G.h-2*FP))*AMOUNT_MAX)));
+  return {liking, amount};
+}
+let fp = null;
+$("field").addEventListener("pointerdown", e=>{
+  if(!fieldAttr || fp!=null) return; e.preventDefault(); fp = e.pointerId;
+  try{ $("field").setPointerCapture(fp); }catch(_){}
+  fieldVal = fieldAt(e); tick(); drawField(); renderLive();
+});
+$("field").addEventListener("pointermove", e=>{
+  if(e.pointerId!==fp) return; const v = fieldAt(e);
+  if(!fieldVal || v.liking!==fieldVal.liking || v.amount!==fieldVal.amount){ fieldVal = v; tick(); drawField(); renderLive(); }
+});
+$("field").addEventListener("pointerup", e=>{
+  if(e.pointerId!==fp) return; fp = null;
+  const v = fieldVal, attr = fieldAttr; if(!v) return;
+  // within one pass a new touch corrects the old one; in a later pass it adds a point to the trail
+  const prev = latestScale(cup().id, attr, curPhase());
+  if(prev){ Object.assign(prev, {amount:v.amount, liking:v.liking, at:Date.now(), since:since(Date.now())}); S.ui.live = prev.id; S.table.demo = false; }
+  else addMark({kind:"scale", attr, amount:v.amount, liking:v.liking});
+  tick(); save(); closeField(); render();
+});
+$("field").addEventListener("pointercancel", e=>{ if(e.pointerId===fp){ fp = null; fieldVal = null; drawField(); renderLive(); } });
+
+/* ============================================================ the rest of the main screen */
+$("scales").addEventListener("click", e=>{ const b = e.target.closest("[data-attr]"); if(b){ tick(); pad = {level:0}; openField(b.dataset.attr); } });
+function goCup(i){
+  const n = S.table.cups.length; S.ui.cup = (i+n)%n; S.ui.live = null; pad = {level:0}; closeField(); tick(); save(); render();
+}
+$("rail").addEventListener("click", e=>{ const b = e.target.closest("[data-cup]"); if(b) goCup(+b.dataset.cup); });
+$("strength").addEventListener("click", e=>{ const b = e.target.closest("[data-s]"), m = liveMark(); if(b && m && m.kind==="flavor"){ m.strength = +b.dataset.s; tick(); save(); render(); } });
+$("liveX").addEventListener("click", ()=>{
+  if(fieldAttr){ closeField(); render(); return; }
+  const m = liveMark(); if(m){ removeMark(m.id); pad = {level:0}; tick(); save(); render(); }
+});
+$("pour").addEventListener("click", ()=>{ S.table.pouredAt = Date.now(); S.table.demo = false; tick(); save(); render(); });
+$("stream").addEventListener("click", e=>{
+  const b = e.target.closest("[data-m]"); if(!b) return;
+  const m = S.marks.find(x=>x.id===b.dataset.m); if(!m) return;
+  pad = {level:0}; closeField();
+  if(m.phase!==curPhase() && m.kind==="flavor"){            // an earlier pass: "still there"
+    const twin = S.marks.find(x=>x.kind==="flavor" && x.cup===m.cup && x.phase===curPhase() && x.path.join(">")===m.path.join(">"));
+    if(twin) S.ui.live = twin.id; else addMark({kind:"flavor", cat:m.cat, path:m.path.slice(), strength:m.strength});
+  } else S.ui.live = (S.ui.live===m.id ? null : m.id);
+  tick(); save(); render();
+});
+// swipe the card sideways to flip cups; it is the only horizontal gesture on the screen
+let sw = null;
+$("card").addEventListener("pointerdown", e=>{ sw = {x:e.clientX, y:e.clientY, id:e.pointerId}; });
+$("card").addEventListener("pointerup", e=>{
+  if(!sw || sw.id!==e.pointerId) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+  if(Math.abs(dx) > 56 && Math.abs(dx) > 2*Math.abs(dy)) goCup(S.ui.cup + (dx<0 ? 1 : -1));
+});
+$("card").addEventListener("pointercancel", ()=>{ sw = null; });
+
+/* ---------- typed comment ---------- */
+$("noteBtn").addEventListener("click", ()=>{ $("noteBar").classList.add("on"); $("noteInput").value = ""; $("noteInput").focus(); });
+$("noteBar").addEventListener("click", e=>{ if(e.target===$("noteBar")) $("noteBar").classList.remove("on"); });
+$("noteForm").addEventListener("submit", e=>{
+  e.preventDefault(); const v = $("noteInput").value.trim(); $("noteBar").classList.remove("on"); $("noteInput").blur();
+  if(v){ addMark({kind:"text", text:v}); save(); render(); }
+});
+
+/* ---------- sheets ---------- */
+function openSheet(id){ document.querySelectorAll(".sheet.on").forEach(s=>s.classList.remove("on")); $(id).classList.add("on"); }
+document.addEventListener("click", e=>{ if(e.target.closest("[data-close]")){ e.target.closest(".sheet").classList.remove("on"); render(); } });
+
+$("clock").addEventListener("click", ()=>{ renderPhaseSheet(); openSheet("phaseSheet"); });
+function renderPhaseSheet(){
+  const t = S.table, pin = S.ui.phasePin;
+  $("phaseBody").innerHTML = `
+    <p class="note">Every mark is stamped with the minutes since the pour, so nobody has to say which pass they are on. The clock names the pass for you. Pin one only if the clock has it wrong.</p>
+    <div class="opts">
+      <button class="btn ${!pin?"primary":""}" data-pin="">Follow clock</button>
+      ${PHASES.map(p=>`<button class="btn ${pin===p.id?"primary":""}" data-pin="${p.id}">${p.name}</button>`).join("")}
+    </div>
+    <p class="note">By the clock: crust from the pour, hot from 8 min, warm from 16, cool from 26.</p>
+    ${t.pouredAt==null ? `<button class="btn primary" data-pour="now">Water's on now</button>` : `
+    <div class="stepper"><span>Poured ${clockText()} ago</span><button data-adj="-1" aria-label="One minute less">−</button><button data-adj="1" aria-label="One minute more">+</button></div>
+    <button class="btn" data-pour="clear">Clear the pour time</button>`}`;
+}
+$("phaseBody").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.pin!==undefined) S.ui.phasePin = b.dataset.pin || null;
+  if(b.dataset.adj) S.table.pouredAt -= (+b.dataset.adj)*60000;
+  if(b.dataset.pour==="now") S.table.pouredAt = Date.now();
+  if(b.dataset.pour==="clear") S.table.pouredAt = null;
+  S.table.demo = false; save(); renderPhaseSheet(); render();
+});
+
+$("tableBtn").addEventListener("click", ()=>{ renderTable(); openSheet("tableSheet"); });
+function renderTable(){
+  const t = S.table, hidden = t.blind && !t.revealedAt;
+  let h = t.demo ? `<div class="banner">This is an example table so you can try the screen. Start your own before a real cupping.</div>` : "";
+  if(t.submittedAt) h += `<div class="banner">Submitted ${new Date(t.submittedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}. Marks are still editable in this prototype.</div>`;
+  for(const [i,c] of t.cups.entries()){
+    const d = daysOff(c), ms = cupMarks(c.id);
+    const bars = ATTRS.map(a=>{ const m = latestScale(c.id,a.id); const v = m ? (a.likingOnly ? m.liking/LIKE_MAX : m.amount/AMOUNT_MAX) : 0;
+      return `<div class="bar ${a.likingOnly?"like":""}">${a.name} <b>${m ? (a.likingOnly ? m.liking : m.amount) : "·"}</b><div><i style="width:${v*100}%"></i></div></div>`; }).join("");
+    const notes = PHASES.map(p=>{ const r = ms.filter(m=>m.phase===p.id && m.kind!=="scale"); if(!r.length) return "";
+      return `${p.name.toLowerCase()}: <b>${r.map(m=>m.kind==="text" ? "“"+esc(m.text)+"”" : esc(flavorName(m).toLowerCase())+(m.strength===3?" ▲":m.strength===1?" ▽":"")).join(", ")}</b>`; }).filter(Boolean).join(" · ");
+    h += `<button class="trow" data-jump="${i}"><span class="no">${c.pos}</span>
+      <span class="nm">${hidden ? "Blind" : esc(c.label||"Cup "+c.pos)} <span>${hidden ? "" : esc([c.roast&&"roast "+c.roast, d!=null&&"day "+d].filter(Boolean).join(" · "))}</span></span>
+      <span class="bars">${bars}</span><span class="tnotes">${notes || "No notes yet"}</span></button>`;
+  }
+  h += `<p class="note">Bars show the latest mark for each scale. ▲ strong, ▽ faint. ${cloud.ok ? "Saved on this phone and backed up to your Claude account." : "Saved on this phone only. Copy your log before closing the page."}</p>`;
+  $("tableBody").innerHTML = h;
+  $("tableFoot").innerHTML = `
+    ${t.blind && !t.revealedAt ? `<button class="btn primary wide" data-do="reveal">Reveal the coffees</button>` : ""}
+    <button class="btn" data-do="summary">Copy summary</button><button class="btn" data-do="json">Copy data</button>
+    <button class="btn" data-do="setup">Edit cups</button><button class="btn" data-do="new">New table</button>
+    <button class="btn ${t.submittedAt?"":"primary"} wide" data-do="submit">${t.submittedAt ? "Submitted" : "Submit my log"}</button>`;
+}
+$("tableBody").addEventListener("click", e=>{ const b = e.target.closest("[data-jump]"); if(b){ $("tableSheet").classList.remove("on"); goCup(+b.dataset.jump); } });
+let armed = null;
+$("tableFoot").addEventListener("click", e=>{
+  const b = e.target.closest("[data-do]"); if(!b) return; const k = b.dataset.do;
+  if(k==="reveal" || k==="new"){                       // two taps, since the frame has no confirm dialog
+    if(armed!==k){ armed = k; b.textContent = k==="reveal" ? "Tap again to reveal" : "Tap again: this clears the table"; return; }
+    armed = null;
+    if(k==="reveal"){ S.table.revealedAt = Date.now(); save(); renderTable(); }
+    else { S = newTable(Math.max(1,S.table.cups.length), false); pad = {level:0}; closeField(); save(); renderSetup(); openSheet("setupSheet"); }
+    return;
+  }
+  armed = null;
+  if(k==="setup"){ renderSetup(); openSheet("setupSheet"); }
+  if(k==="submit" && !S.table.submittedAt){ S.table.submittedAt = Date.now(); save(); renderTable(); }
+  if(k==="summary") copyOut("Summary", summaryText());
+  if(k==="json") copyOut("Data", JSON.stringify({table:S.table, marks:S.marks}, null, 1));
+});
+function copyOut(title, text){
+  $("copyTitle").textContent = title; $("copyArea").value = text; $("copyMsg").textContent = "Select all and copy if the button could not reach your clipboard.";
+  const done = ok => { $("copyMsg").textContent = ok ? "Copied to your clipboard. The text is below as well." : "Could not reach the clipboard. Press and hold the text below, select all, copy."; openSheet("copySheet"); };
+  try{ navigator.clipboard.writeText(text).then(()=>done(true), ()=>done(false)); }catch(e){ done(false); }
+}
+function summaryText(){
+  const t = S.table, hidden = t.blind && !t.revealedAt, L = [];
+  L.push(`Table ${new Date(t.createdAt).toISOString().slice(0,10)} · ${t.cups.length} cups` + (t.pouredAt ? ` · poured ${new Date(t.pouredAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}` : ""));
+  for(const c of t.cups){
+    const d = daysOff(c), ms = cupMarks(c.id);
+    L.push(""); L.push(`Cup ${c.pos}` + (hidden ? " (blind)" : [c.label && " · "+c.label, c.roast && " · roast "+c.roast, d!=null && " · day "+d+" off roast"].filter(Boolean).join("")));
+    for(const p of PHASES){
+      const r = ms.filter(m=>m.phase===p.id && m.kind!=="scale"); if(!r.length) continue;
+      const mins = r.map(m=>m.since).filter(v=>v!=null && v>=0).map(v=>Math.floor(v/60));
+      const lo = Math.min(...mins), hi = Math.max(...mins);
+      L.push(`  ${p.name.toLowerCase()}${mins.length ? ` (${lo===hi ? lo : lo+"–"+hi} min)` : ""}: ` + r.map(m=>m.kind==="text" ? `"${m.text}"` : flavorName(m).toLowerCase()+(m.strength!==2 ? ` (${STRENGTH[m.strength]})` : "")).join(", "));
+    }
+    for(const a of ATTRS){
+      const r = ms.filter(m=>m.kind==="scale" && m.attr===a.id); if(!r.length) continue;
+      L.push(`  ${a.name.toLowerCase()}: ` + r.map(m=>`${PHASE[m.phase].name.toLowerCase()} ` + (a.likingOnly ? "" : `${m.amount}/15, `) + `quality ${m.liking}/9`).join(" → "));
+    }
+  }
+  return L.join("\n");
+}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  const t = S.table;
+  $("setupBody").innerHTML = `
+    <div class="stepper"><span>Cups on the table</span><button data-n="-1" aria-label="One fewer">−</button><b>${t.cups.length}</b><button data-n="1" aria-label="One more">+</button></div>
+    <button class="toggle ${t.blind?"on":""}" data-blind><span>Blind table<small>Names stay hidden on the tasting screen until someone reveals them.</small></span><i></i></button>
+    <p class="note">Everything below is optional. A cup can be just a number.</p>
+    ${t.cups.map((c,i)=>`<div class="cupForm"><span class="no">${c.pos}</span>
+      <input type="text" id="cl${i}" data-f="label" data-i="${i}" value="${esc(c.label)}" placeholder="What is it? A name is enough" autocomplete="off" aria-label="Cup ${c.pos} name">
+      <input type="text" class="half" id="cr${i}" data-f="roast" data-i="${i}" value="${esc(c.roast)}" placeholder="Roast #, or several" autocomplete="off" aria-label="Cup ${c.pos} roast numbers">
+      <input type="date" class="half" id="cd${i}" data-f="roastedOn" data-i="${i}" value="${esc(c.roastedOn)}" aria-label="Cup ${c.pos} roast date"></div>`).join("")}
+    <p class="note">In the real app a roast number brings its roast date with it, so days off roast needs no typing. Here you set the date by hand.</p>`;
+}
+$("setupBody").addEventListener("click", e=>{
+  const n = e.target.closest("[data-n]"), b = e.target.closest("[data-blind]"), t = S.table;
+  if(n){
+    if(+n.dataset.n>0 && t.cups.length<16) t.cups.push({id:uid(),pos:t.cups.length+1,label:"",roast:"",roastedOn:""});
+    if(+n.dataset.n<0 && t.cups.length>1){ const gone = t.cups.pop(); S.marks = S.marks.filter(m=>m.cup!==gone.id); S.ui.cup = Math.min(S.ui.cup, t.cups.length-1); }
+    t.demo = false; save(); renderSetup();
+  }
+  if(b){ t.blind = !t.blind; t.revealedAt = null; t.demo = false; save(); renderSetup(); }
+});
+$("setupBody").addEventListener("input", e=>{ const f = e.target.dataset.f; if(f){ S.table.cups[+e.target.dataset.i][f] = e.target.value; S.table.demo = false; save(); } });
+$("setupDone").addEventListener("click", ()=>{ $("setupSheet").classList.remove("on"); render(); });
+
+/* ============================================================ boot */
+S = load();
+if(S.ui.cup >= S.table.cups.length) S.ui.cup = 0;
+render();
+initCloud();
+let lastPhase = curPhase();
+setInterval(()=>{
+  $("clockTime").textContent = clockText();
+  const p = curPhase(); if(p!==lastPhase){ lastPhase = p; if(!g && fp==null) render(); }
+}, 1000);
+window.addEventListener("resize", ()=>{ if(fieldAttr) drawField(); });
+// keep the screen awake at the table where the browser allows it
+let wake = null;
+async function keepAwake(){ try{ if(navigator.wakeLock && document.visibilityState==="visible") wake = await navigator.wakeLock.request("screen"); }catch(e){} }
+document.addEventListener("visibilitychange", keepAwake);
+document.addEventListener("pointerdown", function once(){ keepAwake(); document.removeEventListener("pointerdown", once); });
+document.addEventListener("gesturestart", e=>e.preventDefault());
+</script>
+</body>
+</html>
