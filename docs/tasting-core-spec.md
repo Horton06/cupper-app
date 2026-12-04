@@ -1,64 +1,89 @@
 # Tasting core: spec
 
-Version 5, 4 December 2026. Covers one thing: the moment of tasting. Setup and compare are described only as far as tasting needs them. The prototype is `prototype/index.html`, a single file with no build step. The older Expo app in this repo is untouched and unused by it.
+Version 6, 4 December 2026. Covers the QC session from start to finish: setting the table, tasting through the passes, finishing, and a summary per cup. Casual and calibrated sessions, compare and the team database are described only as far as this flow has to leave room for them. The prototype is `prototype/index.html`, a single file with no build step. The older Expo app in this repo is untouched and unused by it.
 
-**What changed from version 4: look and feel only.** The screen is now built around the cup, not the menu. This cup's notes are the largest type on the screen, under the cup's name, and take all the room the picker does not need. The category tiles are quiet: neutral grey, each marked by its category colour as a bar on one edge, so colour is spent on meaning. The type, colour and spacing follow Apple's dark system palette and text sizes, so they carry straight over to SwiftUI (see "Look and feel" at the end of section 1). Every target is 44 points or more. Four bugs are fixed: starting a scroll on a Structure scale no longer sets a value; a new table survives a reload; "Faults on the map" is gone from the QC card; Remove no longer sits against Faint. The flavor path, the vocabulary, the notes file and the data shape are unchanged.
+**What changed from version 5: structure and flow.** The main screen is now the cup: which cup it is, what it is, its notes this pass, and which scales are set and which are still open. Adding a note and setting the scales are views you step into from the cup and come straight back from. A strip of numbered cups runs across the top of every screen, the current one white, each with a ring that fills as that cup is covered this pass; cups also flip sideways like pages. The session has a start (a setup screen) and an end (Finish, then a summary per cup with the QC call, Overall, a draft line for the bag, and the notes and scales by pass). Mouthfeel words show on the Body row. Nothing on screen is ever covered by a message.
 
-The audit of version 4 named in the brief did not arrive in this session, so this round works from the problems as you summarised them.
+**The version 4 audit** arrived during this round. Most of it was already addressed by version 5 and this version: the cup-first layout, the type scale, 44 point targets, the scroll fix, the reload bug, an end to the session, a bag-copy output. Three of its points changed this build:
 
-**What changed from version 3.** The map is gone from the app. Each category opens as its own fixed screen: the category name, then its families as labelled groups of notes, every name at full size, nothing that pans or zooms. Exploring moved onto the note: after a log, the grid shows the notes near it, which can be logged or swapped in, and the notes already used at this table. Every note has a one-line description, shown under its name. Descriptions and related notes live in one plain file, `prototype/notes.txt`, for you to correct. No other features were added; Structure, the clock, passes and setup are unchanged.
+- **Passes carry forward.** A note from an earlier pass shows under "Still there? Tap to keep", and one tap confirms it in this pass at the strength it had. The record can now tell "still there" from "not checked".
+- **The clock stops at Submit**, so a submitted table no longer reads Cool forever.
+- **New table keeps the old one** on the phone, the last 30, instead of replacing it. There is no screen for them yet.
 
-## 1. How tasting works
+What else the audit raised, and this round leaves for later, is under "Room left" at the end of section 1.
 
-One screen with two faces, Flavor and Structure, and the same frame around both.
+Earlier versions, in one line each: version 5 settled the look (a quiet frame, colour spent on meaning, Apple's type and colours, 44 point targets); version 4 replaced the map with a fixed screen per category, the Near and This table rows, and a description for every note.
 
-| Zone | What it does |
-|---|---|
-| Header | Cup number, what it is (unless blind), days off roast, the clock. A tap on the name opens the cup's record. |
-| The cup | Flavor only, on the grid. This cup's notes in 21 point type, each with a dot in its category colour sized by strength, then the latest comment. It takes whatever height the picker leaves, and scrolls if the notes outgrow it. |
-| The picker | Flavor: the category grid with two quick rows, or one category's screen in place of both. Structure: the scales. |
-| Focus bar (Flavor only) | Names what is chosen, with its one-line description under it. Three circles, faint, medium, strong: the only place a flavor note is logged. Beside them, remove for a note already logged, or swap (see below). |
-| Cup rail | One numbered button per cup, and Table. |
-| Bottom bar | Flavor or Structure, and a wide "Add a comment" field. |
+## 1. How a QC session works
 
-### Flavor: the grid, then one category
+### The flow
 
-**The grid.** Nine category tiles, Sweet in the middle: neutral grey with the category's colour as a bar down the leading edge. A small number in the category colour counts this cup's notes in that category. Under the tiles: Faults and Find. Under those, two rows that scroll sideways:
+| Step | Screen | What happens |
+|---|---|---|
+| Set the table | Setup | How many cups, blind or not, and for each cup a name, roast numbers and a roast date, all optional. Start tasting. |
+| Pour | The cup | The clock at top right reads "0:00, Not poured" in white. A tap opens the session sheet; Start pour starts it. |
+| Taste | The cup, and the views you step into | Notes, faults, scales and comments, cup by cup and pass by pass, in any order. |
+| Finish | Summary | Finish tasting, in the session sheet, opens the summary with Keep tasting and Submit table. |
+| Call and submit | Summary | Pass, Hold or Fail and Overall for each cup, then Submit. The clock stops and the table locks until it is reopened. |
+| Next table | Setup | New table keeps the old one on the phone and opens setup with the same number of cups, blank. |
 
-- **This table.** Notes logged on the other cups and not yet on this one, the most-used first, up to ten. A note the table keeps finding is two taps away on the next cup.
-- **Near ...** The notes related to the last note logged, up to six, from `notes.txt`.
+The screen you are on survives a reload, so a phone that sleeps mid-session comes back where it was.
 
-**A category opens its own screen**, in place of the cup and the grid. A back button and the category name as a title, then any notes that sit directly under the category, then each family: its name as a heading, its notes as chips. The order is the order in `notes.txt`. Nothing pans or zooms. A category longer than the screen scrolls up and down like a list, and its bottom edge fades while there is more below. At iPhone size that is only Fruity.
+### Which cup you are on
 
-**Opening a category chooses the category itself**, so logging "Fruity" is the tile and a strength. A family heading is chosen and logged the same way as a chip.
+- **The strip.** A row of numbered circles across the top of every screen but setup. The current cup is white. A tap goes to that cup. With more cups than fit, the strip scrolls sideways and keeps the current one in view.
+- **The ring.** Each circle has a ring that fills as that cup is covered this pass: one share for having a note, and one for each scale with both intensity and quality set. Before the Hot pass, when no scales are asked for, a note fills it. A glance at the strip shows which cups still need attention. In the summary the ring shows the call instead, full, in green, amber or red.
+- **Pages.** On the cup screen and in the summary, each cup is a page. Swipe sideways for the next or previous cup; the strip follows the swipe as it happens. A swipe never sets anything, including one that starts on Overall in the summary.
+- **The cup heads its own page:** its number in a white circle, then its name and, smaller, roast number and days off roast. In a step-in view the cup's number and name stay at the top, and a tap on another cup in the strip moves the view to that cup.
 
-**Choose, then log.** These are two different actions and they never merge.
+### The cup screen
 
-- A tap on a chip, a heading, or a note in either quick row chooses it. It never logs.
-- The focus bar names the choice and says what it means ("Blackcurrant: dark, tart, slightly leafy, like cassis"). Faint, medium or strong logs it. Tapping the chosen note again only nudges the three circles.
-- After a new note is logged on a category screen, the screen returns to the grid after a short pause, with that note still in the focus bar so its strength can be changed or the note removed. A tap on the category screen during the pause keeps you there.
+From the top:
+
+- **Identity.** Number, name, roast and days off roast. A tap opens the summary at this cup.
+- **Notes.** This pass's notes in 21 point type, each with a dot in its category colour sized by strength, faults in amber after them. The header names the pass. Under them, "Still there? Tap to keep" and the notes from earlier passes not yet confirmed in this one, dimmed, each with a hollow ring. One tap keeps a note in this pass at its last strength. A tap on one of this pass's notes opens it in the note view, to change its strength, remove it or swap it for a closer word. Then the latest comment, in quotes; a tap edits it.
+- **Structure.** A row for each scale the session asks for: Acidity, Sweetness, Body, Finish. Each row shows this pass's intensity and quality, or "Open", and a white tick once both are set. Body's row carries its mouthfeel words. The header counts "2 of 4 set this pass". Before the Hot pass the rows are faint and the header says "From the hot pass". A tap on a row opens the structure view at that scale.
+- **The call.** One row: "Not called yet", or the call and Overall once made. A tap opens the summary.
+- **The bar,** at the bottom where the thumb rests: Add a note, wide, and Comment.
+
+### Adding a note: a view you step into
+
+Add a note opens the note view for the cup you are on, with nothing chosen. A log takes you straight back to the cup, where the new note lands with a brief highlight.
+
+- **At the top,** the cup's number and name, and a close button.
+- **On this cup:** this pass's notes, small, so nothing is logged twice by accident. It fills the space above the grid, which sits low, where the thumb is.
+- **The grid:** nine category tiles, Sweet in the middle, each neutral grey with a bar of its category colour; then Faults and Find; then two rows that scroll sideways. **This table** has notes logged on other cups and not yet on this one, the most-used first. **Near** has the notes related to the last one logged.
+- **The focus bar:** the chosen note, its one-line description, and Faint, Medium, Strong. Only these log.
+
+**A category opens in place of the grid:** back, the category's name as a choosable title, close, then any notes directly under the category and each family as a heading with its notes as chips. Opening a category chooses the category itself, so logging "Fruity" is the tile and a strength.
+
+**When a category is taller than the screen, its families are listed in a row at the top** (Fruity: Berry, Citrus fruit, Other fruit, Dried fruit). A tap scrolls to that family; as you scroll, the family at the top of the screen is underlined. The row is left out when everything fits.
+
+**Choose, then log.** A tap on a chip, a heading or a quick-row note chooses it and never logs. A second tap on the chosen note only nudges the strength buttons. Faint, Medium or Strong logs.
 
 **Taps for a note the taster already knows.**
 
-| Note | Version 1 grid | Version 3 map | Now |
-|---|---|---|---|
-| A flavor (Raspberry) | 3 | 3 | tile, chip, strength: 3 |
-| A family (Berry) | 2 | 3 | tile, heading, strength: 3 |
-| A category (Fruity) | 1 | 2 | tile, strength: 2 |
-| A note already used on another cup | 3 | 3 | This table, strength: 2 |
-| A note near the one just logged | 3 | 3 | Near, strength: 2 |
+| Note | Version 5 | Now |
+|---|---|---|
+| A flavor (Raspberry) | 3 | Add, tile, chip, strength: 4 |
+| A family (Berry) | 3 | Add, tile, heading, strength: 4 |
+| A category (Fruity) | 2 | Add, tile, strength: 3 |
+| A note used on another cup | 2 | Add, This table, strength: 3 |
+| A note near the last one | 2 | Add, Near, strength: 3 |
+| A fault (Baked) | 3 | Add, Faults, chip, strength: 4 |
+| A note from the last pass, still there | 2 | Tap it on the cup: 1 |
+
+Every path costs one tap more than version 5: the Add. That is the price of the cup being the main screen, and it is within the "one at most" you set. What it buys: version 5 left you on the grid after a log, so checking the cup meant reading past the menu; now every log ends on the cup, showing where it landed.
 
 **Find** takes two or three letters ("rasp", "bak") and opens the match's category with the match chosen. It does not log.
 
 ### Exploring: near, swap, refine
 
-This is the second job: the beginner, or the team turning cupping notes into bag copy, growing the words they reach for.
+- **Near.** The Near row follows the last note logged, or the note you opened from the cup. Choose one and a strength adds it as a second note.
+- **Swap.** When the note chosen from the Near row is not already on the cup this pass, Swap appears beside the note's name. It replaces the note you logged with this one, keeping its minute and strength: it was Blackcurrant all along. If the new note is already on the cup in that pass, swap removes the old one instead of making a duplicate.
+- **Refine.** A tap on a note on the cup page, or on a row of "Notes by pass" in the summary, opens it in the note view with its Near row, to change its strength, remove it or swap it. You return to where you came from. This is the step for bag copy after the table.
 
-- **Near.** After a log, the Near row shows the notes related to it. Choosing one puts its description in the focus bar beside the one you logged, so "Berry: bright, juicy, sweet-tart berries" can be weighed against "Blackcurrant: dark, tart, slightly leafy". Tap a strength to add it as a second note.
-- **Swap.** When the note chosen from the Near row is not already logged in this pass, a swap button sits beside the circles. It replaces the note you logged with this one, keeping its minute and strength: it was Blackcurrant all along. The Near row then follows the new note, so you can keep narrowing, Fruity to Berry to Blackcurrant. If the new note is already on the cup in that pass, swap removes the old one instead of making a duplicate.
-- **Refine from the record.** In the cup record (tap the cup's name), and on the cup's notes above the grid, a tap on a note brings it up on the grid with its Near row, to change its strength, remove it, or swap in a closer word. This is the step for bag copy after the table. A note from an earlier pass can be swapped too, and keeps its minute.
-
-**On a category screen, a note already on this cup** is tinted in its category colour, and its dot grows with its strength. Notes from an earlier pass show a hollow ring and stay grey; choose one and log it again if it is still there. The chosen note has a white ring around it, wherever it is.
+On a category screen, a note already on this cup is tinted in its category colour and its dot grows with its strength; a note from an earlier pass shows a hollow ring. The chosen note has a white ring around it.
 
 ### Descriptions and related notes: `prototype/notes.txt`
 
@@ -86,65 +111,78 @@ near: Blackberry, Blueberry, Cranberry, Cherry, Rose, Fig
 | Fault | Amber outline on dark | 10 | See below |
 | Category or family name | Title or heading, choosable | 26 | The wheel's 9 categories and 16 families with flavors under them, plus "Faults" |
 
-157 in all, each with a description and related notes. Mouthfeel words sit with Body on the Structure page. `prototype/flavor-map.json` still holds what rolls up to what; its map positions are no longer used by the app.
+157 in all, each with a description and related notes. Mouthfeel words sit with Body, in the structure view and on the Body row. `prototype/flavor-map.json` still holds what rolls up to what; its map positions are no longer used by the app.
 
 **House notes** are the words your earlier version had that the wheel lacks: Lavender, Honeysuckle, Orange blossom, Hibiscus, Bergamot, Green tea, Cranberry, Blackcurrant, Apricot, Plum, Mango, Papaya, Melon, Passionfruit, Fig, Date, Lactic, Toffee, Butterscotch, Candy-like, Marshmallow, Milk chocolate, Cocoa nibs, Walnut, Pecan, Cashew, Praline, Licorice, Cardamom, Allspice, Ginger, Bread, Toast, Biscuit, Grassy and Mint. Each is flagged as a house note in the data and rolls up to a wheel family or category, so anything recorded still maps back to SCA vocabulary.
 
 Two wheel names were changed to avoid a clash: the wheel's inner "Floral" family is "Flowers", and its inner "Green/Vegetative" family is "Greens".
+
 
 ### Faults and QC: where they live, and why
 
 - **Faults have their own screen**, from the Faults button under the grid, in three groups. Roast faults: Baked, Underdeveloped, Quakery, Roasty, Scorched, Tipped. Age faults: Faded, Baggy. Green faults: Potato, Over-fermented. They are amber outlines so they are never mistaken for a flavor, and they are stored as faults, never mixed into flavor notes.
 - **A fault's Near row lists the flavors it is confused with** (Baked: Underdeveloped, Grain, Bread), and some flavors list the fault they shade into. In version 3 the map did this by placing each fault beside its look-alikes.
 - **The wheel's own taints stay flavors.** Phenolic, Medicinal, Rubber, Musty, Moldy and the rest of Other are already on the wheel and stay where the wheel puts them.
-- **The QC call is not with the flavors.** Pass, Hold or Fail is a decision about the cup, not something tasted. It sits at the foot of the Structure page with the cup's faults listed beside it. Untouched means not called.
+- **The QC call is not with the flavors.** Pass, Hold or Fail is a decision about the cup, not something tasted. It is made in the summary, beside the faults it rests on. Untouched means not called.
 
 Not included, on purpose: roast colour, moisture, weight loss, and matching against a reference profile. Those are measurements and comparisons that attach to the roast, and are in "not now".
 
-### Structure: intensity and quality are separate
+### Structure: a view you step into
 
-Acidity, Sweetness, Body and Finish each have two controls, and Overall has one.
+A tap on a scale's row opens the structure view at that scale's card. At the top, the cup's number and name and the pass. Then a card per scale: Acidity, Sweetness, Body, Finish. Then Done, which returns to the cup.
 
-- **Intensity** is a bar, 0 to 15, with the CVA's low, medium and high bands. Tap or slide sideways.
-- **Quality** is nine steps, 1 to 9, with the CVA's wording shown as you set it ("moderately high"). The middle step is marked.
-- **Each can be set without the other, and each can be cleared.** Untouched reads "not rated" and is stored as nothing. No default is ever recorded.
-- **Mouthfeel words sit in the Body card**, under its two controls: Smooth, Syrupy, Silky, Velvety, Creamy, Juicy, Oily, Watery, Mouth-drying, Metallic, Rough, Gritty, Chalky, Sandy. Tap to add, tap again to remove. A word from an earlier pass shows dashed. They are stored as their own kind of note.
-- Other cups appear as small numbered tags on each control, so a cup is placed against the table. This cup's value from an earlier pass shows as a dashed ghost, which is the record of how it changed as it cooled.
+- **Intensity** is a bar, 0 to 15, with the CVA's low, medium and high bands. **Quality** is nine steps, 1 to 9, with the CVA's wording shown as you set it ("moderately high"). Each can be set without the other and each has Clear. Untouched reads "Not rated" and is stored as nothing.
+- **Mouthfeel words sit in the Body card:** Smooth, Syrupy, Silky, Velvety, Creamy, Juicy, Oily, Watery, Mouth-drying, Metallic, Rough, Gritty, Chalky, Sandy. Tap to add, tap again to remove. They are stored as their own kind of note and show on the Body row, never among the flavor notes.
+- **Other cups** appear as small numbered tags on each control, so a cup is placed against the table. This cup's value from the last pass shows as a ghost.
+- **A scroll never sets a value.** A touch that starts on a scale and moves up or down scrolls and sets nothing. A tap that does not move sets the value where it lands, when the finger lifts. A touch that moves sideways first drags the value. The direction is decided after 8 points of movement.
+- **Overall and the call are not here.** They are judgements about the whole cup, made once, in the summary.
 
-### Time
+### Passes, and how a pass change shows
 
-- Every mark stores the clock time and **minutes since the pour**, to a tenth. That is the record.
-- One tap on "Start pour" starts the clock. Notes made before the pour are kept and get a negative minute once the pour is set.
-- Pass names (Dry, Crust from 0, Hot from 8, Warm from 16, Cool from 26) are worked out from the minutes when displaying. They are never stored on a mark. Changing the boundaries later changes how old data is grouped, and loses nothing.
-- If the pour time was wrong, shift it by a minute at a time. Every mark's minutes follow.
-- There is no pass picker and no pinning.
+- Every mark stores the clock time and **minutes since the pour**, to a tenth. That is the record. Pass names (Dry, Crust from 0, Hot from 8, Warm from 16, Cool from 26) are worked out from the minutes when displaying and never stored. Changing the boundaries later regroups old data and loses nothing.
+- **When the clock crosses a boundary,** the pass name on the clock flashes and the cup pages redraw: this pass's notes are empty, the last pass's notes move under "Still there?", the scale rows reopen and the rings drop back. Nothing slides over the screen to announce it.
+- **The session sheet,** a tap on the clock, shows the five passes as a timeline with the current one marked, and holds the clock's controls: Start pour, a minute earlier or later (every mark's minutes follow), and Clear pour time. Also Finish tasting, Reveal the coffees for a blind table, Edit cups, Copy data and New table.
+- **Starting the pour is two taps,** the clock then Start pour, so a brush of the thumb can't start it. Notes made before the pour are kept and get a negative minute.
+- **The clock stops when the table is submitted,** and picks up real time again if it is reopened.
 
 ### Comments
 
-- One wide field in the bottom bar. It opens as a large card at the top of the screen, above the keyboard, in 20 point type.
-- Type or use the keyboard's microphone.
-- If the note in the focus bar is one of this cup's notes, the card offers "The whole cup" or that note. That is the nuance: "more like dulce de leche now" can hang on Caramelized.
-- The latest comment shows under the cup's notes, in quotes, with a count of any others. All of them show in the cup's record, where a tap edits or deletes.
+- Comment, on the cup screen's bar, opens a large card above the keyboard. Type or use the keyboard's microphone.
+- The card offers "The whole cup" and this cup's notes this pass, so "more like dulce de leche now" can hang on Caramelized.
+- The latest comment shows on the cup page. All of them show in the summary, where a tap edits or deletes.
 
-- **A scroll never sets a value.** A touch that starts on a scale and moves up or down scrolls the page and sets nothing. A tap that does not move sets the value where it lands, when the finger lifts. A touch that moves sideways first drags the value. The direction is decided after 8 points of movement and then held for that touch.
-- The value shows on the right of each control's label in words ("12, high", "6, slightly high"), with Clear beside it.
+### Finishing, and the summary
 
-### Provisional until submitted
+**Finish tasting**, in the session sheet, opens the summary: one page per cup, flipped sideways like the cups, with the strip on top. Each page has:
 
-Any mark can be changed or removed until the taster submits. After submitting, the tasting is locked until it is reopened.
+- **The call.** Pass, Hold, Fail. Under it, the cup's faults with the passes and strengths they were found at, or "No faults noted." Then Overall, 1 to 9, set by a tap only, so a sideways swipe across it turns the page instead.
+- **For the bag.** A draft line built from the notes: the strongest, most persistent flavors in their most precise words, then the mouthfeel ("Blackcurrant, jasmine and brown sugar. Silky body."). A family is dropped when a note under it was logged, and categories are dropped when there are precise words. Copy puts it on the clipboard and the button says Copied.
+- **Notes by pass.** One row per note, a column per pass, a dot sized by strength wherever it was found. Notes found most strongly and in the most passes come first, faults last. A tap opens the note to refine it.
+- **Structure by pass.** Intensity, then quality, per scale and pass. Then the mouthfeel words with the passes they were found in.
+- **Comments,** each with what it was about, its pass and its minute. A tap edits.
+
+The bar reads Keep tasting and Submit table. Submit asks for a second tap and names the cups without a call ("Submit with 2 not called?"). Once submitted, the clock stops, everything is locked, and the bar offers Reopen and New table. The summary can also be opened at any time while tasting, from a cup's name or its call row; its bar then reads Back to tasting.
+
+### Setup
+
+New QC table: a cup count with minus and plus, Blind with a one-line explanation, and a row per cup with its name, roast numbers and a date picker for the roast date. All optional. Start tasting. Edit cups, in the session sheet, opens the same screen mid-session as "Cups on this table", where changes apply at once; removing a cup that has notes asks first. The very first run opens setup with sample coffees filled in.
+
+### No messages that cover anything
+
+Every confirmation happens where you are looking. A pass change shows on the clock. A log shows on the cup, as the note lands. Copy shows on its button. Anything that can't be undone with one tap (Submit, New table, Clear pour time, removing a cup with notes, deleting a comment) asks for a second tap on the same button, which says what it will do.
 
 ### Look and feel
 
-The aim is a quiet frame with the cup at the centre. Structure is neutral grey on black. Colour appears only where it means something, and the largest type is the cup's own notes.
+The aim is a quiet frame with the cup at the centre. Structure is neutral grey on black. Colour appears only where it means something.
 
 **Colour, and what each one means.**
 
 | Colour | Means | Where |
 |---|---|---|
-| Category hue | Which category a note belongs to | The dot beside each note; a bar on each tile; the tint of a note already on this cup; family headings |
-| Amber #F5A524 | A fault | The Faults button and fault chips, as an outline and amber text |
-| White | What you are acting on | The current cup's number, the ring around the chosen note |
-| Green, amber, red | The QC call | Pass, Hold, Fail, and nowhere else |
+| Category hue | Which category a note belongs to | The dot beside each note; a bar on each tile; the tint of a note already on this cup; family headings and the family index |
+| Amber #F5A524 | A fault | The Faults button, fault chips and fault notes, as an outline and amber text |
+| White | Where you are and what you act on | The current cup in the strip and on its page; the progress ring; the tick on a set scale; the ring around the chosen note; the main button on each screen |
+| Green, amber, red | The QC call | Pass, Hold, Fail in the summary, and the ring in the summary's strip. Nowhere else |
 
 Every other surface is a step of grey. The tokens are Apple's dark system colours, so SwiftUI can use the system colours directly:
 
@@ -159,36 +197,36 @@ Every other surface is a step of grey. The tokens are Apple's dark system colour
 | Tertiary text | 34% white | `Color(.tertiaryLabel)` |
 | Separator | #545458 at 60% | `Color(.separator)` |
 
-**Type.** One family, the system font (SF Pro on iPhone; the screenshots use Inter as a stand-in). Sizes are Apple's text styles where one fits. The two that sit between styles (24 and 21) would be set in SwiftUI as custom sizes scaled with the nearest style, so Dynamic Type still drives them.
+**Type.** One family, the system font (SF Pro on iPhone; the screenshots use Inter as a stand-in). Sizes are Apple's text styles where one fits. Sizes between styles would be set in SwiftUI as custom sizes scaled with the nearest style, so Dynamic Type still drives them.
 
 | Size | Weight | Nearest text style | Used for |
 |---|---|---|---|
-| 24 | Bold | between Title 2 and Title 1 | Category title |
-| 22 | Bold | Title 2 | Chosen note in the focus bar; cup number |
-| 21 | Semibold | between Title 3 and Title 2 | This cup's notes |
-| 20 | Semibold | Title 3 | Cup name; Structure card titles; comment field |
-| 17 | Medium | Body | Note chips; record rows; comments |
+| 30 | Bold | between Title 1 and Large Title | Setup title |
+| 26 | Bold | between Title 2 and Title 1 | Cup number on its page |
+| 24 | Bold | between Title 2 and Title 1 | Cup name on its page |
+| 22 | Bold | Title 2 | Category title; chosen note in the focus bar; "Summary" |
+| 21 | Semibold | between Title 3 and Title 2 | This pass's notes on the cup |
+| 17 | Semibold | Headline | Scale rows; cup name in a step-in view; call buttons; buttons |
+| 17 | Medium | Body | Earlier-pass notes; note chips; the bag line; comments in the summary |
 | 16 | Semibold | Callout | Tiles; quick-row notes; strength buttons |
-| 15 | Regular | Subheadline | Descriptions; days off roast; value words |
-| 13 | Semibold | Footnote | Row labels ("This table"); pass headings in the record |
+| 15 | Regular | Subheadline | Roast and days off roast; descriptions; the family index; the faults line |
+| 13 | Semibold | Footnote | Section headers ("Notes", "Structure"); row labels |
 
 Note and category names are never smaller than 16 points, so they read at arm's length.
 
-**Spacing and shape.** Side margins 16 points. Gaps between targets 6 to 8 points. Tiles and cards have 14 to 16 point corners; chips, quick-row notes and the tab control are capsules; cup numbers are circles. Tiles are 50 points tall, 44 on short phones and 54 on tall ones.
+**Spacing and shape.** Side margins 16 points. Gaps between targets 6 to 8 points. Tiles and cards have 14 to 16 point corners; chips, quick-row notes and buttons are capsules; cup numbers are circles. Tiles are 56 points tall, 48 on short phones and 64 on tall ones.
 
-**Targets.** Nothing that can be tapped is smaller than 44 by 44 points. The three strength buttons are 48 tall and a third of the width each. Remove and Swap sit on the same line as the chosen note's name, at the opposite end from Faint, so they are never next to a strength.
+**Targets.** Nothing that can be tapped is smaller than 44 by 44 points. The strength buttons are a third of the width each. Remove and Swap sit on the same line as the chosen note's name, at the opposite end from Faint.
 
-**The cup's record.** A sheet that rises from the bottom: the cup number and name, its QC call as a coloured label, then one group per pass ("Crust, 0 to 8 min"). In each group, notes come first, each with its dot, name, strength and minute, and a chevron because a tap brings it up to refine. Then one row per scale with intensity and quality on the same line ("Acidity, intensity 12, quality 6"). Then that pass's comments, each a card.
-
-**Short phones.** On a phone 700 points tall or less (an SE, or any iPhone with Safari's bars showing), the tiles drop to 44 points, descriptions to one line, and an empty quick row is hidden, so the cup keeps at least one full line of notes.
+**Short phones.** On a phone 700 points tall or less (an SE, or any iPhone with Safari's bars showing), the tiles drop to 48 points, descriptions to one line, and an empty quick row is hidden. The cup page scrolls, so The call sits below the fold on an SE.
 
 ### Room left for what comes next
 
-Not built. The layout is meant to take these without moving anything that exists.
+Not built. The flow is meant to take these without moving anything that exists.
 
-- **Session types as presets of one screen.** Casual, QC (this one) and calibrated. A calibrated session would add the CVA's fragrance, aroma and flavor intensity as three more Structure cards in the same form as Acidity; casual might hide the scales and the QC card. The cup, the picker and the focus bar do not change between them.
-- **The team database.** Marks already carry everything a shared store needs except the taster, which is a field on the mark when accounts arrive (section 5). History and trends belong in a separate compare screen, not on the tasting screen.
-- **Passes and the end of a session.** Still open. The record already groups by pass and the cup screen already dims earlier-pass notes, so whichever rule you choose for carrying a note forward is a display change.
+- **Session types are presets of this one flow.** A preset says which scales a session asks for, from which pass, and whether it ends in a call. QC asks for Acidity, Sweetness, Body and Finish from the Hot pass, and ends in a call. Casual would ask for no scales and no call, so its cup page is notes and comments and its summary is the notes by pass and the bag line. Calibrated would add the CVA's fragrance, aroma and flavor intensity rows and Overall per pass, and could show a score once every rating is in (see the trap in section 2). The table carries its type; the strip, the rings, the step-in views and the summary don't change.
+- **The team database.** The summary is the single-taster version of what a shared table would show. To get there: a taster on each mark, a table id shared by everyone at the table (a code from whoever sets it), and an upload on Submit. The archive on the phone is the stopgap. History and trends belong on their own screens, not in tasting.
+- **From the audit, still open:** compare across tasters, which needs the database; a view of all cups' notes side by side, for judging cups against each other; Near showing both descriptions side by side before a swap; an explicit "gone" for a note that faded, so "faded" can be told apart from "not checked" when a taster skips a note; roast numbers as a list rather than one string.
 
 ## 2. What is captured, against the CVA
 
@@ -198,37 +236,36 @@ The CVA details are from secondary sources (section 7). Treat exact wording as u
 |---|---|---|
 | Intensity 0 to 15 for seven sections | Kept for acidity, sweetness, mouthfeel (Body) and aftertaste (Finish) | The four a working table argues about. |
 | Fragrance, aroma and flavor intensity | Cut as scales | The notes carry it. A note before the pour is fragrance, during the crust is aroma, after is flavor, and each has a strength. The clock sorts them. Adding them back is one line each. |
-| Quality 1 to 9 for eight sections | Kept for the four scales and Overall, each separate from intensity | As on the CVA and in Cropster. |
+| Quality 1 to 9 for eight sections | Kept for the four scales and Overall, each separate from intensity | As on the CVA and in Cropster. Overall is rated once per cup, in the summary. |
 | Flavor descriptors, up to 5, two levels | The full vocabulary, any number, each with strength, in order | Rolls up to the CVA categories, since they are the wheel's top two levels. |
 | Mouthfeel words, up to 2 | Chips in the Body card, any number | "Silky" and "syrupy" are product-copy words. |
 | Main tastes, up to 2 | Cut | Sour and sweet are scales. Bitter and salty are notes under Other. |
 | Non-uniform and defective cup counts | Replaced by fault notes and the QC call | The counts assume five cups per coffee. Your tables have one or two. |
 | A score out of 100 | Not calculated | Needs all eight quality ratings and five cups. See the trap below. |
-| One rating per section per session | A rating per pass | Keeps how the cup changed. |
+| One rating per section per session | A rating per pass for the four scales | Keeps how the cup changed. |
 | Positive or negative per descriptor (Cropster) | Cut | Faults now carry the negative case. |
 
 **A trap to avoid later.** If a CVA score is ever added, an unfinished sheet must show no score. In the formula, eight ratings left at the midpoint give 79, which looks like a result. "Not rated" being stored as nothing is what protects against this. CVA scores are also not interchangeable with 2004-form scores and must never share a field.
 
 ## 3. Setup, at the depth it needs
 
-- A table is a number of cups. New table asks only "how many".
-- Each cup may have a name, one or more roast numbers (several for a blend), and a roast date. All optional.
+Built as described in section 1. Still to come:
+
 - **Days off roast** is roast date against today. In the real app the roast number should bring its date with it from wherever roasts are logged. The prototype takes the date by hand.
-- **Blind** hides names until someone reveals them.
 - Whoever sets the table shares it with a code or link, and the pour time travels with it. Not built.
 
 ## 4. Compare, at the depth it needs
 
 - Each taster's log is their own list of marks. Nobody edits anyone else's. Combining a table is a plain merge with nothing to reconcile, and does not need to be live.
 - Per cup: notes by pass with how many people said each, faults and QC calls side by side, each scale as a spread of values.
-- The output for labels and copy is the merged note list per cup, in order, with strengths and comments. "Copy summary" in the prototype is the single-taster version of this.
+- The output for labels and copy is the merged note list per cup, in order, with strengths and comments.
 
-Not designed further. The prototype's Table view shows each cup's notes, scales and QC call for one taster.
+Not designed further. The summary is one taster's version of this.
 
 ## 5. Data shape
 
 ```
-Table   id, createdAt, pouredAt, blind, revealedAt, submittedAt, mapVersion
+Table   id, type: qc, createdAt, startedAt, pouredAt, blind, revealedAt, submittedAt, mapVersion
 Cup     id, tableId, position, label?, roasts: [roastNumber], roastedOn?
 Roast   roastNumber, roastery, roastedOn, coffee?      <- curves, colour, moisture attach here later
 Mark    id, cupId, tasterId, at, min                   <- min: minutes since the pour, the record
@@ -240,18 +277,21 @@ Mark    id, cupId, tasterId, at, min                   <- min: minutes since the
 ```
 
 - **Marks are the only thing a taster creates.** The current value of a scale is its latest mark. History is the list.
-- **No pass on the mark.** Only `at` and `min`.
+- **No pass on the mark.** Only `at` and `min`. A note kept into a new pass is a new mark with its own minute, so the record shows each pass it was confirmed in.
 - **Intensity and quality are separate marks**, so one can exist without the other and "not rated" is the absence of a mark.
-- **A note points at a vocabulary node and also carries its name and path**, so old data stays readable if the vocabulary ever gains notes, and insights can roll up or down the vocabulary.
+- **Overall is a quality mark** with attr `overall`. In QC it is set once per cup, in the summary, and the latest counts.
+- **The table carries its type** (`qc` now), so a casual or calibrated table is read with its own preset. **startedAt** marks the move from setting the table to tasting it.
+- **A note points at a vocabulary node and also carries its name and path**, so old data stays readable if the vocabulary changes, and insights can roll up or down the vocabulary.
 - **Faults are their own kind**, so QC queries never have to pick them out of flavor notes.
 - **Days off roast is never stored.** It is derived.
 - **The taster is on the mark, not the device.** Accounts can arrive later without migrating anything. The prototype has one taster and omits the field.
+- **Which screen you are on** is saved with the phone's copy of the table, not as part of the record.
 
-"Copy data" in the Table view gives the JSON, including the pass boundaries in force.
+"Copy data" in the session sheet gives the JSON, including the pass boundaries in force. New table moves the old table and its marks to a list on the phone (`tasting-table-archive` in the browser's storage, the last 30).
 
 ## 6. Platform
 
-**Decided: native iPhone, in SwiftUI, through TestFlight.** This round stayed on the web on purpose, to settle the look in a form that carries over: layout, type sizes, colours, spacing. Feel cannot be judged here:
+**Decided: native iPhone, in SwiftUI, through TestFlight.** The prototype stays on the web on purpose, to settle the look and the flow in a form that carries over: screens, layout, type sizes, colours, spacing. Feel cannot be judged here:
 
 - **Ticks.** A web page on iPhone cannot make the phone tick at all. With the map gone the tick matters less: it would confirm a log, not guide a drag.
 - **Scroll feel.** The category screens use the browser's own scrolling, which is close to native already. The rows and sheets will feel more settled native.
@@ -293,21 +333,24 @@ Not verified:
 
 **Check before this is ever sold or made public.** The flavor wheel is published under a licence that forbids commercial use and derivatives (CC BY-NC-ND 4.0, per a third-party copy). This version rearranges the wheel and adds to it, which is closer to a derivative than version 1 was. Internal use at two roasteries is one thing. A public app probably needs the SCA's permission.
 
+
 ## 8. Assumptions and choices I made
 
-**Why fixed screens and not a small map per category.** A plane forces about six neighbours on every note, whatever is actually related, so position is a weak sign of similarity, which is what your review found. A fast logger then has to scan a cluster instead of reading a short list. The small map would be the better pick only if native haptics and position memory turn out to drive discovery, which can only be judged on a phone.
+**Choices this round.**
 
-**Where this differs from the review.**
+- **The strip, and pages too.** The strip answers "which cup" at a glance, and through the rings "which cups are behind", from every screen. Pages give the quickest way to the next cup with one thumb. The alternate is a cup list in a sheet with each cup's status; it would be the better pick at tables of a dozen cups or more, where the strip scrolls and the circles get crowded.
+- **The note view closes after a log.** The cup is home, and every log ends where you can see it landed. The cost is the Add tap on every note. If the table test shows tasters logging four or five notes in a row on one cup, the alternate is to stay in the note view after a log and leave with close. I'd test before switching.
+- **Overall and the call moved to the summary.** They are judgements about the whole cup, made once, after tasting, and the summary puts the evidence (faults, notes by pass, scales) on the same page. A per-pass Overall belongs to a calibrated session.
+- **Keeping a note is one tap, with no strength asked.** It keeps the last strength; a tap on the kept note changes it. A note not kept reads as "not checked this pass", not "gone".
+- **Progress counts only what the session asks for:** a note, and each scale with both of its values. Comments and faults don't count; they aren't asked for.
+- **The bag line is a draft, not copy.** It picks words; the writing is yours.
 
-- **Opening a category chooses the category.** The review used a long press to log a category, which nobody would find. Here the tile then a strength logs it, two taps.
-- **The Near row lives on the grid only.** A category screen already shows each note's family around it, so it stays calm. Near appears where you land after a log.
-- **Refining from the record reuses the grid.** No separate refine screen: the note comes up in the focus bar with its Near row, and swap changes it in place, keeping its minute.
+**Kept from earlier rounds.**
 
-**Other choices.**
-
-- **After a new note is logged, the screen returns to the grid.** Kept from version 3: every known note starts from the same place, and the Near row is waiting there.
-- **Only the strength circles log.** A tap chooses; a second tap only nudges. Find chooses too.
-- **Swap shows only for a note chosen from the Near row.** Anywhere else, a strength adds a note. Swap is for "this word, not that one", and Near is where that question comes up.
+- **Fixed screens, not a small map per category.** A plane forces about six neighbours on every note, whatever is actually related, so position is a weak sign of similarity. The small map would be the better pick only if native haptics and position memory turn out to drive discovery, which can only be judged on a phone.
+- **Opening a category chooses the category.** The tile then a strength logs it.
+- **Only the strength buttons log.** A tap chooses; a second tap only nudges. Find chooses too.
+- **Swap shows only for a note chosen from the Near row.** Anywhere else, a strength adds a note.
 - **This table** leaves out notes already on this cup in this pass, counts each cup once, and shows the notes found on the most cups first.
 - **Hues for the two moved categories:** Roasted ash grey, Spices violet.
 - The house-note list is the earlier attempt's vocabulary minus what the wheel already has. I placed each by judgement.
@@ -318,23 +361,27 @@ Not verified:
 
 ## 9. What the prototype does and does not prove
 
-Checked by script in a desktop browser with touch input, at four phone sizes (393 by 852, 393 by 759 with Safari's bars, 375 by 667 and 430 by 932 points):
+Checked by script in a desktop browser with touch input, at four phone sizes (393 by 852, 393 by 759 with Safari's bars, 375 by 667 and 430 by 932 points), 55 checks at each, all passing:
 
-- A known flavor is logged in three taps and the screen returns to the grid. A family takes three, a category two, a note from either quick row two.
-- A tap on a chip, a second tap, a pick from either row, and Find all leave the cup's notes untouched.
-- Swapping Berry for Blackcurrant keeps the mark's minute and strength. Opening a note from the cup record brings it up on the grid with its Near row.
-- Every description fits on two lines at iPhone width.
-- Category screens that fit without scrolling: at 393 wide, all but Fruity. At 393 by 852 only Dried fruit sits below the fold. At 375 by 667, Floral, Green / Vegetative and Spices fit, the others scroll a little, and Fruity is about two screens tall.
-- Structure, the clock, passes and setup behave as before, and everything survives a reload, including a new table.
-- Nothing tappable on the grid, a category screen or Structure is under 44 points.
-- A vertical swipe that starts on a scale scrolls the page and sets nothing; a tap sets the value; a sideways drag sets it.
+- A first run opens setup. The cup count, a cup's name and Start tasting work. The clock reads Not poured until Start pour.
+- A known flavor takes 4 taps and ends on the cup with the note on it. A category takes 3, a note from This table on another cup 3, a fault 4. Choosing a note logs nothing.
+- A tap on a note on the cup opens it with its Near row; Swap replaces the word and returns to the cup.
+- The strip moves to a cup. A sideways swipe moves to the next cup and the strip follows; an up-and-down swipe stays on the cup.
+- Fruity lists its four families at the top; a tap scrolls to the family and underlines it.
+- When the pass changes, the clock flashes, nothing covers the screen, the last pass's notes ask to be kept, one tap keeps one, and the scale rows reopen.
+- A scale row opens the structure view at that card. A tap sets intensity and quality; an up-and-down swipe that starts on a scale sets nothing. Done returns; the row shows both values and a tick; the ring grows. Mouthfeel shows on the Body row and not among the notes.
+- Finish opens the summary. Pass colours the cup's ring. Overall is set by a tap, and a sideways swipe across it turns the page and sets nothing. The bag line copies.
+- Submit asks first and names the cups not called. Once submitted, the clock stops.
+- A reload keeps the summary and the submit. New table archives the old one, opens setup, and survives a reload.
+- Nothing tappable on any screen or sheet is under 44 points. No errors.
 
 Not proved:
 
+- **Whether 4 taps feels slower than 3** in real hands, over five cups and four passes.
+- **Whether the ring reads as "what's left"** without anyone explaining it.
 - **Feel.** No ticks. See section 6.
 - **The look on a real screen.** Screenshots use Inter for SF Pro, and a phone's display renders the greys and hues differently from a laptop.
 - **A real iPhone.** It has not been run on one.
-- **The table test.** Whether known notes are as fast as the grid in real hands, and whether people pick up more precise words from the Near row and swap.
 - **The notes file.** The descriptions and related notes are a draft for you to correct.
 - Several people. It is one taster on one phone.
 - Whether clock-derived passes hold when a lap straddles a boundary. Because only minutes are stored, the fix (grouping by lap) is a display change.

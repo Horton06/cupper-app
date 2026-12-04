@@ -10,17 +10,17 @@
 <meta name="theme-color" content="#000000">
 <style>
 /* Tokens follow Apple's dark system palette and text styles, so they map one to one onto SwiftUI.
-   Colour is spent on meaning only: a category's hue marks its notes; amber marks faults; white marks what is selected. */
+   Colour is spent on meaning only: a category's hue marks its notes; amber marks faults; white marks what you are on or acting on;
+   green, amber and red are the QC call. */
 :root{
   --bg:#000; --bg2:#1C1C1E; --bg3:#2C2C2E; --bg4:#3A3A3C;
   --ink:#FFF; --ink2:rgba(235,235,245,.64); --ink3:rgba(235,235,245,.34); --sep:rgba(84,84,88,.6);
-  --amber:#F5A524; --red:#FF453A; --green:#30D158; --dark:#000;
-  --surface:var(--bg2); --raised:var(--bg3); --muted:var(--ink2); --faint:var(--ink3); --line:var(--sep); --soft:#8E8E93;
+  --amber:#F5A524; --red:#FF453A; --green:#30D158; --dark:#000; --faultInk:#FFB547;
   --font:-apple-system,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-  --topH:64px; --toastY:300px; --tileH:50px;
+  --tileH:56px;
 }
-@media (max-height:700px){:root{--tileH:44px} .qrow.empty{display:none} #fDesc{-webkit-line-clamp:1;min-height:20px;margin-bottom:8px} #pick{gap:4px;padding-top:6px}}
-@media (min-height:840px){:root{--tileH:54px}}
+@media (max-height:700px){:root{--tileH:48px} .qrow.empty{display:none} #fDesc{-webkit-line-clamp:1;min-height:20px;margin-bottom:8px}}
+@media (min-height:840px){:root{--tileH:64px}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:var(--bg);color:var(--ink);font:17px/1.3 var(--font);
   -webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
@@ -29,48 +29,117 @@ button:active{transform:scale(.96);opacity:.8}
 input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
 svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p{margin:0}
 
 #app{display:flex;flex-direction:column;height:100%;height:100dvh}
+.scr{flex:1;min-height:0;display:none;flex-direction:column}
+body[data-screen="setup"] #setupV,body[data-screen="cup"] #cupV,body[data-screen="pick"] #pickV,
+body[data-screen="struct"] #structV,body[data-screen="sum"] #sumV{display:flex}
+body[data-screen="setup"] #top{display:none}
+.step{animation:rise .22s cubic-bezier(.2,.85,.25,1)}
+@keyframes rise{from{transform:translateY(18px);opacity:0}}
 
-/* ---------- the cup: who it is and what it tastes of ---------- */
-#top{flex:none;padding:calc(env(safe-area-inset-top) + 10px) 16px 2px}
-.cupline{display:flex;align-items:center;gap:12px;min-height:52px}
-#cupNo{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--dark);font-size:22px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
-#who{flex:1;min-width:0;text-align:left;min-height:44px}
-#who .nm{display:flex;align-items:center;gap:4px}
-#cupName{font-size:20px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#who .nm svg{width:16px;height:16px;color:var(--ink3);stroke-width:2.6}
-#cupMeta{font-size:15px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-#clock{flex:none;min-width:76px;height:44px;padding:0 14px;border-radius:22px;background:var(--bg2);
+/* ---------- top: which cup you are on, and the session clock. On every screen but setup. ---------- */
+#top{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px}
+#strip{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
+#strip::-webkit-scrollbar{display:none}
+.cn{flex:none;position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.cn svg{position:absolute;inset:0;width:44px;height:44px;fill:none;pointer-events:none}
+.cn .trk{stroke:var(--bg3);stroke-width:2.5}
+.cn .arc{stroke:var(--ink2);stroke-width:2.5;stroke-linecap:round}
+.cn b{width:34px;height:34px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cn.on b{background:var(--ink);color:var(--dark);font-weight:700}
+.cn.on .arc{stroke:var(--ink)}
+.cn.pass .arc{stroke:var(--green)}.cn.hold .arc{stroke:var(--amber)}.cn.fail .arc{stroke:var(--red)}
+#pill{flex:none;min-width:80px;height:44px;padding:0 14px;border-radius:22px;background:var(--bg2);
   display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-#clock b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
-#clock span{font-size:12px;color:var(--ink2)}
-#clock.start{background:var(--ink);color:var(--dark)}
-#clock.start b{font-size:15px}
+#pill b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#pill span{font-size:12px;color:var(--ink2)}
+#pill.start{background:var(--ink);color:var(--dark)}#pill.start span{color:rgba(0,0,0,.6)}
+#pill.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%,35%{background:var(--ink);color:var(--dark)}}
 
-#mid{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
-#home{flex:1;min-height:0;display:flex;flex-direction:column}
-body[data-view="cat"] #home,body[data-mode="structure"] #home{display:none}
-#hero{flex:1;min-height:52px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px 6px}
-#notes{display:flex;flex-wrap:wrap;column-gap:20px;align-items:center}
-.nt{height:44px;display:inline-flex;align-items:center;gap:9px;font-size:21px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
-.nt i{display:block;flex:none;border-radius:50%;background:var(--c)}
-.s1{width:8px;height:8px}.s2{width:12px;height:12px}.s3{width:16px;height:16px}
-.nt.prev{color:var(--ink2);font-weight:500}
-.nt.prev i,i.was{background:none!important;box-shadow:inset 0 0 0 2px var(--c);width:12px;height:12px}
-.nt.fault{color:#FFB547}.nt.fault i{background:none;box-shadow:inset 0 0 0 2px var(--amber)}
-.nt.mouthfeel i{border-radius:3px}
-#notes .lbl{flex:0 0 100%;font-size:13px;font-weight:600;color:var(--ink3);margin-top:6px}
-#notes .empty{font-size:21px;font-weight:600;letter-spacing:-.02em;color:var(--ink3);line-height:44px}
-#lastComment{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%;text-align:left;margin-top:4px;padding:10px 0;
-  font-size:15px;line-height:1.35;color:var(--ink2);min-height:44px}
-#lastComment b{color:var(--ink);font-weight:600}
-#lastComment span{color:var(--ink3)}
+/* ---------- shared pieces ---------- */
+.no{flex:none;border-radius:50%;background:var(--ink);color:var(--dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);box-shadow:0 -1px 0 var(--sep)}
+.btn{height:50px;border-radius:25px;background:var(--bg3);font-size:17px;font-weight:600;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.bar .btn{height:52px;border-radius:26px;background:var(--bg2)}
+.btn.primary,.bar .btn.primary{background:var(--ink);color:var(--dark)}
+.btn.grow{flex:1;min-width:0}.btn.danger{color:var(--red)}.btn.wide{grid-column:1/-1}
+.btn svg{width:19px;height:19px}
+.bar .note{flex:1;min-width:0;font-size:15px;color:var(--ink2);line-height:1.3}
+.vhead{flex:none;display:flex;align-items:center;gap:10px;padding:0 16px 8px;min-height:52px}
+.vhead .sp{flex:1}
+.who{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.who .no{width:30px;height:30px;font-size:15px}
+.who b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{flex:none;font-size:15px;color:var(--ink3)}
+.x{flex:none;width:44px;height:44px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center}
+.x svg{width:20px;height:20px}
+.sec{margin-top:24px}
+.sech{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.sech span{font-weight:500;color:var(--ink3)}
+.list{background:var(--bg2);border-radius:14px;overflow:hidden}
 .more{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
 
+/* ---------- pages you flip between: one per cup ---------- */
+.pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 16px 28px}
+
+/* ---------- the cup: who it is, what it tastes of, what is still open this pass ---------- */
+.idn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;padding:4px 0}
+.idn .no{width:52px;height:52px;font-size:26px}
+.idn .nm{flex:1;min-width:0}
+.idn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.idn small{display:flex;align-items:center;gap:2px;font-size:15px;color:var(--ink2);margin-top:3px}
+.idn small svg{width:15px;height:15px;color:var(--ink3);stroke-width:2.6}
+.notes{display:flex;flex-wrap:wrap;column-gap:12px;align-items:center;margin:0 -8px}
+.nt{height:44px;display:inline-flex;align-items:center;gap:9px;padding:0 8px;border-radius:12px;font-size:21px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.nt i{display:block;flex:none;border-radius:50%;background:var(--c)}
+.s1{width:8px;height:8px}.s2{width:12px;height:12px}.s3{width:16px;height:16px}
+.nt.prev{font-size:17px;color:var(--ink2);font-weight:500}
+.nt.prev i,i.was{background:none!important;box-shadow:inset 0 0 0 2px var(--c);width:11px;height:11px}
+.nt.fault{color:var(--faultInk)}.nt.fault i{background:none;box-shadow:inset 0 0 0 2px var(--amber)}
+.nt.land{animation:land 1.3s ease-out}
+@keyframes land{0%,25%{background:color-mix(in oklab,var(--c) 38%,transparent)}100%{background:transparent}}
+.notes .lbl{flex:0 0 100%;padding:0 8px;font-size:13px;font-weight:600;color:var(--ink3);margin-top:8px}
+.notes .empty{padding:0 8px;font-size:17px;color:var(--ink3);line-height:44px}
+.cmt{display:block;width:100%;text-align:left;margin-top:4px;padding:10px 0;font-size:15px;line-height:1.35;color:var(--ink2);min-height:44px}
+.cmt b{color:var(--ink);font-weight:600}.cmt span{color:var(--ink3)}
+.att{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px 8px 14px;text-align:left;position:relative}
+.att + .att::before{content:"";position:absolute;top:0;left:46px;right:0;height:1px;background:var(--sep)}
+.att .g{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink3);display:flex;align-items:center;justify-content:center}
+.att .g svg{width:13px;height:13px;stroke:var(--dark);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.att.done .g{background:var(--ink);box-shadow:none}
+.att.pre .g{box-shadow:inset 0 0 0 2px var(--bg4)}
+.att .t{flex:1;min-width:0}
+.att .t b{display:block;font-size:17px;font-weight:600}
+.att .t small{display:block;font-size:15px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.att .v{flex:none;width:62px;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.att .v.dim{color:var(--ink3);font-weight:500}
+.att .open{flex:none;font-size:15px;color:var(--ink3)}
+.att>svg.i{width:15px;height:15px;color:var(--ink3);stroke-width:2.6}
+.att.call.pass .g{background:var(--green);box-shadow:none}.att.call.hold .g{background:var(--amber);box-shadow:none}.att.call.fail .g{background:var(--red);box-shadow:none}
+.colh{display:flex;justify-content:flex-end;padding:9px 16px 0;font-size:13px;font-weight:600;color:var(--ink3)}
+.colh span{width:62px;text-align:right}
+.colh + .att::before{display:none}
+
 /* ---------- adding a note: nine categories, then the quick picks ---------- */
-#pick{flex:none;padding:8px 16px 8px;display:flex;flex-direction:column;gap:6px}
+#pickV[data-view="cat"] #home,#pickV[data-view="grid"] #catv{display:none}
+.ct{height:44px;display:inline-flex;align-items:center;gap:10px;padding:0 16px 0 14px;border-radius:22px;min-width:0;
+  font-size:22px;font-weight:700;letter-spacing:-.025em;white-space:nowrap;overflow:hidden}
+.ct i,.fh i{display:block;flex:none;border-radius:50%;background:var(--c)}
+.ct>i:not([class]){width:12px;height:12px}
+.ct.on,.fh.on{background:color-mix(in oklab,var(--c) 22%,var(--bg))}
+#home{flex:1;min-height:0;display:flex;flex-direction:column}
+#pickHas{flex:1;min-height:0;overflow:hidden;padding:2px 16px 8px}
+#pickHas .lbl{display:block;font-size:13px;font-weight:600;color:var(--ink3);margin-bottom:4px}
+#pickHas span.h{display:inline-flex;align-items:center;gap:7px;margin-right:14px;font-size:15px;color:var(--ink2);line-height:26px;white-space:nowrap}
+#pickHas span.h i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+#pickHas span.h.fault{color:var(--faultInk)}#pickHas span.h.fault i{background:none;box-shadow:inset 0 0 0 1.5px var(--amber)}
+#pick{flex:none;padding:0 16px 8px;display:flex;flex-direction:column;gap:6px}
 #cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .cat{position:relative;height:var(--tileH);border-radius:14px;background:var(--bg2);overflow:hidden;
   display:flex;align-items:center;justify-content:center;padding:2px 10px;font-size:16px;font-weight:600;line-height:1.12;letter-spacing:-.01em;text-align:center}
@@ -78,7 +147,7 @@ body[data-view="cat"] #home,body[data-mode="structure"] #home{display:none}
 .cat b{position:absolute;top:5px;right:8px;font-size:12px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums}
 #ways{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #ways button{height:44px;border-radius:14px;background:var(--bg2);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}
-#ways button[data-w="faults"]{color:#FFB547;box-shadow:inset 0 0 0 1.5px rgba(245,165,36,.45)}
+#ways button[data-w="faults"]{color:var(--faultInk);box-shadow:inset 0 0 0 1.5px rgba(245,165,36,.45)}
 #ways button[data-w="find"]{color:var(--ink2)}
 .qrow{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;height:44px;flex:none}
 .qrow::-webkit-scrollbar{display:none}
@@ -87,34 +156,31 @@ body[data-view="cat"] #home,body[data-mode="structure"] #home{display:none}
 .qk{flex:none;height:44px;padding:0 15px 0 13px;border-radius:22px;background:var(--bg2);display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;white-space:nowrap}
 .qk i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 .qk.on{background:color-mix(in oklab,var(--c) 28%,var(--bg2))}
-.qk.fault{color:#FFB547}.qk.fault i{background:none;box-shadow:inset 0 0 0 1.75px var(--amber)}
+.qk.fault{color:var(--faultInk)}.qk.fault i{background:none;box-shadow:inset 0 0 0 1.75px var(--amber)}
 .sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)!important}
 
-/* ---------- one category on its own screen: families as labelled groups ---------- */
-#catv{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px 28px}
-body[data-view="grid"] #catv,body[data-mode="structure"] #catv{display:none}
-.cathead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:6px 0 8px;background:var(--bg)}
-#backBtn{flex:none;width:44px;height:44px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;color:var(--ink)}
-.ct,.fh{display:inline-flex;align-items:center;gap:10px;border-radius:22px}
-.ct{height:44px;padding:0 16px 0 14px;margin-left:-4px;font-size:24px;font-weight:700;letter-spacing:-.025em}
-.fh{height:44px;padding:0 14px;margin-left:-14px;font-size:15px;font-weight:600;color:var(--c)}
-div.fh{color:#FFB547}
-.ct i,.fh i{display:block;flex:none;border-radius:50%;background:var(--c)}
-.ct>i:not([class]){width:12px;height:12px}.fh>i:not([class]){display:none}
-.ct.on,.fh.on{background:color-mix(in oklab,var(--c) 22%,var(--bg))}
+/* ---------- one category: an index of its families when it scrolls, then the families ---------- */
+#catv{flex:1;min-height:0;position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px 28px}
+.jump{position:sticky;top:0;z-index:2;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--bg);margin:0 -16px 4px;padding:0 10px;box-shadow:0 1px 0 var(--sep)}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:none;position:relative;height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.jump button.on{color:var(--ink)}
+.jump button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:5px;height:3px;border-radius:2px;background:var(--c)}
+.fh{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 14px;margin-left:-14px;border-radius:22px;font-size:15px;font-weight:600;color:var(--c)}
+.fh>i:not([class]){display:none}
+div.fh{color:var(--faultInk)}
 .fam{margin-top:10px}
-.cathead + .fam{margin-top:2px}
+.fam:first-child,.jump + .fam{margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .fl{height:44px;padding:0 17px 0 15px;border-radius:22px;background:var(--bg2);font-size:17px;font-weight:500;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
 .fl i{display:block;flex:none;border-radius:50%;background:var(--c)}
 .fl>i:not([class]){width:9px;height:9px}
 .fl.on{background:color-mix(in oklab,var(--c) 28%,var(--bg2))}
-.fl.fault{color:#FFB547;box-shadow:inset 0 0 0 1.5px rgba(245,165,36,.5)}
+.fl.fault{color:var(--faultInk);box-shadow:inset 0 0 0 1.5px rgba(245,165,36,.5)}
 .fl.fault i{background:var(--amber)}.fl.fault i.was{background:none!important}
 
-/* ---------- bottom: log, then which cup, then which face ---------- */
-#bottom{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);box-shadow:0 -1px 0 var(--sep)}
-#focus{padding-bottom:12px}
+/* ---------- the focus bar: what is chosen, what it means, how strong ---------- */
+#focus{flex:none;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);box-shadow:0 -1px 0 var(--sep)}
 #fHead{display:flex;align-items:center;gap:10px;min-height:30px}
 #fName{flex:1;min-width:0;font-size:22px;font-weight:700;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fAct{flex:none;position:relative;height:34px;padding:0 14px;border-radius:17px;background:var(--bg2);font-size:15px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:6px}
@@ -132,28 +198,13 @@ div.fh{color:#FFB547}
 #fStr.off button{color:var(--ink3)}#fStr.off i{box-shadow:inset 0 0 0 2px var(--bg4)}
 #fStr.nudge i{animation:nudge .45s ease-out}
 @keyframes nudge{35%{transform:scale(1.45)}100%{transform:none}}
-#railRow{display:flex;align-items:center;gap:8px}
-#rail{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-#rail::-webkit-scrollbar{display:none}
-#rail button{flex:none;position:relative;width:44px;height:44px;border-radius:50%;background:var(--bg2);font-size:17px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
-#rail button.on{background:var(--ink);color:var(--dark)}
-#rail button u{position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.75}
-#tableBtn{flex:none;height:44px;padding:0 17px;border-radius:22px;background:var(--bg2);font-size:15px;font-weight:600}
-#bar{display:flex;gap:8px;margin-top:8px}
-#seg{flex:none;display:flex;border-radius:22px;background:var(--bg2)}
-#seg button{height:44px;padding:0 18px;border-radius:22px;font-size:15px;font-weight:600;color:var(--ink2)}
-#seg button.on{background:var(--bg4);color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg2)}
-#commentBtn{flex:1;min-width:0;height:44px;border-radius:22px;background:var(--bg2);display:flex;align-items:center;gap:8px;padding:0 16px;font-size:15px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden}
-#commentBtn u{text-decoration:none}
-#commentBtn span::first-letter{text-transform:uppercase}
-@media (max-width:389px){#commentBtn u{display:none}}
-#commentBtn svg{width:18px;height:18px}
 
 /* ---------- structure: intensity and quality are separate controls ---------- */
-#structure{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px 24px}
-.attr{background:var(--bg2);border-radius:16px;padding:14px 16px 14px;margin-bottom:10px}
-.attr h3{margin:0;font-size:20px;font-weight:650;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.attr h3 small{font-size:15px;font-weight:400;color:var(--ink2)}
+#structure{flex:1;min-height:0;position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 16px 24px}
+.attr{background:var(--bg2);border-radius:16px;padding:14px 16px 14px;margin-bottom:10px;scroll-margin-top:4px}
+.attr h3{font-size:20px;font-weight:650;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.attr h3 small{font-size:15px;font-weight:500;color:var(--ink3)}
+.attr.done h3 small{color:var(--ink2)}
 .ctl{margin-top:10px}
 .lab{display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;font-weight:600;color:var(--ink2)}
 .lab b{margin-left:auto;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -174,6 +225,7 @@ div.fh{color:#FFB547}
 .pips b{position:absolute;top:-12px;min-width:16px;height:16px;margin-left:-8px;padding:0 3px;border-radius:8px;background:var(--bg4);text-align:center;font-size:11px;line-height:16px;font-weight:700;color:var(--ink)}
 .pips em{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px dashed var(--ink3)}
 .steps{position:relative;height:44px;display:flex;touch-action:pan-y;margin-top:4px;border-radius:22px;background:var(--bg3)}
+.steps.nodrag{touch-action:auto}
 .steps span{flex:1;display:flex;align-items:center;justify-content:center}
 .steps i{display:flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;background:var(--bg4);
   font-style:normal;font-size:0;font-weight:700;color:var(--dark);font-variant-numeric:tabular-nums}
@@ -186,14 +238,62 @@ div.fh{color:#FFB547}
 .mf button{height:44px;padding:0 16px;border-radius:22px;background:var(--bg3);font-size:16px;font-weight:500}
 .mf button.on{background:var(--ink);color:var(--dark);font-weight:600}
 .mf button.was{background:none;box-shadow:inset 0 0 0 1.5px var(--bg4);color:var(--ink2)}
-#qcSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-#qcSeg button{height:48px;border-radius:14px;background:var(--bg3);font-size:17px;font-weight:600}
-#qcSeg button.on[data-q="pass"]{background:var(--green);color:var(--dark)}
-#qcSeg button.on[data-q="hold"]{background:var(--amber);color:var(--dark)}
-#qcSeg button.on[data-q="fail"]{background:var(--red);color:var(--dark)}
-#qcFaults{margin-top:12px;font-size:15px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:10px}
-#qcFaults b{color:#FFB547;font-weight:600}
-#qcFaults button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--bg3);color:var(--ink);font-weight:600;font-size:15px}
+
+/* ---------- summary: one page per cup, for the call and for the bag ---------- */
+.sumhd{flex:1;min-width:0}
+.sumhd b{display:block;font-size:22px;font-weight:700;letter-spacing:-.025em}
+.sumhd small{display:block;font-size:15px;color:var(--ink2)}
+.sumhd + .btn{height:44px;font-size:15px;background:var(--bg2)}
+.callseg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.callseg button{height:52px;border-radius:14px;background:var(--bg2);font-size:17px;font-weight:600}
+.callseg button.on[data-q="pass"]{background:var(--green);color:var(--dark)}
+.callseg button.on[data-q="hold"]{background:var(--amber);color:var(--dark)}
+.callseg button.on[data-q="fail"]{background:var(--red);color:var(--dark)}
+.flt{margin-top:10px;font-size:15px;line-height:1.4;color:var(--faultInk)}
+.nof{margin-top:10px;font-size:15px;color:var(--ink3)}
+.ovl{background:var(--bg2);border-radius:14px;padding:10px 14px 14px;margin-top:12px}
+.bag{background:var(--bg2);border-radius:14px;padding:12px 12px 12px 16px;display:flex;gap:12px;align-items:center}
+.bag p{flex:1;font-size:17px;line-height:1.4;-webkit-user-select:text;user-select:text}
+.bag button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--bg3);font-size:15px;font-weight:600}
+.bp{display:block}
+.bpr{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,40px);align-items:center;width:100%;min-height:44px;text-align:left;border-top:1px solid var(--sep)}
+.bpr>span{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.bpr>span.bn{justify-content:flex-start;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.bpr>span.bn.fault{color:var(--faultInk)}
+.bpr i{display:block;border-radius:50%;background:var(--c)}
+.bpr i.f{background:none;box-shadow:inset 0 0 0 2px var(--amber)}
+.bph{min-height:28px;border-top:0}
+.bph>span{font-size:13px;font-weight:600;color:var(--ink3)}
+.bph>span.now{color:var(--ink)}
+.bpr.sq{min-height:30px;border-top:0;margin-top:-8px}
+.bpr.sq>span{font-size:13px;font-weight:500;color:var(--ink2)}
+.bpr.sq>span.bn{font-size:13px;color:var(--ink3)}
+.mfl{margin-top:10px;font-size:15px;color:var(--ink2);line-height:1.4}
+.say{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--bg2);font-size:17px;line-height:1.35;margin:8px 0 0}
+.say small{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
+.hint{color:var(--ink2);font-size:15px;line-height:1.4}
+
+/* ---------- setup ---------- */
+#setupBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 24px) 16px 28px}
+#setupBody h1{font-size:30px;font-weight:700;letter-spacing:-.03em}
+#setupBody .sub{font-size:15px;color:var(--ink2);margin:6px 0 18px;line-height:1.4}
+.count{display:flex;align-items:center;gap:12px;min-height:52px;font-size:17px;font-weight:600}
+.count span{flex:1}
+.count b{min-width:28px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
+.count .x{font-size:24px;font-weight:500}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:17px;font-weight:600;width:100%;text-align:left;border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);margin-bottom:8px}
+.tog small{display:block;font-size:15px;font-weight:400;color:var(--ink2)}
+.tog i{flex:none;width:52px;height:32px;border-radius:16px;background:var(--bg4);position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.tog.on i{background:var(--green)}.tog.on i::after{transform:translateX(20px)}
+.cupEd{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--sep)}
+.cupEd .no{width:36px;height:36px;font-size:17px;margin-top:6px}
+.cupEd .f{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.cupEd .row2{display:flex;gap:8px}
+.cupEd input{width:100%;min-width:0;height:48px;border-radius:12px;border:0;background:var(--bg2);padding:0 14px;font-size:17px;outline:none;color-scheme:dark}
+.cupEd input[data-f="label"]{font-weight:600}
+.cupEd input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.cupEd input::placeholder{color:var(--ink3);font-weight:400}
 
 /* ---------- sheets and overlays ---------- */
 #scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -202,61 +302,24 @@ div.fh{color:#FFB547}
   border-radius:22px 22px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.85,.25,1)}
 #sheet.on{transform:none}
 #sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--bg4);margin:0 auto 14px}
-#sheet h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em}
-#sheet .sub{color:var(--ink2);font-size:15px;margin:2px 0 14px}
-#sheet .hint{color:var(--ink2);font-size:15px;margin:0 0 6px}
-#sheet h4{display:flex;align-items:baseline;gap:8px;margin:20px 0 6px;font-size:13px;font-weight:600;color:var(--ink2)}
-#sheet h4 span{font-weight:400;color:var(--ink3)}
-.rh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.rh .n{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--dark);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
-.rh>div{flex:1;min-width:0}.rh .sub{margin:2px 0 0!important}
-.q{flex:none;font-size:13px;font-weight:700;padding:5px 11px;border-radius:13px;background:var(--bg4);color:var(--ink)}
-.q.fail{background:var(--red);color:var(--dark)}.q.hold{background:var(--amber);color:var(--dark)}.q.pass{background:var(--green);color:var(--dark)}
-.grp{background:var(--bg3);border-radius:14px;overflow:hidden}
-.rec{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;font-size:17px;width:100%;text-align:left;position:relative}
-.rec + .rec::before{content:"";position:absolute;top:0;left:40px;right:0;height:1px;background:var(--sep)}
-.rec i{flex:none;display:block;border-radius:50%;background:var(--c)}
-.rec>i:not([class]){width:8px;height:8px;background:var(--ink3)}
-.rec.mouthfeel i{border-radius:3px}.rec.fault i{background:none!important;box-shadow:inset 0 0 0 2px var(--amber)}
-.rec .w{width:16px;flex:none;display:flex;justify-content:center}
-.rec b{flex:none;font-weight:600;white-space:nowrap}.rec span{min-width:0;color:var(--ink2);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rec time{margin-left:auto;padding-left:8px;color:var(--ink2);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rec svg{width:14px;height:14px;color:var(--ink3);stroke-width:2.6;margin-right:-4px}
-.say{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--bg3);font-size:17px;line-height:1.35;margin:8px 0 0;-webkit-user-select:text;user-select:text}
-.say small{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.btn{height:50px;border-radius:25px;background:var(--bg3);font-size:17px;font-weight:600;padding:0 16px}
-.btn.primary{background:var(--ink);color:var(--dark)}.btn.wide{grid-column:1/-1}.btn.danger{color:var(--red)}
-.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--sep)}
-.row:first-of-type{border-top:0}
-.row .n{flex:none;width:44px;height:44px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
-.row.on .n{background:var(--ink);color:var(--dark)}
-.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .t span{display:block;font-size:15px;color:var(--ink2);line-height:1.35}
-.field{display:flex;gap:8px;margin:6px 0}
-.field input{flex:1;min-width:0;height:48px;border-radius:12px;border:0;background:var(--bg3);padding:0 14px;font-size:17px;outline:none;color-scheme:dark}
-.field input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
-.cupEd{padding:12px 0;border-top:1px solid var(--sep)}
-.cupEd:first-of-type{border-top:0}
-.cupEd header{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:17px}
-.cupEd header button{font-size:15px;color:var(--ink2);font-weight:500;height:44px;padding:0 4px}
-.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
-.nums button{height:50px;border-radius:25px;background:var(--bg3);font-size:18px;font-weight:600}
-.tog{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:17px;font-weight:500;width:100%}
-.tog i{width:52px;height:32px;border-radius:16px;background:var(--bg4);position:relative;transition:background .2s}
-.tog i::after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:var(--ink);transition:transform .2s}
-.tog.on i{background:var(--green)}.tog.on i::after{transform:translateX(20px)}
+#sheet h2{font-size:22px;font-weight:700;letter-spacing:-.025em}
+#sheet .sub{color:var(--ink2);font-size:15px;margin:4px 0 14px;line-height:1.4}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 6px}
+.tl span{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:var(--bg3);font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.tl b{font-size:15px;font-weight:600;color:var(--ink)}
+.tl span.on{background:var(--ink);color:rgba(0,0,0,.6)}.tl span.on b{color:var(--dark)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 #sheet textarea.copy{width:100%;height:240px;border:0;border-radius:12px;background:var(--bg3);padding:12px;font-size:15px}
-
 #overlay{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:40;background:var(--bg2);border-radius:22px;
   padding:12px 16px 16px;display:none;max-height:calc(100% - 24px);overflow:hidden;flex-direction:column}
 #overlay.on{display:flex}
 .ovh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;min-height:44px}
 .ovh b{font-size:20px;font-weight:650;letter-spacing:-.02em}
 .ovh button{height:44px;padding:0 4px;color:var(--ink2);font-size:17px}
-#about{display:flex;padding:2px;border-radius:22px;background:var(--bg3);margin-bottom:10px}
-#about button{flex:1;height:40px;border-radius:20px;font-size:15px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
-#about button.on{background:var(--bg4);color:var(--ink)}
+#about{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#about button{height:44px;padding:0 14px;border-radius:22px;background:var(--bg3);font-size:15px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:7px;white-space:nowrap}
+#about button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+#about button.on{background:var(--ink);color:var(--dark)}
 #cText{width:100%;height:132px;border:0;outline:none;resize:none;border-radius:14px;background:var(--bg3);padding:14px;font-size:20px;line-height:1.35}
 #cText::placeholder,#find::placeholder{color:var(--ink3)}
 .ovf{display:flex;gap:10px;margin-top:12px}.ovf .btn{flex:1}.ovf .btn.danger{flex:none}
@@ -266,52 +329,45 @@ div.fh{color:#FFB547}
 #found button:first-child{border-top:0}
 #found i{flex:none;width:12px;height:12px;border-radius:50%}
 #found span{margin-left:auto;font-size:15px;font-weight:400;color:var(--ink2)}
-#toast{position:fixed;left:50%;top:calc(var(--toastY) + 8px);z-index:50;transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 32px);padding:11px 18px;border-radius:22px;
-  background:var(--ink);color:var(--dark);font-size:15px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){#sheet,#scrim,#toast,button{transition:none}#fStr.nudge i{animation:none}}
+@media (prefers-reduced-motion:reduce){#sheet,#scrim,button{transition:none}.step,.nt.land,#pill.flash,#fStr.nudge i{animation:none}#strip{scroll-behavior:auto}}
 </style>
 </head>
-<body data-view="grid" data-mode="flavor">
+<body data-screen="cup">
 <div id="app">
-<header id="top">
-  <div class="cupline">
-    <div id="cupNo"></div>
-    <button id="who"><div class="nm"><span id="cupName"></span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><div id="cupMeta"></div></button>
-    <button id="clock"></button>
-  </div>
-</header>
-<main id="mid">
-  <section id="home">
-    <div id="hero"><div id="notes"></div><button id="lastComment" hidden></button></div>
+<header id="top"><div id="strip" aria-label="Cups"></div><button id="pill"></button></header>
+
+<section class="scr" id="setupV"><div id="setupBody"></div><footer class="bar" id="setupBar"></footer></section>
+
+<section class="scr" id="cupV"><div class="pager" id="cupPager"></div><footer class="bar" id="cupBar"></footer></section>
+
+<section class="scr step" id="pickV" data-view="grid">
+  <div class="vhead" id="pickHead"></div>
+  <div id="home">
+    <div id="pickHas"></div>
     <div id="pick">
       <div id="cats"></div>
       <div id="ways"><button data-w="faults">Faults</button><button data-w="find"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Find</button></div>
       <div class="qrow" id="tableRow"></div>
       <div class="qrow" id="nearRow"></div>
     </div>
-  </section>
-  <section id="catv"></section>
-  <section id="structure" hidden></section>
-</main>
-<footer id="bottom">
-  <div id="focus">
+  </div>
+  <div id="catv"></div>
+  <footer id="focus">
     <div id="fHead"><div id="fName"></div><button id="fAct" hidden></button></div>
     <div id="fDesc"></div>
     <div id="fStr"><button data-s="1"><i></i>Faint</button><button data-s="2"><i></i>Medium</button><button data-s="3"><i></i>Strong</button></div>
-  </div>
-  <div id="railRow"><div id="rail"></div><button id="tableBtn">Table</button></div>
-  <div id="bar">
-    <div id="seg"><button data-m="flavor">Flavor</button><button data-m="structure">Structure</button></div>
-    <button id="commentBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span><u>Add a </u>comment</span></button>
-  </div>
-</footer>
+  </footer>
+</section>
+
+<section class="scr step" id="structV"><div class="vhead" id="structHead"></div><div id="structure"></div>
+  <footer class="bar"><button class="btn primary grow" id="structDone">Done</button></footer></section>
+
+<section class="scr" id="sumV"><div class="vhead" id="sumHead"></div><div class="pager" id="sumPager"></div><footer class="bar" id="sumBar"></footer></section>
 </div>
 
 <div id="scrim"></div>
 <div id="sheet"></div>
 <div id="overlay"></div>
-<div id="toast"></div>
 
 <script>
 "use strict";
@@ -641,9 +697,15 @@ const $ = id => document.getElementById(id);
 const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
 const uid = () => Math.random().toString(36).slice(2,10);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cap = s => s ? s[0].toUpperCase()+s.slice(1) : s;
+const listJoin = a => a.length<2 ? a.join("") : a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function tick(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }   // Android only; iPhone web pages cannot buzz
-let toastT = 0;
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2400); }
+const CHEV='<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+const BACK='<svg class="i" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>';
+const XIC='<svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PLUS='<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const PEN='<svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg>';
 
 /* ================= vocabulary ================= */
 const N = Object.fromEntries(MAP.map(n=>[n.id,n]));
@@ -676,22 +738,33 @@ const MOUTH = [["smooth","Smooth"],["syrupy","Syrupy","Smooth"],["silky","Silky"
   ["watery","Watery"],["mouth-drying","Mouth-drying"],["metallic","Metallic"],["rough","Rough"],["gritty","Gritty","Rough"],["chalky","Chalky","Rough"],["sandy","Sandy","Rough"]];
 const ALL = Object.assign({},N);                // every notable thing by id: map cells and mouthfeel words
 for(const m of MOUTH) ALL[m[0]]={id:m[0],name:m[1],type:"mouthfeel",role:"chip",cat:"mouthfeel",path:m[2]?["Mouthfeel",m[2]]:["Mouthfeel"],color:"#C9CDD4"};
+
+
 /* ================= state ================= */
 const KEY = "tasting-table-proto-v3";
 const PASSES = [{n:"Dry",from:-1e9},{n:"Crust",from:0},{n:"Hot",from:8},{n:"Warm",from:16},{n:"Cool",from:26}];   // display only: the record is minutes since the pour
 const ATTRS = [["acidity","Acidity"],["sweetness","Sweetness"],["body","Body"],["finish","Finish"]];
+/* A session type is a preset of one screen: which scales it asks for each pass, from which pass, and whether it ends in a call.
+   Only QC is built. Casual would ask for no scales; calibrated would add fragrance, aroma and flavor intensity. */
+const PRESETS = { qc:{name:"QC", attrs:["acidity","sweetness","body","finish"], scalesFrom:2, call:true} };
 const QW = [,"extremely low","very low","moderately low","slightly low","neither high nor low","slightly high","moderately high","very high","extremely high"];
 const SW = [,"faint","medium","strong"];
 const iso = t => new Date(t).toISOString().slice(0,10);
+const preset = () => PRESETS[S.table.type] || PRESETS.qc;
+const attrs = () => ATTRS.filter(a=>preset().attrs.includes(a[0]));
 function demo(){ const d=Date.now(), day=864e5; return {v:3,savedAt:0,
-  table:{id:uid(),createdAt:d,pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:true,cups:[
+  table:{id:uid(),type:"qc",createdAt:d,startedAt:null,pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:true,cups:[
     {id:"c1",pos:1,label:"Ethiopia Guji natural",roast:"1482",roastedOn:iso(d-6*day)},
     {id:"c2",pos:2,label:"Colombia Huila washed",roast:"1479",roastedOn:iso(d-9*day)},
     {id:"c3",pos:3,label:"House blend",roast:"1475, 1476",roastedOn:iso(d-12*day)},
     {id:"c4",pos:4,label:"Retail bag, Kenya AB",roast:"",roastedOn:iso(d-31*day)},
     {id:"c5",pos:5,label:"Green sample B",roast:"",roastedOn:""}]},
-  marks:[], ui:{cup:"c1",mode:"flavor",focus:"sweet"}}; }
-function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.v===3&&s.table&&s.table.cups.length) return s; }catch(e){} return null; }
+  marks:[], ui:{cup:"c1",screen:"setup",finishing:false}}; }
+/* older saves have no session type and no screen: they are QC tables, and they open on the cup */
+function norm(s){ if(!(s&&s.v===3&&s.table&&s.table.cups&&s.table.cups.length)) return null;
+  s.table.type=s.table.type||"qc"; s.ui=s.ui||{}; if(!["setup","cup","sum"].includes(s.ui.screen)) s.ui.screen=s.table.submittedAt?"sum":"cup";
+  if(!s.table.cups.some(c=>c.id===s.ui.cup)) s.ui.cup=s.table.cups[0].id; return s; }
+function load(){ try{ return norm(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return null; } }
 let S = load() || demo();
 const cloud = {ref:null, ok:false, busy:false, dirty:false, timer:0};
 function save(){
@@ -716,10 +789,10 @@ async function initCloud(){
     const snap = await ref.get();
     cloud.ref = ref; cloud.ok = true;
     if(snap.exists){
-      const d = snap.data(), remote = d && d.json ? JSON.parse(d.json) : null;
-      if(remote && remote.v===3 && (S.table.demo || remote.savedAt > S.savedAt) && !remote.table.demo){
+      const d = snap.data(), remote = d && d.json ? norm(JSON.parse(d.json)) : null;
+      if(remote && (S.table.demo || remote.savedAt > S.savedAt) && !remote.table.demo){
         S = remote; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-        render();
+        step=null; render();
       }
     }
     if(!S.table.demo){ cloud.dirty = true; flushCloud(); }
@@ -728,124 +801,218 @@ async function initCloud(){
 
 /* ---- time: every mark stores the clock time and the minutes since the pour ---- */
 const minAt = at => S.table.pouredAt ? Math.round((at-S.table.pouredAt)/6000)/10 : null;
-const nowMin = () => minAt(Date.now());
+const nowT = () => S.table.submittedAt || Date.now();          // the clock stops when the table is submitted
+const nowMin = () => minAt(nowT());
 function passOf(min){ if(min==null) return 0; let p=0; for(let i=0;i<PASSES.length;i++) if(min>=PASSES[i].from) p=i; return p; }
 const curPass = () => passOf(nowMin());
-function setPour(t){ S.table.pouredAt=t; for(const m of S.marks) m.min=minAt(m.at); touch(); render(); }
-const fmtMin = min => min==null||min<0 ? "before pour" : Math.floor(min)+" min";
+function setPour(t){ S.table.pouredAt=t; for(const m of S.marks) m.min=minAt(m.at); touch(); }
+const fmtMin = min => min==null||min<0 ? "before the pour" : Math.floor(min)+" min";
 
 /* ---- cups ---- */
-const cup = () => S.table.cups.find(c=>c.id===S.ui.cup) || S.table.cups[0];
+const cupById = id => S.table.cups.find(c=>c.id===id);
+const cup = () => cupById(S.ui.cup) || S.table.cups[0];
 const hidden = () => S.table.blind && !S.table.revealedAt;
 const cupName = c => hidden() || !c.label ? "Cup "+c.pos : c.label;
 function daysOff(c){ if(!c.roastedOn) return null; const d=Math.floor((Date.now()-new Date(c.roastedOn+"T12:00:00").getTime())/864e5); return d>=0?d:null; }
 function cupMeta(c){ if(hidden()) return "Blind"; const out=[]; if(c.roast) out.push("Roast "+c.roast); const d=daysOff(c); if(d!=null) out.push(d===0?"roasted today":d+(d===1?" day":" days")+" off roast"); return out.join(", "); }
-const locked = () => { if(S.table.submittedAt){ toast("This tasting is submitted. Reopen it from Table to change it."); return true; } return false; };
+const locked = () => !!S.table.submittedAt;
+const started = () => !!(S.table.startedAt||S.table.pouredAt||S.marks.length);
 function touch(){ if(S.table.demo) S.table.demo=false; save(); }
 
-/* ---- marks ---- */
-function push(m){ const at=Date.now(); const mk=Object.assign({id:uid(),cup:S.ui.cup,at,min:minAt(at)},m); S.marks.push(mk); return mk; }
-const pops = {}; let NS = {};                                                   // nodeId -> {cur, prev} for the current cup
+/* ---- marks: the only thing a taster creates ---- */
+function push(m,cupId){ const at=Date.now(); const mk=Object.assign({id:uid(),cup:cupId||S.ui.cup,at,min:minAt(at)},m); S.marks.push(mk); return mk; }
+let NS = {};                                                     // nodeId -> {cur, prev} for the cup you are on
 function noteState(cupId){ const cp=curPass(), o={};
   for(const m of S.marks){ if(m.cup!==cupId||!m.node) continue; const e=o[m.node]||(o[m.node]={cur:null,prev:null});
     if(passOf(m.min)===cp) e.cur=m; else if(!e.prev||m.at>e.prev.at) e.prev=m; }
   return o; }
-function setNote(id,strength){ if(locked()) return; const n=ALL[id], e=NS[id];
-  if(e&&e.cur) e.cur.strength=strength; else push({kind:n.type,node:id,name:n.name,path:n.path,strength});
-  pops[id]=performance.now(); tick(); touch(); render(); }
-function removeNote(id){ if(locked()) return; const e=NS[id]; if(!e||!e.cur) return; S.marks=S.marks.filter(m=>m!==e.cur); touch(); render(); }
+function setNote(cupId,id,strength){ if(locked()) return; const n=ALL[id], e=noteState(cupId)[id];
+  if(e&&e.cur) e.cur.strength=strength; else push({kind:n.type,node:id,name:n.name,path:n.path,strength},cupId); tick(); touch(); }
+function removeNote(cupId,id){ if(locked()) return; const e=noteState(cupId)[id]; if(!e||!e.cur) return; S.marks=S.marks.filter(m=>m!==e.cur); touch(); }
 function scaleMarks(cupId,attr,kind){ return S.marks.filter(m=>m.cup===cupId&&m.kind===kind&&m.attr===attr); }
 function scaleNow(cupId,attr,kind){ const cp=curPass(); let cur=null; const prev={};
   for(const m of scaleMarks(cupId,attr,kind)){ const p=passOf(m.min); if(p===cp){ if(!cur||m.at>cur.at) cur=m; } else if(!prev[p]||m.at>prev[p].at) prev[p]=m; }
   return {cur, prev:Object.keys(prev).sort().map(k=>prev[k])}; }
-function setScale(attr,kind,value){ const s=scaleNow(S.ui.cup,attr,kind).cur;
-  if(s&&Date.now()-s.at<90000){ if(s.value===value) return; s.value=value; s.at=Date.now(); s.min=minAt(s.at); } else push({kind,attr,value});
+function latestScale(cupId,attr,kind){ let b=null; for(const m of scaleMarks(cupId,attr,kind)) if(!b||m.at>b.at) b=m; return b; }
+function setScale(cupId,attr,kind,value){ if(locked()) return; const s=scaleNow(cupId,attr,kind).cur;
+  if(s&&Date.now()-s.at<90000){ if(s.value===value) return; s.value=value; s.at=Date.now(); s.min=minAt(s.at); } else push({kind,attr,value},cupId);
   touch(); }
-function clearScale(attr,kind){ if(locked()) return; const cp=curPass(); S.marks=S.marks.filter(m=>!(m.cup===S.ui.cup&&m.kind===kind&&m.attr===attr&&passOf(m.min)===cp)); touch(); render(); }
+function clearScale(cupId,attr,kind){ if(locked()) return; const cp=curPass(); S.marks=S.marks.filter(m=>!(m.cup===cupId&&m.kind===kind&&m.attr===attr&&passOf(m.min)===cp)); touch(); }
 const qcOf = cupId => { let q=null; for(const m of S.marks) if(m.cup===cupId&&m.kind==="qc") q=m; return q; };
-function setQC(v){ if(locked()) return; const q=qcOf(S.ui.cup), same=q&&q.value===v; S.marks=S.marks.filter(m=>!(m.cup===S.ui.cup&&m.kind==="qc")); if(!same) push({kind:"qc",value:v}); tick(); touch(); render(); }
+function setQC(cupId,v){ if(locked()) return; const q=qcOf(cupId), same=q&&q.value===v; S.marks=S.marks.filter(m=>!(m.cup===cupId&&m.kind==="qc")); if(!same) push({kind:"qc",value:v},cupId); tick(); touch(); }
 const commentsOf = cupId => S.marks.filter(m=>m.cup===cupId&&m.kind==="comment");
+/* what is still open on a cup this pass: its notes, then each scale the session asks for */
+function attrState(cupId,a){ const i=scaleNow(cupId,a,"intensity").cur, q=scaleNow(cupId,a,"quality").cur; return {i,q,done:!!(i&&q)}; }
+function hasNotes(cupId){ const ns=noteState(cupId); return Object.keys(ns).some(id=>ns[id].cur&&ALL[id].type!=="mouthfeel"); }
+function progress(cupId){ const pr=preset(), notes=hasNotes(cupId)?1:0; if(curPass()<pr.scalesFrom) return notes;
+  let d=notes; for(const a of pr.attrs) if(attrState(cupId,a).done) d++; return d/(pr.attrs.length+1); }
 
-/* ================= flavor: the grid, and one fixed screen per category =================
-   Nothing on these screens moves under the thumb. A tap only chooses; the three strength circles log.
+/* ================= where you are =================
+   S.ui.screen is the place you live: setup, the cups (one page each, flipped sideways) or the summary.
+   step is a view you step into from a cup and come straight back from: "pick" to add or change a note, "struct" for the scales. */
+let step = null;
+let view="grid", catId=null, sel=null, gridFocus=null, anchor=null, picked=null, backT=0;
+let land = {id:null,at:0};                         // the note just logged or changed, so it can be seen landing on the cup
+const screen = () => step || S.ui.screen;
+function go(scr){ step=null; S.ui.screen=scr; save(); render(); }
+
+/* ================= the top: which cup, and the clock ================= */
+function renderTop(){ const sum=screen()==="sum";
+  $("strip").innerHTML=S.table.cups.map(c=>{ const on=c.id===S.ui.cup; let cls="cn"+(on?" on":""), p;
+    if(sum){ const q=qcOf(c.id); p=q?1:0; if(q) cls+=" "+q.value; } else p=progress(c.id);
+    return '<button class="'+cls+'" data-c="'+c.id+'" aria-label="Cup '+c.pos+'"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="20.5"/>'+
+      (p>0?'<circle class="arc" cx="22" cy="22" r="20.5" pathLength="100" stroke-dasharray="'+(p*100).toFixed(1)+' 100" transform="rotate(-90 22 22)"/>':"")+"</svg><b>"+c.pos+"</b></button>"; }).join("");
+  stripInView(); renderPill(); }
+function liveStrip(id){ for(const b of $("strip").children) b.classList.toggle("on",b.dataset.c===id); stripInView(); }
+function stripInView(){ const s=$("strip"), on=s.querySelector(".on"); if(!on||s.scrollWidth<=s.clientWidth) return;
+  if(on.offsetLeft<s.scrollLeft+4||on.offsetLeft+44>s.scrollLeft+s.clientWidth-4) s.scrollLeft=on.offsetLeft-s.clientWidth/2+22; }
+let shownPass=-1;
+function renderPill(){ const b=$("pill"), p=S.table.pouredAt;
+  if(!p){ b.classList.add("start"); b.innerHTML="<b>0:00</b><span>Not poured</span>"; shownPass=-1; return; }
+  const s=Math.max(0,Math.floor((nowT()-p)/1000)), cp=curPass();
+  b.classList.remove("start"); b.innerHTML="<b>"+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"</b><span>"+(locked()?"Submitted":PASSES[cp].n)+"</span>";
+  const was=shownPass; shownPass=cp;
+  if(was!==-1&&cp!==was){ b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); render(); } }   // a new pass shows on the clock itself, covering nothing
+
+/* ================= pages you flip between ================= */
+function pagerOf(scr){ return scr==="sum" ? $("sumPager") : $("cupPager"); }
+function scrollPager(pg,smooth){ const i=S.table.cups.findIndex(c=>c.id===S.ui.cup), w=pg.clientWidth; if(!w||i<0) return;
+  if(smooth) pg.scrollTo({left:i*w,behavior:"smooth"}); else pg.scrollLeft=i*w; }
+function pageIndex(pg){ const w=pg.clientWidth; return w ? clamp(Math.round(pg.scrollLeft/w),0,S.table.cups.length-1) : 0; }
+/* the page under your thumb is the cup you are on, as soon as the swipe settles; the strip follows the swipe live */
+function syncFromPager(pg){ const c=S.table.cups[pageIndex(pg)]; if(c&&c.id!==S.ui.cup){ S.ui.cup=c.id; NS=noteState(c.id); save(); renderTop(); } }
+for(const pg of [$("cupPager"),$("sumPager")]){ let t=0, live="";
+  pg.addEventListener("scroll",()=>{ const c=S.table.cups[pageIndex(pg)]; if(c&&c.id!==live){ live=c.id; liveStrip(c.id); }
+    clearTimeout(t); t=setTimeout(()=>syncFromPager(pg),120); },{passive:true}); }
+function ensurePages(pg){ const ids=S.table.cups.map(c=>c.id).join(); if(pg.dataset.ids===ids) return false;
+  pg.dataset.ids=ids; pg.innerHTML=S.table.cups.map(c=>'<section class="page" data-c="'+c.id+'"></section>').join(""); return true; }
+
+/* ================= the cup ================= */
+function noteBtn(id,m,cls){ const n=ALL[id]; return '<button class="nt '+n.type+(cls||"")+(land.id===id&&performance.now()-land.at<1600?" land":"")+'" data-n="'+id+'" style="--c:'+n.color+'"><i class="s'+m.strength+'"></i>'+esc(n.name)+"</button>"; }
+function cupPage(c){ const ns=noteState(c.id), cp=curPass(), pr=preset(), cur=[], flt=[], prev=[];
+  for(const id in ns){ const n=ALL[id], e=ns[id]; if(n.type==="mouthfeel") continue; if(e.cur) (n.type==="fault"?flt:cur).push([id,e.cur]); else prev.push([id,e.prev]); }
+  const byAt=(a,b)=>a[1].at-b[1].at; cur.sort(byAt); flt.sort(byAt); prev.sort(byAt);
+  let h='<button class="idn" data-sum><span class="no">'+c.pos+'</span><span class="nm"><b>'+esc(cupName(c))+"</b><small>"+esc(cupMeta(c)||"Cup "+c.pos)+CHEV+"</small></span></button>";
+  /* notes: this pass large, faults in amber, earlier passes dimmed */
+  h+='<section class="sec"><h2 class="sech">Notes<span>'+PASSES[cp].n+' pass</span></h2><div class="notes">'+
+    (cur.length||flt.length ? cur.concat(flt).map(x=>noteBtn(x[0],x[1])).join("") : '<span class="empty">'+(prev.length?"Nothing yet this pass":"No notes yet")+"</span>")+
+    (prev.length ? '<span class="lbl">'+(locked()?"Earlier":"Still there? Tap to keep")+"</span>"+prev.map(x=>noteBtn(x[0],x[1]," prev")).join("") : "")+"</div>";
+  const cs=commentsOf(c.id); if(cs.length){ const m=cs[cs.length-1];
+    h+='<button class="cmt" data-edit="'+m.id+'">'+(m.about&&ALL[m.about]?"<b>"+esc(ALL[m.about].name)+"</b>  ":"")+"“"+esc(m.text)+"”"+(cs.length>1?" <span>and "+(cs.length-1)+" more</span>":"")+"</button>"; }
+  h+="</section>";
+  /* structure: one row per scale this session asks for, ticked once intensity and quality are both set this pass */
+  const early=cp<pr.scalesFrom; let done=0;
+  const rows=attrs().map(([a,name])=>{ const s=attrState(c.id,a); if(s.done) done++;
+    const v=x=>x?'<span class="v">'+x.value+"</span>":'<span class="v dim">–</span>';
+    const words=a==="body"?Object.keys(ns).filter(id=>ALL[id].type==="mouthfeel"&&ns[id].cur).map(id=>ALL[id].name):[];
+    return '<button class="att'+(s.done?" done":"")+(early?" pre":"")+'" data-attr="'+a+'"><span class="g">'+(s.done?CHK:"")+'</span><span class="t"><b>'+name+"</b>"+
+      (words.length?"<small>"+esc(words.join(", "))+"</small>":"")+"</span>"+(s.i||s.q?v(s.i)+v(s.q):'<span class="open">'+(early?"":"Open")+"</span>")+"</button>"; }).join("");
+  h+='<section class="sec"><h2 class="sech">Structure<span>'+(early?"From the "+PASSES[pr.scalesFrom].n.toLowerCase()+" pass":done+" of "+attrs().length+" set this pass")+'</span></h2><div class="list">'+
+    (early?"":'<div class="colh"><span>Intensity</span><span>Quality</span></div>')+rows+"</div></section>";
+  /* the call: made with the summary, at the end */
+  if(pr.call){ const q=qcOf(c.id), ov=latestScale(c.id,"overall","quality");
+    h+='<section class="sec"><h2 class="sech">The call</h2><div class="list"><button class="att call'+(q?" "+q.value:"")+'" data-call><span class="g">'+(q?CHK:"")+'</span><span class="t"><b>'+
+      (q?cap(q.value):"Not called yet")+"</b><small>"+(ov?"Overall "+ov.value+", "+QW[ov.value]:"Made when you finish")+"</small></span>"+CHEV+"</button></div></section>"; }
+  return h; }
+/* a note from an earlier pass, confirmed in this one at the strength it had: the record can then tell "still there" from "not checked" */
+function keepNote(cupId,id){ if(locked()) return; const e=noteState(cupId)[id]; if(!e||e.cur||!e.prev) return; setNote(cupId,id,e.prev.strength); land={id,at:performance.now()}; render(); }
+function renderCups(){ const pg=$("cupPager"), fresh=ensurePages(pg);
+  for(const el of pg.children) el.innerHTML=cupPage(cupById(el.dataset.c));
+  if(fresh) scrollPager(pg);
+  $("cupBar").innerHTML = locked() ? '<span class="note">Submitted. Reopen it to change anything.</span><button class="btn" data-a="reopen">Reopen</button>'
+    : '<button class="btn primary grow" data-a="add">'+PLUS+'Add a note</button><button class="btn" data-a="comment">'+PEN+"Comment</button>"; }
+$("cupPager").addEventListener("click",e=>{ const pg=e.target.closest(".page"); if(!pg) return; S.ui.cup=pg.dataset.c; NS=noteState(S.ui.cup);
+  const t=e.target.closest("[data-sum],[data-call],.nt,.att[data-attr],[data-edit]"); if(!t) return;
+  if(t.matches("[data-sum],[data-call]")) openSummary();
+  else if(t.matches(".nt.prev")) keepNote(S.ui.cup,t.dataset.n);
+  else if(t.matches(".nt")) openPick({focus:t.dataset.n});
+  else if(t.matches(".att")) openStruct(t.dataset.attr);
+  else openComposer(t.dataset.edit); });
+$("cupBar").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); if(!a) return; syncFromPager($("cupPager"));
+  if(a.dataset.a==="add") openPick(); else if(a.dataset.a==="comment") openComposer(); else if(a.dataset.a==="reopen"){ S.table.submittedAt=null; touch(); render(); } });
+
+/* ================= adding or changing a note: a view you step into =================
    view "grid": the nine categories, notes used at this table, and notes near the last one.
-   view "cat":  one category, its families as labelled groups. */
-let view="grid", catId=null, sel=null, backT=0;
-let gridFocus=null, anchor=null, picked=null;     // grid: what the bar below is about, whose near notes are showing, and which row the choice came from
+   view "cat":  one category, its families as labelled groups, with an index of them when the screen scrolls.
+   A tap only chooses; the three strength buttons log, and logging takes you straight back to the cup. */
 const hubOf = cat => cat==="fault" ? N.faults : N[cat];
-function layout(){ const st=document.documentElement.style, home=view==="grid"&&S.ui.mode==="flavor";
-  st.setProperty("--topH",$("top").getBoundingClientRect().bottom+"px");
-  st.setProperty("--toastY",(home?$("pick"):$("mid")).getBoundingClientRect().top+(home?0:56)+"px"); moreCue($("hero")); moreCue($("catv")); }
-function setView(v){ clearTimeout(backT); view=v; render(); }
-function openCat(cat,pick){ catId=cat; sel=pick||hubOf(cat).id; setView("cat");     // opening a category chooses the category itself, so one strength tap logs it
-  const el=pick&&$("catv").querySelector('[data-n="'+pick+'"]'); if(el) el.scrollIntoView({block:"center"}); else $("catv").scrollTop=0; }
+function openPick(o={}){ if(locked()) return; clearTimeout(backT); step="pick"; view="grid"; catId=null; sel=null; gridFocus=o.focus||null; anchor=o.focus||null; picked=null; render(); }
+function closeStep(){ clearTimeout(backT); step=null; render(); }
+function logged(id){ land={id,at:performance.now()+260}; clearTimeout(backT); backT=setTimeout(()=>{ if(step==="pick") closeStep(); },260); }   // a beat to see the strength fill, then back
+function openCat(cat,pick){ catId=cat; sel=pick||hubOf(cat).id; view="cat"; render();      // opening a category chooses the category itself, so one strength tap logs it
+  const v=$("catv"), el=pick&&v.querySelector('.fam [data-n="'+pick+'"]'); if(el) el.scrollIntoView({block:"center"}); else v.scrollTop=0; jumpSync(); }
 function nudge(){ const f=$("fStr"); f.classList.remove("nudge"); void f.offsetWidth; f.classList.add("nudge"); }
 /* a note's dot: plain for not noted, sized by strength once noted, a ring if it was noted in an earlier pass */
 function mark(id){ const e=NS[id]; if(!e) return "<i></i>"; return e.cur ? '<i class="s'+e.cur.strength+'"></i>' : '<i class="was"></i>'; }
 const isOn = id => !!(NS[id]&&NS[id].cur);
 function chip(n){ return '<button class="fl '+n.type+(isOn(n.id)?" on":"")+(n.id===sel?" sel":"")+'" data-n="'+n.id+'" style="--c:'+n.color+'">'+mark(n.id)+esc(n.name)+"</button>"; }
-function renderCat(){ if(view!=="cat") return; const hub=hubOf(catId), keep=$("catv").scrollTop;
-  let h='<div class="cathead"><button id="backBtn" data-back aria-label="Back to categories"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="ct'+(isOn(hub.id)?" on":"")+(sel===hub.id?" sel":"")+'" data-n="'+hub.id+'" style="--c:'+hub.color+'">'+mark(hub.id)+esc(hub.name)+"</button></div>";
+const who = c => '<div class="who"><span class="no">'+c.pos+"</span><b>"+esc(cupName(c))+"</b></div>";
+function renderPick(){ $("pickV").dataset.view=view; renderPickHead(); renderHas(); renderGrid(); renderCat(); renderQuick(); renderFocus(); }
+function renderPickHead(){ const close='<button class="x" data-close aria-label="Back to the cup">'+XIC+"</button>";
+  if(view==="cat"){ const hub=hubOf(catId); $("pickHead").innerHTML='<button class="x" data-back aria-label="Back to categories">'+BACK+'</button><button class="ct'+(isOn(hub.id)?" on":"")+(sel===hub.id?" sel":"")+'" data-n="'+hub.id+'" style="--c:'+hub.color+'">'+mark(hub.id)+esc(hub.name)+'</button><span class="sp"></span>'+close; }
+  else $("pickHead").innerHTML=who(cup())+close; }
+$("pickHead").addEventListener("click",e=>{ if(e.target.closest("[data-close]")){ closeStep(); return; } if(e.target.closest("[data-back]")){ view="grid"; render(); return; }
+  const b=e.target.closest("[data-n]"); if(!b) return; if(b.dataset.n===sel){ nudge(); return; } sel=b.dataset.n; render(); });
+/* what is already on this cup this pass, so nothing is logged twice by accident */
+function renderHas(){ const has=Object.keys(NS).filter(id=>NS[id].cur&&ALL[id].type!=="mouthfeel").sort((a,b)=>NS[a].cur.at-NS[b].cur.at);
+  $("pickHas").innerHTML=has.length?'<span class="lbl">On this cup, '+PASSES[curPass()].n.toLowerCase()+" pass</span>"+has.map(id=>'<span class="h '+ALL[id].type+'" style="--c:'+ALL[id].color+'"><i></i>'+esc(ALL[id].name)+"</span>").join(""):'<span class="lbl">Nothing on this cup yet this pass</span>'; }
+function renderGrid(){ const count={}; for(const id in NS){ const n=N[id]; if(n&&NS[id].cur) count[n.cat]=(count[n.cat]||0)+1; }
+  $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c+'" style="--c:'+N[c].color+'">'+N[c].name.replace(" / "," /<br>")+(count[c]?"<b>"+count[c]+"</b>":"")+"</button>").join(""); }
+function renderCat(){ if(view!=="cat") return; const v=$("catv"), hub=hubOf(catId), keep=v.scrollTop, secs=[];
   if(catId==="fault"){ const fs=MAP.filter(n=>n.cat==="fault"&&n.role==="bubble").sort(byOrder);
-    for(const g of ["roast","age","green"]) h+='<section class="fam"><div class="fh">'+GROUPNAME[g]+'s</div><div class="chips">'+fs.filter(n=>n.group===g).map(chip).join("")+"</div></section>"; }
+    for(const g of ["roast","age","green"]) secs.push({key:g,name:GROUPNAME[g]+"s",c:"#F5A524",html:'<div class="fh">'+GROUPNAME[g]+'s</div><div class="chips">'+fs.filter(n=>n.group===g).map(chip).join("")+"</div>"}); }
   else { const k=kidsOf(hub.id), direct=k.filter(n=>n.role==="bubble");
-    if(direct.length) h+='<section class="fam"><div class="chips">'+direct.map(chip).join("")+"</div></section>";
-    for(const f of k.filter(n=>n.role==="label")) h+='<section class="fam"><button class="fh'+(isOn(f.id)?" on":"")+(sel===f.id?" sel":"")+'" data-n="'+f.id+'" style="--c:'+f.color+'">'+mark(f.id)+esc(f.name)+'</button><div class="chips">'+kidsOf(f.id).map(chip).join("")+"</div></section>"; }
-  $("catv").innerHTML=h; $("catv").scrollTop=keep; moreCue($("catv")); }
-/* a list longer than its space fades at the bottom edge while there is more below */
+    if(direct.length) secs.push({key:"_",html:'<div class="chips">'+direct.map(chip).join("")+"</div>"});
+    for(const f of k.filter(n=>n.role==="label")) secs.push({key:f.id,name:f.name,c:f.color,html:'<button class="fh'+(isOn(f.id)?" on":"")+(sel===f.id?" sel":"")+'" data-n="'+f.id+'" style="--c:'+f.color+'">'+mark(f.id)+esc(f.name)+'</button><div class="chips">'+kidsOf(f.id).map(chip).join("")+"</div>"}); }
+  const named=secs.filter(s=>s.name);
+  v.innerHTML=(named.length>1?'<nav class="jump">'+named.map(s=>'<button data-jump="'+s.key+'" style="--c:'+s.c+'">'+esc(s.name)+"</button>").join("")+"</nav>":"")+
+    secs.map(s=>'<section class="fam" data-fam="'+s.key+'">'+s.html+"</section>").join("");
+  const j=v.querySelector(".jump"); if(j&&v.scrollHeight<=v.clientHeight+2) j.remove();   // the index shows only when the families do not all fit
+  v.scrollTop=keep; jumpSync(); moreCue(v); }
+/* the index follows the scroll: the family at the top of the screen is underlined */
+let jumpHold=0;
+function jumpSync(){ const v=$("catv"), j=v.querySelector(".jump"); if(!j||performance.now()<jumpHold) return;
+  const fams=[...v.querySelectorAll('.fam[data-fam]:not([data-fam="_"])')], line=v.getBoundingClientRect().top+j.offsetHeight+12; let cur=fams[0];
+  for(const f of fams) if(f.getBoundingClientRect().top<=line) cur=f;
+  if(v.scrollTop+v.clientHeight>=v.scrollHeight-4) cur=fams[fams.length-1];
+  setJump(cur&&cur.dataset.fam); }
+function setJump(key){ const j=$("catv").querySelector(".jump"); if(!j) return; for(const b of j.children){ const on=b.dataset.jump===key; b.classList.toggle("on",on);
+  if(on&&(b.offsetLeft<j.scrollLeft||b.offsetLeft+b.offsetWidth>j.scrollLeft+j.clientWidth)) j.scrollLeft=b.offsetLeft-16; } }
 function moreCue(v){ v.classList.toggle("more", v.scrollTop+v.clientHeight < v.scrollHeight-6); }
-for(const v of [$("catv"),$("hero")]) v.addEventListener("scroll",()=>moreCue(v),{passive:true});
-$("catv").addEventListener("click",e=>{ clearTimeout(backT); if(e.target.closest("[data-back]")){ setView("grid"); return; } const b=e.target.closest("[data-n]"); if(!b) return;
-  if(b.dataset.n===sel){ nudge(); return; } sel=b.dataset.n; render(); });
-/* ---- grid: notes already used at this table, and notes near the last one ---- */
+$("catv").addEventListener("scroll",()=>{ moreCue($("catv")); jumpSync(); },{passive:true});
+$("catv").addEventListener("click",e=>{ clearTimeout(backT); const v=$("catv"), jb=e.target.closest("[data-jump]");
+  if(jb){ const f=v.querySelector('.fam[data-fam="'+jb.dataset.jump+'"]'), j=v.querySelector(".jump"); jumpHold=performance.now()+700; setJump(jb.dataset.jump);
+    v.scrollTo({top:f.offsetTop-(j?j.offsetHeight:0)-4,behavior:"smooth"}); return; }
+  const b=e.target.closest("[data-n]"); if(!b) return; if(b.dataset.n===sel){ nudge(); return; } sel=b.dataset.n; render(); });
+/* ---- quick picks: notes already used at this table, and notes near the last one ---- */
 function tableNotes(){ const cnt={}, last={};
   for(const m of S.marks){ if(!m.node||!N[m.node]||m.cup===S.ui.cup) continue; const k=m.node; (cnt[k]=cnt[k]||new Set()).add(m.cup); last[k]=Math.max(last[k]||0,m.at); }
   return Object.keys(cnt).filter(id=>!(NS[id]&&NS[id].cur)).sort((a,b)=>cnt[b].size-cnt[a].size||last[b]-last[a]).slice(0,10).map(id=>N[id]); }
 function qk(n,row){ return '<button class="qk '+n.type+(isOn(n.id)?" on":"")+(gridFocus===n.id&&picked===row?" sel":"")+'" data-n="'+n.id+'" data-row="'+row+'" style="--c:'+n.color+'"><i></i>'+esc(n.name)+"</button>"; }
+function lastNote(){ let b=null; for(const id in NS){ const e=NS[id]; if(e.cur&&N[id]&&(!b||e.cur.at>NS[b].cur.at)) b=id; } return b?N[b]:null; }
 function anchorNote(){ return anchor&&N[anchor] ? N[anchor] : lastNote(); }
 let quickKey="";
 function renderQuick(){ if(view!=="grid") return; const t=tableNotes(), a=anchorNote(), tr=$("tableRow"), nr=$("nearRow"), sx=[tr.scrollLeft,nr.scrollLeft];
   const key=S.ui.cup+"/"+(a&&a.id); if(key!==quickKey){ sx[0]=sx[1]=0; quickKey=key; }
-  $("tableRow").classList.toggle("empty",!t.length); $("nearRow").classList.toggle("empty",!a);
-  $("tableRow").innerHTML = t.length ? "<em>This table</em>"+t.map(n=>qk(n,"table")).join("") : '<span class="hint">Notes from the other cups appear here.</span>';
-  $("nearRow").innerHTML = a ? "<em>Near "+esc(a.name)+"</em>"+(NEAR[a.id]||[]).slice(0,6).map(id=>qk(N[id],"near")).join("") : '<span class="hint">Notes near your last one appear here.</span>';
+  tr.classList.toggle("empty",!t.length); nr.classList.toggle("empty",!a);
+  tr.innerHTML = t.length ? "<em>This table</em>"+t.map(n=>qk(n,"table")).join("") : '<span class="hint">Notes from the other cups appear here.</span>';
+  nr.innerHTML = a ? "<em>Near "+esc(a.name)+"</em>"+(NEAR[a.id]||[]).slice(0,6).map(id=>qk(N[id],"near")).join("") : '<span class="hint">Notes near your last one appear here.</span>';
   tr.scrollLeft=sx[0]; nr.scrollLeft=sx[1]; }
 function quickTap(e){ const b=e.target.closest(".qk"); if(!b) return; const id=b.dataset.n;
   if(gridFocus===id&&picked===b.dataset.row){ nudge(); return; }
-  if(!anchor){ const a=anchorNote(); anchor=a?a.id:null; }               // keep this row in place while choosing from it
+  if(!anchor){ const a=anchorNote(); anchor=a?a.id:null; }               // keep the near row in place while choosing from it
   gridFocus=id; picked=b.dataset.row; render(); }
 $("tableRow").addEventListener("click",quickTap); $("nearRow").addEventListener("click",quickTap);
-/* swap: the note you logged was right in spirit, this one is the precise word. The mark keeps its minute. */
+$("cats").addEventListener("click",e=>{ const b=e.target.closest(".cat"); if(b) openCat(b.dataset.c); });
+$("ways").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.w==="faults") openCat("fault"); else openFind(); });
+/* swap: the note you logged was right in spirit, this one is the precise word. The mark keeps its minute and strength. */
 function canSwap(){ if(view!=="grid"||picked!=="near"||!anchor||gridFocus===anchor) return false; const a=NS[anchor], f=NS[gridFocus]; return !!(a&&(a.cur||a.prev))&&!(f&&f.cur); }
-function swapNote(fromId,toId){ if(locked()) return; const e=NS[fromId], m=e&&(e.cur||e.prev); if(!m) return; const n=ALL[toId];
+function swapNote(cupId,fromId,toId){ if(locked()) return; const e=noteState(cupId)[fromId], m=e&&(e.cur||e.prev); if(!m) return; const n=ALL[toId];
   const dup=S.marks.some(x=>x!==m&&x.cup===m.cup&&x.node===toId&&passOf(x.min)===passOf(m.min));
   if(dup) S.marks=S.marks.filter(x=>x!==m); else { m.node=toId; m.name=n.name; m.path=n.path; m.kind=n.type; }
-  anchor=gridFocus=toId; picked=null; tick(); touch(); render(); toast("Swapped "+ALL[fromId].name+" for "+n.name); }
-/* ================= rendering the chrome ================= */
-function render(){ NS=noteState(S.ui.cup); document.body.dataset.view=view; document.body.dataset.mode=S.ui.mode;
-  renderHeader(); renderHero(); renderGrid(); renderCat(); renderQuick(); renderFocus(); renderRail(); renderMode(); syncStructure(); }
-function renderHeader(){ const c=cup(); $("cupNo").textContent=c.pos; $("cupName").textContent=cupName(c); $("cupMeta").textContent=cupMeta(c)||"Tap for this cup's record"; renderClock(); }
-let shownPass=-1;
-function renderClock(){ const b=$("clock"), p=S.table.pouredAt;
-  if(!p){ b.className="start"; b.innerHTML="<b>Start pour</b>"; shownPass=-1; return; }
-  const s=Math.max(0,Math.floor((Date.now()-p)/1000)), cp=curPass();
-  b.className=""; b.innerHTML="<b>"+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"</b><span>"+PASSES[cp].n+"</span>";
-  const was=shownPass; shownPass=cp;
-  if(was!==-1&&cp!==was){ if(cp>was&&cp>1) toast(PASSES[cp].n+" now. Earlier notes stay, dimmed."); render(); } }
-/* the cup's notes are the biggest thing on the screen: this pass first, then earlier passes, dimmed. A tap brings one down to change it. */
-function renderHero(){ if(view!=="grid"||S.ui.mode!=="flavor") return; const cur=[],prev=[]; for(const id in NS){ const e=NS[id]; if(e.cur) cur.push([id,e.cur]); else prev.push([id,e.prev]); }
-  cur.sort((a,b)=>a[1].at-b[1].at); prev.sort((a,b)=>a[1].at-b[1].at);
-  const tok=(id,m,p)=>{ const n=ALL[id]; return '<button class="nt '+n.type+(p?" prev":"")+'" data-n="'+id+'" style="--c:'+n.color+'"><i class="s'+m.strength+'"></i>'+esc(n.name)+"</button>"; };
-  $("notes").innerHTML = (cur.length ? cur.map(x=>tok(x[0],x[1],0)).join("") : '<span class="empty">'+(prev.length?"Nothing yet this pass":"No notes yet")+"</span>")+
-    (prev.length ? '<span class="lbl">Earlier</span>'+prev.map(x=>tok(x[0],x[1],1)).join("") : "");
-  const cs=commentsOf(S.ui.cup), lc=$("lastComment");
-  if(cs.length){ const m=cs[cs.length-1]; lc.hidden=false; lc.innerHTML=(m.about&&ALL[m.about]?"<b>"+esc(ALL[m.about].name)+"</b>  ":"")+"“"+esc(m.text)+"”"+(cs.length>1?" <span>+"+(cs.length-1)+" more</span>":""); } else lc.hidden=true;
-  moreCue($("hero")); }
-function renderGrid(){ const count={}; for(const id in NS){ const n=N[id]; if(n) count[n.cat]=(count[n.cat]||0)+1; }
-  $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c+'" style="--c:'+N[c].color+'">'+N[c].name.replace(" / "," /<br>")+(count[c]?"<b>"+count[c]+"</b>":"")+"</button>").join(""); }
-/* what the bar at the bottom is about: on a category screen, what is chosen there; on the grid, what was picked from a row, else the note logged last */
-function lastNote(){ let b=null; for(const id in NS){ const e=NS[id]; if(e.cur&&N[id]&&(!b||e.cur.at>NS[b].cur.at)) b=id; } return b?N[b]:null; }
-function target(){ return view==="cat" ? N[sel] : gridFocus&&N[gridFocus] ? N[gridFocus] : anchorNote(); }
+  tick(); touch(); }
+/* the focus bar: on a category screen, what is chosen there; on the grid, what was picked from a row or brought here from the cup */
+function target(){ return view==="cat" ? N[sel] : gridFocus&&N[gridFocus] ? N[gridFocus] : null; }
 function renderFocus(){ const n=target(), f=$("fStr"), act=$("fAct");
   if(!n){ f.classList.add("off"); act.hidden=true; f.style.removeProperty("--tc"); for(const b of f.children) b.classList.remove("on","was");
     $("fName").style.fontSize=""; $("fName").textContent="What’s in the cup?"; $("fDesc").textContent="Pick a category, choose a note, then tap how strong it is."; return; }
@@ -855,49 +1022,50 @@ function renderFocus(){ const n=target(), f=$("fStr"), act=$("fAct");
   act.hidden=!(noted||swap); act.dataset.a=noted?"remove":"swap"; act.classList.toggle("swap",swap); act.innerHTML=noted?"Remove":'<svg class="i" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Swap';
   f.style.setProperty("--tc",n.color);
   for(const b of f.children){ const s=+b.dataset.s; b.classList.toggle("on",!!noted&&e.cur.strength===s); b.classList.toggle("was",!!was&&e.prev.strength===s); } }
-function renderRail(){ const cp=curPass(); $("rail").innerHTML=S.table.cups.map(c=>{ const any=S.marks.some(m=>m.cup===c.id&&passOf(m.min)===cp);
-  return '<button data-c="'+c.id+'" class="'+(c.id===S.ui.cup?"on":"")+'">'+c.pos+(any?"<u></u>":"")+"</button>"; }).join(""); }
-let lastKey="";
-function renderMode(){ const m=S.ui.mode; for(const b of $("seg").children) b.classList.toggle("on",b.dataset.m===m);
-  $("structure").hidden=m!=="structure"; $("focus").hidden=m!=="flavor";
-  const key=m+view+$("top").offsetHeight; if(key!==lastKey){ lastKey=key; requestAnimationFrame(layout); } }
+$("fAct").addEventListener("click",()=>{ const n=target(); if(!n||locked()) return;
+  if($("fAct").dataset.a==="remove"){ removeNote(S.ui.cup,n.id); land={id:null,at:0}; closeStep(); }
+  else { const from=anchor; swapNote(S.ui.cup,from,n.id); anchor=gridFocus=n.id; picked=null; land={id:n.id,at:performance.now()}; closeStep(); } });
+/* the only place a note is logged; then straight back to the cup */
+$("fStr").addEventListener("click",e=>{ const b=e.target.closest("[data-s]"), n=target(); if(!b||!n||locked()) return;
+  setNote(S.ui.cup,n.id,+b.dataset.s); anchor=gridFocus=n.id; picked=null; render(); logged(n.id); });
 
-/* ================= structure page: intensity and quality are separate controls ================= */
+/* ================= structure: a view you step into, at the scale you tapped ================= */
+function openStruct(attr){ if(locked()) return; clearTimeout(backT); step="struct"; render();
+  const el=attr&&$("structure").querySelector('.attr[data-attr="'+attr+'"]'); $("structure").scrollTop=el?el.offsetTop:0; }
+$("structDone").addEventListener("click",closeStep);
+$("structHead").addEventListener("click",e=>{ if(e.target.closest("[data-close]")) closeStep(); });
+/* Gestures never collide. A touch that moves up or down first is a scroll and sets nothing. A tap that does not move sets the value
+   when the finger lifts. A touch that moves sideways first drags the value, where drag is allowed; on pages you flip sideways it is not,
+   so a sideways swipe there always turns the page. */
+function bindScale(el,getCup,attr,kind,drag,after){
+  const val=x=>{ const r=el.getBoundingClientRect(); return kind==="intensity" ? Math.round(clamp((x-r.left-22)/(r.width-44))*15) : clamp(Math.floor((x-r.left)/r.width*9)+1,1,9); };
+  let g=null;
+  const set=x=>{ const v=val(x); if(v===g.last) return; g.last=v; setScale(getCup(),attr,kind,v); tick(); after(false); };
+  el.addEventListener("pointerdown",e=>{ if(e.button>0||locked()) return; g={id:e.pointerId,x0:e.clientX,y0:e.clientY,mode:"",last:null}; });
+  el.addEventListener("pointermove",e=>{ if(!g||e.pointerId!==g.id) return; const dx=Math.abs(e.clientX-g.x0), dy=Math.abs(e.clientY-g.y0);
+    if(!g.mode){ if(dx<=8&&dy<=8) return; if(!drag||dy>=dx){ g.mode="scroll"; return; } g.mode="drag"; try{ el.setPointerCapture(e.pointerId); }catch(_){} }
+    if(g.mode==="drag") set(e.clientX); });
+  el.addEventListener("pointerup",e=>{ if(!g||e.pointerId!==g.id) return; const tap=!g.mode; if(tap) set(e.clientX); g=null; after(true); });
+  el.addEventListener("pointercancel",()=>{ g=null; }); }
 function buildStructure(){
   const ctl=(kind,label,inner)=>'<div class="ctl '+(kind==="intensity"?"int":"qual")+'"><div class="lab"><span>'+label+'</span><b></b><button class="clr">Clear</button></div>'+inner+"</div>";
-  const row=(id,name,withInt)=>'<section class="attr" data-attr="'+id+'"><h3>'+name+"</h3>"+
-    (withInt?ctl("intensity","Intensity",'<div class="track" data-kind="intensity"><div class="zones"><span>Low</span><span>Medium</span><span>High</span></div><div class="fill"></div><div class="pips"></div><div class="knob"></div></div>'):"")+
+  $("structure").innerHTML=attrs().map(([id,name])=>'<section class="attr" data-attr="'+id+'"><h3>'+name+"<small></small></h3>"+
+    ctl("intensity","Intensity",'<div class="track" data-kind="intensity"><div class="zones"><span>Low</span><span>Medium</span><span>High</span></div><div class="fill"></div><div class="pips"></div><div class="knob"></div></div>')+
     ctl("quality","Quality",'<div class="steps" data-kind="quality">'+"<span><i></i></span>".repeat(9)+'<div class="pips"></div></div>')+
-    (id==="body"?'<div class="mf"><div class="lab"><span>Mouthfeel</span></div><div class="mfc">'+MOUTH.map(m=>'<button data-mf="'+m[0]+'">'+m[1]+"</button>").join("")+"</div></div>":"")+"</section>";
-  $("structure").innerHTML=ATTRS.map(a=>row(a[0],a[1],true)).join("")+row("overall","Overall",false)+
-    '<section class="attr" id="qc"><h3>QC call<small></small></h3><div id="qcSeg"><button data-q="pass">Pass</button><button data-q="hold">Hold</button><button data-q="fail">Fail</button></div><div id="qcFaults"></div></section>';
-  /* Gestures never collide: a touch that starts moving up or down is a scroll and sets nothing. A value is set by a tap,
-     or by a drag that starts sideways. The controls let the browser scroll vertically (touch-action: pan-y). */
-  for(const el of $("structure").querySelectorAll(".track,.steps")){
-    const attr=el.closest(".attr").dataset.attr, kind=el.dataset.kind;
-    const val=x=>{ const r=el.getBoundingClientRect(); return kind==="intensity" ? Math.round(clamp((x-r.left-22)/(r.width-44))*15) : clamp(Math.floor((x-r.left)/r.width*9)+1,1,9); };
-    let g=null;
-    const set=x=>{ const v=val(x); if(v===g.last) return; g.last=v; setScale(attr,kind,v); tick(); syncStructure(); };
-    el.addEventListener("pointerdown",e=>{ if(e.button>0) return; g={id:e.pointerId,x0:e.clientX,y0:e.clientY,mode:"",last:null}; });
-    el.addEventListener("pointermove",e=>{ if(!g||e.pointerId!==g.id) return; const dx=Math.abs(e.clientX-g.x0), dy=Math.abs(e.clientY-g.y0);
-      if(!g.mode){ if(dy>8&&dy>=dx){ g.mode="scroll"; return; } if(dx<=8) return; if(locked()){ g=null; return; } g.mode="drag"; try{ el.setPointerCapture(e.pointerId); }catch(_){} }
-      if(g.mode==="drag") set(e.clientX); });
-    el.addEventListener("pointerup",e=>{ if(!g||e.pointerId!==g.id) return; if(!g.mode&&!locked()) set(e.clientX); g=null; renderRail(); });
-    el.addEventListener("pointercancel",()=>{ g=null; });
-  }
+    (id==="body"?'<div class="mf"><div class="lab"><span>Mouthfeel</span></div><div class="mfc">'+MOUTH.map(m=>'<button data-mf="'+m[0]+'">'+m[1]+"</button>").join("")+"</div></div>":"")+"</section>").join("");
+  for(const el of $("structure").querySelectorAll(".track,.steps"))
+    bindScale(el,()=>S.ui.cup,el.closest(".attr").dataset.attr,el.dataset.kind,true,()=>{ NS=noteState(S.ui.cup); syncStructure(); renderTop(); });
   $("structure").addEventListener("click",e=>{
-    const c=e.target.closest(".clr"); if(c){ const ctl=c.closest(".ctl"); clearScale(ctl.closest(".attr").dataset.attr, ctl.classList.contains("int")?"intensity":"quality"); return; }
-    const q=e.target.closest("#qcSeg button"); if(q){ setQC(q.dataset.q); return; }
-    const mf=e.target.closest("[data-mf]"); if(mf){ const id=mf.dataset.mf, st=NS[id]; if(st&&st.cur) removeNote(id); else setNote(id,st&&st.prev?st.prev.strength:2); return; }
-    if(e.target.closest("#showFaults")){ S.ui.mode="flavor"; openCat("fault"); }
-  });
+    const c=e.target.closest(".clr"); if(c){ const ctl=c.closest(".ctl"); clearScale(S.ui.cup,ctl.closest(".attr").dataset.attr,ctl.classList.contains("int")?"intensity":"quality"); render(); return; }
+    const mf=e.target.closest("[data-mf]"); if(mf&&!locked()){ const id=mf.dataset.mf, st=NS[id]; if(st&&st.cur) removeNote(S.ui.cup,id); else setNote(S.ui.cup,id,st&&st.prev?st.prev.strength:2); render(); } });
 }
 const iword = v => v===0?"none":v<=5?"low":v<=10?"medium":"high";
+function renderStruct(){ $("structHead").innerHTML=who(cup())+'<small>'+PASSES[curPass()].n+' pass</small><button class="x" data-close aria-label="Back to the cup">'+XIC+"</button>"; syncStructure(); }
 function syncStructure(){
-  if(S.ui.mode!=="structure") return;
   const others=S.table.cups.filter(c=>c.id!==S.ui.cup);
   for(const sec of $("structure").querySelectorAll(".attr[data-attr]")){
-    const attr=sec.dataset.attr;
+    const attr=sec.dataset.attr, st=attrState(S.ui.cup,attr);
+    sec.classList.toggle("done",st.done); sec.querySelector("h3 small").textContent=st.done?"Set this pass":st.i||st.q?"Half set":"Open";
     const ic=sec.querySelector(".ctl.int");
     if(ic){ const s=scaleNow(S.ui.cup,attr,"intensity"), v=s.cur?s.cur.value:null, f=v==null?0:v/15;
       ic.classList.toggle("set",v!=null); ic.classList.toggle("had",s.prev.length>0); ic.querySelector(".fill").style.width="calc(44px + (100% - 44px) * "+f+")";
@@ -912,11 +1080,93 @@ function syncStructure(){
     qc.querySelector(".pips").innerHTML=others.map(c=>{ const o=scaleNow(c.id,attr,"quality"), m=o.cur||o.prev[o.prev.length-1]; return m?'<b style="left:'+((m.value-.5)/9*100)+'%">'+c.pos+"</b>":""; }).join("");
   }
   for(const b of $("structure").querySelectorAll("[data-mf]")){ const st=NS[b.dataset.mf]; b.classList.toggle("on",!!(st&&st.cur)); b.classList.toggle("was",!!(st&&!st.cur&&st.prev)); }
-  const q=qcOf(S.ui.cup); for(const b of $("qcSeg").children) b.classList.toggle("on",!!q&&q.value===b.dataset.q);
-  $("qc").querySelector("h3 small").textContent=q?"":"not called";
-  const faults=[...new Set(S.marks.filter(m=>m.cup===S.ui.cup&&m.kind==="fault").map(m=>m.name))];
-  $("qcFaults").innerHTML=(faults.length?"<span>Faults noted: <b>"+esc(faults.join(", "))+"</b></span>":"<span>No faults noted.</span>")+'<button id="showFaults">Show faults</button>';
 }
+
+/* ================= the summary: one page per cup, for the call and for the bag ================= */
+function openSummary(){ step=null; S.ui.screen="sum"; save(); render(); }
+/* every note on a cup with its strength in each pass, the ones found most strongly and most often first, faults last */
+function noteRows(cupId){ const by={};
+  for(const m of S.marks){ if(m.cup!==cupId||!m.node||!ALL[m.node]||ALL[m.node].type==="mouthfeel") continue;
+    const r=by[m.node]||(by[m.node]={id:m.node,n:ALL[m.node],cells:[0,0,0,0,0],at:[0,0,0,0,0],first:m.at}); const p=passOf(m.min);
+    if(m.at>=r.at[p]){ r.at[p]=m.at; r.cells[p]=m.strength; } r.first=Math.min(r.first,m.at); }
+  const rows=Object.values(by); for(const r of rows) r.score=r.cells.reduce((a,b)=>a+b,0);
+  return rows.sort((a,b)=>(a.n.type==="fault")-(b.n.type==="fault")||b.score-a.score||a.first-b.first); }
+function perPass(cupId,attr,kind){ const out=[null,null,null,null,null], at=[0,0,0,0,0]; for(const m of scaleMarks(cupId,attr,kind)){ const p=passOf(m.min); if(m.at>=at[p]){ at[p]=m.at; out[p]=m.value; } } return out; }
+function isUnder(id,anc){ let p=N[id]&&N[id].parent; while(p){ if(p===anc) return true; p=N[p]&&N[p].parent; } return false; }
+function mouthWords(cupId){ const by={}; for(const m of S.marks) if(m.cup===cupId&&m.kind==="mouthfeel"){ const r=by[m.node]||(by[m.node]={name:ALL[m.node].name,n:0,passes:new Set()}); r.n++; r.passes.add(passOf(m.min)); }
+  return Object.values(by).sort((a,b)=>b.n-a.n); }
+/* a draft line for the bag: the strongest, most persistent flavors in their most precise words, then the mouthfeel */
+function bagLine(cupId){ const rows=noteRows(cupId).filter(r=>r.n.type==="flavor");
+  let keep=rows.filter(r=>!rows.some(o=>o!==r&&isUnder(o.id,r.id))); const words=keep.filter(r=>r.n.kind!=="C"); if(words.length) keep=words;
+  const top=keep.slice(0,4).map(r=>r.n.name.toLowerCase()), mf=mouthWords(cupId).slice(0,2).map(w=>w.name.toLowerCase());
+  let s=top.length?cap(listJoin(top))+".":""; if(mf.length) s+=(s?" ":"")+cap(listJoin(mf))+" body."; return s; }
+function passHead(){ const cp=S.table.pouredAt?curPass():-1; return '<div class="bpr bph"><span class="bn"></span>'+PASSES.map((p,i)=>'<span class="'+(i===cp&&!S.ui.finishing&&!locked()?"now":"")+'">'+p.n+"</span>").join("")+"</div>"; }
+function sumPage(c){ const q=qcOf(c.id), ov=latestScale(c.id,"overall","quality"), ms=S.marks.filter(m=>m.cup===c.id);
+  let h='<div class="idn"><span class="no">'+c.pos+'</span><span class="nm"><b>'+esc(cupName(c))+"</b><small>"+esc(cupMeta(c)||"Cup "+c.pos)+"</small></span></div>";
+  /* the call, with what it rests on: faults, and the overall score */
+  const fr=noteRows(c.id).filter(r=>r.n.type==="fault");
+  h+='<section class="sec"><h2 class="sech">The call'+(q?"":"<span>Not called yet</span>")+'</h2><div class="callseg">'+["pass","hold","fail"].map(v=>'<button data-q="'+v+'" class="'+(q&&q.value===v?"on":"")+'">'+cap(v)+"</button>").join("")+"</div>"+
+    (fr.length?'<p class="flt">Faults: '+fr.map(r=>esc(r.n.name)+" ("+r.cells.map((s,p)=>s?PASSES[p].n.toLowerCase()+", "+SW[s]:"").filter(Boolean).join("; ")+")").join(", ")+"</p>":'<p class="nof">No faults noted.</p>')+
+    '<div class="ovl"><div class="lab"><span>Overall</span><b class="'+(ov?"":"none")+'">'+(ov?ov.value+", "+QW[ov.value]:"Not rated")+'</b></div><div class="steps nodrag" data-attr="overall">'+
+    [1,2,3,4,5,6,7,8,9].map(i=>'<span class="'+(ov&&ov.value===i?"on":"")+'"><i>'+(ov&&ov.value===i?i:"")+"</i></span>").join("")+"</div></div></section>";
+  const bag=bagLine(c.id);
+  if(bag) h+='<section class="sec"><h2 class="sech">For the bag<span>A draft from the notes</span></h2><div class="bag"><p>'+esc(bag)+'</p><button data-copy>Copy</button></div></section>';
+  const rows=noteRows(c.id);
+  if(rows.length) h+='<section class="sec"><h2 class="sech">Notes by pass<span>Tap one to change it</span></h2><div class="bp">'+passHead()+rows.map(r=>'<button class="bpr" data-n="'+r.id+'" style="--c:'+r.n.color+'"><span class="bn '+r.n.type+'">'+esc(r.n.name)+"</span>"+
+    r.cells.map(s=>"<span>"+(s?'<i class="s'+s+(r.n.type==="fault"?" f":"")+'"></i>':"")+"</span>").join("")+"</button>").join("")+"</div></section>";
+  const sc=attrs().map(([a,name])=>{ const I=perPass(c.id,a,"intensity"), Q=perPass(c.id,a,"quality"); if(!I.concat(Q).some(x=>x!=null)) return "";
+    return '<div class="bpr"><span class="bn">'+name+"</span>"+I.map(v=>"<span>"+(v??"")+"</span>").join("")+'</div><div class="bpr sq"><span class="bn">quality</span>'+Q.map(v=>"<span>"+(v??"")+"</span>").join("")+"</div>"; }).join("");
+  const mw=mouthWords(c.id);
+  if(sc||mw.length) h+='<section class="sec"><h2 class="sech">Structure by pass<span>Intensity, then quality</span></h2>'+(sc?'<div class="bp">'+passHead()+sc+"</div>":"")+
+    (mw.length?'<p class="mfl">Mouthfeel: '+mw.map(w=>esc(w.name)+" ("+[...w.passes].sort().map(p=>PASSES[p].n.toLowerCase()).join(", ")+")").join(", ")+"</p>":"")+"</section>";
+  const cs=commentsOf(c.id);
+  if(cs.length) h+='<section class="sec"><h2 class="sech">Comments</h2>'+cs.map(m=>'<button class="say" data-edit="'+m.id+'">“'+esc(m.text)+"”<small>"+(m.about&&ALL[m.about]?"About "+esc(ALL[m.about].name)+", ":"")+PASSES[passOf(m.min)].n.toLowerCase()+" pass, "+fmtMin(m.min)+"</small></button>").join("")+"</section>";
+  if(!rows.length&&!sc&&!cs.length) h+='<p class="hint" style="margin-top:20px">Nothing was noted on this cup.</p>';
+  return h; }
+function renderSum(){ const T=S.table, pg=$("sumPager"), fresh=ensurePages(pg), called=T.cups.filter(c=>qcOf(c.id)).length;
+  $("sumHead").innerHTML='<div class="sumhd"><b>Summary</b><small>'+(T.submittedAt?"Submitted "+new Date(T.submittedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+", ":"")+called+" of "+T.cups.length+" called</small></div>"+
+    (hidden()?'<button class="btn" data-a="reveal">Reveal coffees</button>':"");
+  for(const el of pg.children){ el.innerHTML=sumPage(cupById(el.dataset.c));
+    const st=el.querySelector(".steps"); bindScale(st,()=>el.dataset.c,"overall","quality",false,end=>{ if(end) render(); }); }
+  if(fresh) scrollPager(pg);
+  $("sumBar").innerHTML = T.submittedAt ? '<button class="btn" data-a="reopen">Reopen</button><button class="btn primary grow" data-a="new">New table</button>'
+    : S.ui.finishing ? '<button class="btn" data-a="back">Keep tasting</button><button class="btn primary grow" data-a="submit">Submit table</button>'
+    : '<button class="btn primary grow" data-a="back">Back to tasting</button>'; }
+$("sumPager").addEventListener("click",e=>{ const pg=e.target.closest(".page"); if(!pg) return; const cid=pg.dataset.c; S.ui.cup=cid; NS=noteState(cid);
+  const q=e.target.closest("[data-q]"); if(q){ if(!locked()){ setQC(cid,q.dataset.q); render(); } return; }
+  const cp=e.target.closest("[data-copy]"); if(cp){ copyOut(bagLine(cid),cp,"For the bag"); return; }
+  if(locked()) return;
+  const n=e.target.closest("[data-n]"); if(n){ openPick({focus:n.dataset.n}); return; }
+  const ed=e.target.closest("[data-edit]"); if(ed) openComposer(ed.dataset.edit); });
+$("sumHead").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); if(a&&a.dataset.a==="reveal") confirmTap(a,()=>{ S.table.revealedAt=Date.now(); touch(); render(); }); });
+$("sumBar").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); if(!a) return; const T=S.table, act=a.dataset.a; syncFromPager($("sumPager"));
+  if(act==="back"){ S.ui.finishing=false; go("cup"); }
+  else if(act==="submit"){ const open=T.cups.filter(c=>!qcOf(c.id)).length;
+    confirmTap(a,()=>{ T.submittedAt=Date.now(); S.ui.finishing=false; touch(); render(); },open?"Submit with "+open+" not called?":"Tap again to submit"); }
+  else if(act==="reopen"){ T.submittedAt=null; S.ui.finishing=true; touch(); render(); }
+  else if(act==="new") newTable(); });
+
+/* ================= setup: the table, before and during ================= */
+function renderSetup(){ const T=S.table, edit=started();
+  $("setupBody").innerHTML='<h1>'+(edit?"Cups on this table":"New QC table")+'</h1><p class="sub">'+(edit?"Changes apply straight away.":"Name each cup. Roast number and roast date are optional and can be added later.")+"</p>"+
+    '<div class="count"><span>Cups</span><button class="x" data-a="less" aria-label="One cup fewer">−</button><b>'+T.cups.length+'</b><button class="x" data-a="more" aria-label="One more cup">+</button></div>'+
+    '<button class="tog'+(T.blind?" on":"")+'" data-a="blind"><span>Blind<small>Names stay hidden until you reveal them.</small></span><i></i></button>'+
+    T.cups.map(c=>'<div class="cupEd" data-c="'+c.id+'"><span class="no">'+c.pos+'</span><div class="f"><input data-f="label" placeholder="Coffee" value="'+esc(c.label||"")+'" autocomplete="off">'+
+      '<div class="row2"><input data-f="roast" placeholder="Roast number" value="'+esc(c.roast||"")+'" autocomplete="off"><input data-f="roastedOn" type="date" aria-label="Roast date" value="'+esc(c.roastedOn||"")+'"></div></div></div>').join("");
+  $("setupBar").innerHTML='<button class="btn primary grow" data-a="'+(edit?"done":"start")+'">'+(edit?"Done":"Start tasting")+"</button>"; }
+$("setupV").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); if(!a) return; const T=S.table, act=a.dataset.a;
+  if(act==="start"){ T.startedAt=Date.now(); S.ui.cup=T.cups[0].id; touch(); go("cup"); }
+  else if(act==="done") go("cup");
+  else if(act==="blind"){ T.blind=!T.blind; if(T.blind) T.revealedAt=null; touch(); render(); }
+  else if(act==="more"&&T.cups.length<12){ T.cups.push({id:uid(),pos:T.cups.length+1,label:"",roast:"",roastedOn:""}); touch(); render(); $("setupBody").scrollTop=1e6; }
+  else if(act==="less"&&T.cups.length>1){ const last=T.cups[T.cups.length-1], drop=()=>{ T.cups.pop(); S.marks=S.marks.filter(m=>m.cup!==last.id); if(S.ui.cup===last.id) S.ui.cup=T.cups[0].id; touch(); render(); };
+    if(S.marks.some(m=>m.cup===last.id)) confirmTap(a,drop,"Remove cup "+last.pos+" and its notes?"); else drop(); } });
+$("setupV").addEventListener("input",e=>{ const ed=e.target.closest(".cupEd"), f=e.target.dataset.f; if(!ed||!f) return; const c=cupById(ed.dataset.c); c[f]=e.target.value.trim(); touch(); });
+const ARCHIVE="tasting-table-archive";
+function archive(s){ try{ const a=JSON.parse(localStorage.getItem(ARCHIVE)||"[]"); a.unshift({table:s.table,marks:s.marks}); localStorage.setItem(ARCHIVE,JSON.stringify(a.slice(0,30))); }catch(e){} }
+function newTable(){ if(S.marks.length&&!S.table.demo) archive(S); const n=S.table.cups.length, cups=[]; for(let i=1;i<=n;i++) cups.push({id:uid(),pos:i,label:"",roast:"",roastedOn:""});
+  S={v:3,savedAt:0,table:{id:uid(),type:"qc",createdAt:Date.now(),startedAt:null,pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:false,cups},marks:[],ui:{cup:cups[0].id,screen:"setup",finishing:false}};
+  step=null; view="grid"; sel=gridFocus=anchor=picked=null; shownPass=-1; closeSheet(); save(); render(); }
 
 /* ================= sheets ================= */
 let sheetKind="";
@@ -924,137 +1174,76 @@ function openSheet(kind,html){ sheetKind=kind; $("sheet").innerHTML=html; $("she
 function closeSheet(){ sheetKind=""; $("sheet").classList.remove("on"); if(!$("overlay").classList.contains("on")) $("scrim").classList.remove("on"); }
 function closeOverlay(){ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); $("overlay").classList.remove("on"); $("overlay").innerHTML=""; if(!sheetKind) $("scrim").classList.remove("on"); }
 $("scrim").addEventListener("click",()=>{ if($("overlay").classList.contains("on")) closeOverlay(); else closeSheet(); });
-function confirmTap(btn,fn){ if(btn.dataset.armed){ fn(); return; } const t=btn.textContent; btn.dataset.armed="1"; btn.textContent="Tap again to confirm"; setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.armed; btn.textContent=t; } },3000); }
+function confirmTap(btn,fn,ask){ if(btn.dataset.armed){ fn(); return; } const t=btn.innerHTML; btn.dataset.armed="1"; btn.textContent=ask||"Tap again to confirm";
+  setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.armed; btn.innerHTML=t; } },3000); }
+/* the session: the clock, the passes, and the way out to the summary */
+function openSession(){ const T=S.table, p=T.pouredAt, cp=curPass();
+  let h=p ? "<h2>"+PASSES[cp].n+' pass</h2><div class="sub">'+Math.max(0,Math.floor(nowMin()))+" min since the pour. Notes and scales are grouped into passes by their minute.</div>"
+          : '<h2>Start the clock</h2><div class="sub">Tap Start pour as the water goes in. Every mark then carries its minute since the pour, which is how it lands in a pass.</div>';
+  h+='<div class="tl">'+PASSES.map((x,i)=>'<span class="'+(p&&i===cp?"on":"")+'"><b>'+x.n+"</b>"+(i?x.from+" min":"before")+"</span>").join("")+"</div>";
+  h+='<div class="acts">'+(p?'<button class="btn" data-a="earlier">1 min earlier</button><button class="btn" data-a="later">1 min later</button>':'<button class="btn primary wide" data-a="pour">Start pour</button>')+
+    (T.submittedAt?"":'<button class="btn '+(p?"primary ":"")+'wide" data-a="finish">Finish tasting</button>')+
+    (T.blind&&!T.revealedAt?'<button class="btn wide" data-a="reveal">Reveal the coffees</button>':"")+
+    '<button class="btn" data-a="edit">Edit cups</button><button class="btn" data-a="json">Copy data</button>'+
+    (p?'<button class="btn" data-a="clear">Clear pour time</button>':"")+'<button class="btn danger" data-a="new">New table</button></div>';
+  openSheet("session",h); }
+$("pill").addEventListener("click",openSession);
+$("sheet").addEventListener("click",e=>{ const T=S.table, a=e.target.closest("[data-a]"), act=a&&a.dataset.a; if(sheetKind!=="session"||!act) return;
+  if(act==="pour"){ setPour(Date.now()); tick(); closeSheet(); render(); }
+  else if(act==="earlier"){ setPour(T.pouredAt-60000); render(); openSession(); }
+  else if(act==="later"){ setPour(Math.min(Date.now(),T.pouredAt+60000)); render(); openSession(); }
+  else if(act==="clear") confirmTap(a,()=>{ setPour(null); closeSheet(); render(); });
+  else if(act==="finish"){ closeSheet(); S.ui.finishing=true; openSummary(); }
+  else if(act==="reveal") confirmTap(a,()=>{ T.revealedAt=Date.now(); touch(); render(); openSession(); });
+  else if(act==="edit"){ closeSheet(); go("setup"); }
+  else if(act==="json") copyOut(JSON.stringify({table:T,marks:S.marks,passBoundaries:PASSES.slice(1).map(p=>({name:p.n,fromMinute:p.from})),mapVersion:2},null,1),a,"Data");
+  else if(act==="new") confirmTap(a,newTable,"Start a new table?"); });
+function copyOut(text,btn,label){ const done=()=>{ if(btn&&btn.isConnected){ const t=btn.innerHTML; btn.textContent="Copied"; setTimeout(()=>{ if(btn.isConnected) btn.innerHTML=t; },1600); } };
+  const fallback=()=>openSheet("copy","<h2>"+esc(label)+'</h2><div class="sub">Select all and copy.</div><textarea class="copy" readonly>'+esc(text)+"</textarea>");
+  try{ navigator.clipboard.writeText(text).then(done,fallback); }catch(e){ fallback(); } }
 
-/* ---- one cup's record, by pass ---- */
-const CHEV='<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
-const passRange = p => p===0 ? "before the pour" : PASSES[p+1] ? PASSES[p].from+" to "+PASSES[p+1].from+" min" : "from "+PASSES[p].from+" min";
-function openRecord(){ const c=cup(), ms=S.marks.filter(m=>m.cup===c.id).sort((a,b)=>a.at-b.at), q=qcOf(c.id);
-  let h='<div class="rh"><span class="n">'+c.pos+"</span><div><h2>"+esc(cupName(c))+'</h2><div class="sub">'+esc(cupMeta(c)||"Cup "+c.pos)+"</div></div>"+(q?'<span class="q '+q.value+'">'+q.value[0].toUpperCase()+q.value.slice(1)+"</span>":"")+"</div>";
-  if(!ms.length) h+='<p class="hint">Nothing noted yet. What you add builds up here, pass by pass.</p>';
-  else if(ms.some(m=>m.node&&ALL[m.node].type!=="mouthfeel")) h+='<p class="hint">Tap a note to change it, or to swap in a more precise word.</p>';
-  for(let p=0;p<PASSES.length;p++){ const g=ms.filter(m=>passOf(m.min)===p&&m.kind!=="qc"); if(!g.length) continue;
-    const rows=g.filter(m=>m.node), says=g.filter(m=>m.kind==="comment"), sc={};
-    for(const m of g) if(m.kind==="intensity"||m.kind==="quality"){ const r=sc[m.attr]||(sc[m.attr]={attr:m.attr}); r[m.kind]=m; r.min=m.min; }
-    h+="<h4>"+PASSES[p].n+"<span>"+passRange(p)+"</span></h4>";
-    const scs=ATTRS.concat([["overall","Overall"]]).filter(a=>sc[a[0]]).map(a=>sc[a[0]]);
-    if(rows.length||scs.length) h+='<div class="grp">'+rows.map(m=>{ const n=ALL[m.node]; return '<button class="rec '+n.type+'" data-n="'+m.node+'"><span class="w"><i class="s'+m.strength+'" style="--c:'+n.color+'"></i></span><b>'+esc(n.name)+"</b><span>"+SW[m.strength]+"</span><time>"+fmtMin(m.min)+"</time>"+CHEV+"</button>"; }).join("")+
-      scs.map(r=>'<div class="rec sc"><span class="w"></span><b>'+(r.attr==="overall"?"Overall":ATTRS.find(a=>a[0]===r.attr)[1])+"</b><span>"+
-        [r.intensity?"intensity "+r.intensity.value:"",r.quality?"quality "+r.quality.value:""].filter(Boolean).join(", ")+"</span><time>"+fmtMin(r.min)+"</time></div>").join("")+"</div>";
-    h+=says.map(m=>'<button class="say" data-edit="'+m.id+'">“'+esc(m.text)+"”<small>"+(m.about&&ALL[m.about]?"About "+esc(ALL[m.about].name)+", ":"")+fmtMin(m.min)+"</small></button>").join(""); }
-  h+='<div class="acts"><button class="btn primary wide" data-a="comment">Add a comment</button></div>';
-  openSheet("record",h); }
-
-/* ---- the table: all cups side by side ---- */
-function cupDigest(c){ const names=[...new Set(S.marks.filter(m=>m.cup===c.id&&m.node).map(m=>m.name))]; const sc=[];
-  for(const a of ATTRS){ const s=scaleNow(c.id,a[0],"intensity"), m=s.cur||s.prev[s.prev.length-1]; if(m) sc.push(a[1]+" "+m.value); }
-  const o=scaleNow(c.id,"overall","quality"), om=o.cur||o.prev[o.prev.length-1]; if(om) sc.push("Overall "+om.value);
-  return (names.length?esc(names.slice(0,6).join(", "))+(names.length>6?" +"+(names.length-6):""):"No notes yet")+(sc.length?"<br>"+sc.join(", "):""); }
-function openTable(){ const T=S.table; let h="<h2>Table</h2>"+'<div class="sub">'+T.cups.length+" cups"+(T.pouredAt?", poured "+new Date(T.pouredAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")+(T.submittedAt?", submitted":"")+(T.blind?(T.revealedAt?", revealed":", blind"):"")+"</div>";
-  h+=T.cups.map(c=>{ const q=qcOf(c.id); return '<button class="row'+(c.id===S.ui.cup?" on":"")+'" data-c="'+c.id+'"><span class="n">'+c.pos+'</span><span class="t"><b>'+esc(cupName(c))+"</b><span>"+cupDigest(c)+"</span></span>"+(q?'<span class="q '+q.value+'">'+q.value[0].toUpperCase()+q.value.slice(1)+"</span>":"")+"</button>"; }).join("");
-  h+='<div class="acts">'+(T.blind&&!T.revealedAt?'<button class="btn wide" data-a="reveal">Reveal the coffees</button>':"")+
-    '<button class="btn" data-a="setup">Set up cups</button><button class="btn" data-a="copy">Copy summary</button>'+
-    (T.submittedAt?'<button class="btn primary wide" data-a="reopen">Reopen tasting</button>':'<button class="btn primary wide" data-a="submit">Submit tasting</button>')+
-    '<button class="btn" data-a="json">Copy data</button><button class="btn danger" data-a="new">New table</button></div>';
-  openSheet("table",h); }
-function openSetup(){ const T=S.table; let h="<h2>Set up cups</h2>"+'<div class="sub">A name is enough. Roast number and roast date are optional.</div>'+
-    '<button class="tog'+(T.blind?" on":"")+'" data-a="blind">Blind table<i></i></button>';
-  h+=T.cups.map(c=>'<div class="cupEd" data-c="'+c.id+'"><header>Cup '+c.pos+(T.cups.length>1?'<button data-a="del">Remove</button>':"")+"</header>"+
-    '<div class="field"><input data-f="label" placeholder="What is in it" value="'+esc(c.label||"")+'" autocomplete="off"></div>'+
-    '<div class="field"><input data-f="roast" placeholder="Roast number(s)" value="'+esc(c.roast||"")+'" autocomplete="off"><input data-f="roastedOn" type="date" value="'+esc(c.roastedOn||"")+'"></div></div>').join("");
-  h+='<div class="acts"><button class="btn" data-a="add">Add a cup</button><button class="btn primary" data-a="done">Done</button></div>';
-  openSheet("setup",h); }
-function openNew(){ openSheet("new","<h2>New table</h2>"+'<div class="sub">How many cups? You can name them later, or never.</div><div class="nums">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'<button data-n="'+n+'">'+n+"</button>").join("")+"</div>"); }
-function openPour(){ const m=nowMin(); openSheet("pour","<h2>Pour time</h2>"+'<div class="sub">Poured '+Math.max(0,Math.round(m))+" min ago. Every mark keeps its minutes since the pour, so fixing this fixes them all.</div>"+
-  '<div class="acts"><button class="btn" data-a="earlier">1 min earlier</button><button class="btn" data-a="later">1 min later</button><button class="btn" data-a="now">Pour is now</button><button class="btn danger" data-a="clear">Clear pour time</button><button class="btn primary wide" data-a="done">Done</button></div>'); }
-function summaryText(){ const T=S.table, L=["Tasting table, "+new Date(T.createdAt).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})+(T.pouredAt?", poured "+new Date(T.pouredAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"")];
-  for(const c of T.cups){ const meta=cupMeta(c), q=qcOf(c.id); L.push("",c.pos+". "+cupName(c)+(meta&&meta!=="Blind"?" ("+meta+")":"")+(q?" QC "+q.value.toUpperCase():""));
-    const ms=S.marks.filter(m=>m.cup===c.id).sort((a,b)=>a.at-b.at);
-    for(let p=0;p<PASSES.length;p++){ const g=ms.filter(m=>passOf(m.min)===p); if(!g.length) continue; const part=[];
-      const by=t=>g.filter(m=>m.kind===t).map(m=>m.name+(m.strength!==2?" ("+SW[m.strength]+")":""));
-      const fl=by("flavor"), mf=by("mouthfeel"), fa=by("fault"); if(fl.length) part.push(fl.join(", ")); if(mf.length) part.push("mouthfeel "+mf.join(", ")); if(fa.length) part.push("FAULTS "+fa.join(", "));
-      for(const a of ATTRS.concat([["overall","Overall"]])){ const i=g.filter(m=>m.kind==="intensity"&&m.attr===a[0]).pop(), ql=g.filter(m=>m.kind==="quality"&&m.attr===a[0]).pop(); if(i||ql) part.push(a[1].toLowerCase()+(i?" intensity "+i.value:"")+(ql?" quality "+ql.value:"")); }
-      const mins=g.filter(m=>m.min!=null&&m.min>=0).map(m=>Math.floor(m.min)), lo=Math.min(...mins), hi=Math.max(...mins), range=mins.length?(lo===hi?" ("+lo+" min)":" ("+lo+" to "+hi+" min)"):"";
-      if(part.length) L.push("   "+PASSES[p].n+range+": "+part.join("; "));
-      for(const m of g.filter(m=>m.kind==="comment")) L.push('   "'+m.text+'"'+(m.about&&ALL[m.about]?" (about "+ALL[m.about].name+")":"")); } }
-  return L.join("\n"); }
-function copyOut(text,label){ const fallback=()=>{ openSheet("copy","<h2>"+label+"</h2>"+'<div class="sub">Select all and copy.</div><textarea class="copy" readonly>'+esc(text)+"</textarea>"); };
-  try{ navigator.clipboard.writeText(text).then(()=>{ toast(label+" copied"); },fallback); }catch(e){ fallback(); } }
-function newTable(n){ const cups=[]; for(let i=1;i<=n;i++) cups.push({id:uid(),pos:i,label:"",roast:"",roastedOn:""});
-  S={v:3,savedAt:0,table:{id:uid(),createdAt:Date.now(),pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:false,cups},marks:[],ui:{cup:cups[0].id,mode:"flavor",focus:sel}}; view="grid";
-  shownPass=-1; save(); closeSheet(); render(); toast("Table ready. Tap Start pour when the water goes in."); }
-$("sheet").addEventListener("click",e=>{ const T=S.table, a=e.target.closest("[data-a]"), act=a&&a.dataset.a;
-  if(sheetKind==="record"){ const n=e.target.closest("[data-n]"), ed=e.target.closest("[data-edit]");
-    if(n){ closeSheet(); openNote(n.dataset.n); } else if(ed){ closeSheet(); openComposer(ed.dataset.edit); } else if(act==="comment"){ closeSheet(); openComposer(); } return; }
-  if(sheetKind==="table"){ const r=e.target.closest(".row");
-    if(r){ S.ui.cup=r.dataset.c; save(); closeSheet(); render(); }
-    else if(act==="setup") openSetup(); else if(act==="copy") copyOut(summaryText(),"Summary");
-    else if(act==="json") copyOut(JSON.stringify({table:T,marks:S.marks,passBoundaries:PASSES.slice(1).map(p=>({name:p.n,fromMinute:p.from})),mapVersion:2},null,1),"Data");
-    else if(act==="reveal") confirmTap(a,()=>{ T.revealedAt=Date.now(); touch(); render(); openTable(); });
-    else if(act==="submit") confirmTap(a,()=>{ T.submittedAt=Date.now(); touch(); render(); openTable(); toast("Submitted. Notes are final until you reopen."); });
-    else if(act==="reopen"){ T.submittedAt=null; touch(); render(); openTable(); }
-    else if(act==="new") confirmTap(a,openNew); return; }
-  if(sheetKind==="setup"){ const ed=e.target.closest(".cupEd");
-    if(act==="blind"){ T.blind=!T.blind; if(T.blind) T.revealedAt=null; touch(); render(); openSetup(); }
-    else if(act==="add"){ T.cups.push({id:uid(),pos:T.cups.length+1,label:"",roast:"",roastedOn:""}); touch(); render(); openSetup(); $("sheet").scrollTop=1e6; }
-    else if(act==="del"&&ed) confirmTap(a,()=>{ T.cups=T.cups.filter(c=>c.id!==ed.dataset.c); T.cups.forEach((c,i)=>c.pos=i+1); S.marks=S.marks.filter(m=>m.cup!==ed.dataset.c); if(!T.cups.some(c=>c.id===S.ui.cup)) S.ui.cup=T.cups[0].id; touch(); render(); openSetup(); });
-    else if(act==="done"){ closeSheet(); } return; }
-  if(sheetKind==="new"){ const n=e.target.closest("[data-n]"); if(n) newTable(+n.dataset.n); return; }
-  if(sheetKind==="pour"){ if(act==="earlier") setPour(T.pouredAt-60000); else if(act==="later") setPour(Math.min(Date.now(),T.pouredAt+60000)); else if(act==="now") setPour(Date.now()); else if(act==="clear"){ setPour(null); closeSheet(); return; } else if(act==="done"){ closeSheet(); return; } if(act) openPour(); }
-});
-$("sheet").addEventListener("input",e=>{ if(sheetKind!=="setup") return; const ed=e.target.closest(".cupEd"), f=e.target.dataset.f; if(!ed||!f) return; const c=S.table.cups.find(c=>c.id===ed.dataset.c); c[f]=e.target.value.trim(); touch(); renderHeader(); });
-
-/* ---- comments: one big field, type or dictate; it can be about the cup or about one note ---- */
+/* ---- comments: one big field, type or dictate; about the whole cup or one of its notes ---- */
 let composing=null;
-function openComposer(editId){ if(locked()) return; const c=cup(), ed=editId&&S.marks.find(m=>m.id===editId), t=target(), canAbout=!ed&&S.ui.mode==="flavor"&&t&&NS[t.id];
-  composing={edit:ed||null,about:ed?ed.about:null};
+function openComposer(editId){ if(locked()) return; const c=cup(), ed=editId&&S.marks.find(m=>m.id===editId), ns=noteState(c.id);
+  const opts=ed?[]:Object.keys(ns).filter(id=>ns[id].cur&&ALL[id].type!=="mouthfeel").sort((a,b)=>ns[b].cur.at-ns[a].cur.at).slice(0,6).map(id=>ALL[id]);
+  composing={edit:ed||null,about:ed?ed.about:null,cup:c.id};
   $("overlay").innerHTML='<div class="ovh"><b>'+(ed?"Edit comment":"Comment on cup "+c.pos)+'</b><button data-a="x">Cancel</button></div>'+
-    (canAbout?'<div id="about"><button class="on" data-about="">The whole cup</button><button data-about="'+t.id+'">'+esc(t.name)+"</button></div>":"")+
+    (opts.length?'<div id="about"><button class="on" data-about="">The whole cup</button>'+opts.map(n=>'<button data-about="'+n.id+'" style="--c:'+n.color+'"><i></i>'+esc(n.name)+"</button>").join("")+"</div>":"")+
     '<textarea id="cText" placeholder="What stands out? Type it, or use the mic on the keyboard.">'+(ed?esc(ed.text):"")+"</textarea>"+
     '<div class="ovf">'+(ed?'<button class="btn danger" data-a="del">Delete</button>':"")+'<button class="btn primary" data-a="save">Save comment</button></div>';
   $("overlay").classList.add("on"); $("scrim").classList.add("on"); const ta=$("cText"); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }
 function saveComment(){ const text=$("cText").value.trim(); if(!text){ closeOverlay(); return; }
-  if(composing.edit) composing.edit.text=text; else push({kind:"comment",text,about:composing.about||null});
-  touch(); closeOverlay(); render(); toast("Comment saved"); }
+  if(composing.edit) composing.edit.text=text; else push({kind:"comment",text,about:composing.about||null},composing.cup);
+  touch(); closeOverlay(); render(); }
 /* ---- find a note by typing: it opens the note’s category with the note chosen, ready to log ---- */
 function openFind(){ $("overlay").innerHTML='<div class="ovh"><b>Find a note</b><button data-a="x">Cancel</button></div><input id="find" placeholder="Start typing, like rasp or baked" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div id="found"></div>';
   $("overlay").classList.add("on"); $("scrim").classList.add("on"); $("find").focus();
   $("find").addEventListener("input",()=>{ const q=$("find").value.trim().toLowerCase(); if(!q){ $("found").innerHTML=""; return; }
     const hits=MAP.filter(n=>n.name.toLowerCase().includes(q)).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.length-b.name.length).slice(0,7);
-    $("found").innerHTML=hits.length?hits.map(n=>'<button data-n="'+n.id+'"><i style="background:'+n.color+'"></i>'+esc(n.name)+"<span>"+esc(n.path.join(", ")||(n.kind==="C"?"Category":""))+"</span></button>").join(""):'<div style="padding:12px 4px;color:var(--muted)">Not in the list. Add it as a comment instead.</div>'; }); }
+    $("found").innerHTML=hits.length?hits.map(n=>'<button data-n="'+n.id+'"><i style="background:'+n.color+'"></i>'+esc(n.name)+"<span>"+esc(n.path.join(", ")||(n.kind==="C"?"Category":""))+"</span></button>").join(""):'<div style="padding:12px 4px;color:var(--ink2)">Not in the list. Add it as a comment instead.</div>'; }); }
 $("overlay").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"), ab=e.target.closest("[data-about]"), n=e.target.closest("#found [data-n]");
   if(ab){ composing.about=ab.dataset.about||null; for(const b of $("about").children) b.classList.toggle("on",b===ab); $("cText").focus(); return; }
-  if(n){ const node=N[n.dataset.n]; closeOverlay(); S.ui.mode="flavor"; openCat(node.cat,node.id); return; }
+  if(n){ const node=N[n.dataset.n]; closeOverlay(); openCat(node.cat,node.id); return; }
   if(!a) return; if(a.dataset.a==="x") closeOverlay(); else if(a.dataset.a==="save") saveComment();
   else if(a.dataset.a==="del") confirmTap(a,()=>{ S.marks=S.marks.filter(m=>m!==composing.edit); touch(); closeOverlay(); render(); }); });
 
-/* ================= wiring ================= */
-$("who").addEventListener("click",openRecord); $("lastComment").addEventListener("click",openRecord);
-$("clock").addEventListener("click",()=>{ if(!S.table.pouredAt){ setPour(Date.now()); tick(); toast("Pour started. Every mark now carries its minute."); } else openPour(); });
-/* a note already logged (header chip, cup record): bring it up on the grid to change, remove, or swap for something more precise */
-function openNote(id){ if(ALL[id].type==="mouthfeel"){ S.ui.mode="structure"; render(); return; } S.ui.mode="flavor"; gridFocus=anchor=id; picked=null; setView("grid"); }
-$("notes").addEventListener("click",e=>{ const c=e.target.closest(".nt"); if(c) openNote(c.dataset.n); });
-$("cats").addEventListener("click",e=>{ const b=e.target.closest(".cat"); if(b) openCat(b.dataset.c); });
-$("ways").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.w==="faults") openCat("fault"); else openFind(); });
-/* the only place a flavor note is logged */
-$("fAct").addEventListener("click",()=>{ const n=target(); if(!n) return; if($("fAct").dataset.a==="remove") removeNote(n.id); else swapNote(anchor,n.id); });
-$("fStr").addEventListener("click",e=>{ const b=e.target.closest("[data-s]"), n=target(); if(!b||!n) return;
-  if(S.table.submittedAt){ locked(); return; }
-  const fresh=!(NS[n.id]&&NS[n.id].cur); anchor=gridFocus=n.id; picked=null; setNote(n.id,+b.dataset.s);
-  if(fresh&&view==="cat"){ clearTimeout(backT); backT=setTimeout(()=>setView("grid"),420); } });   // back to the categories, ready for the next note
-$("rail").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.dataset.c===S.ui.cup) return; S.ui.cup=b.dataset.c; gridFocus=anchor=picked=null; tick(); save(); render(); });
-$("tableBtn").addEventListener("click",openTable);
-$("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
-  if(b.dataset.m==="flavor"&&S.ui.mode==="flavor"&&view==="cat"){ setView("grid"); return; }   // as on iPhone: tapping the current tab goes back to its start
-  S.ui.mode=b.dataset.m; save(); render(); });
-$("commentBtn").addEventListener("click",()=>openComposer());
-window.addEventListener("resize",layout);
+/* ================= rendering ================= */
+let shown="";
+function render(){ NS=noteState(S.ui.cup); const scr=screen(); document.body.dataset.screen=scr;
+  if(scr!=="setup") renderTop();
+  if(scr==="setup") renderSetup(); else if(scr==="cup") renderCups(); else if(scr==="pick") renderPick(); else if(scr==="struct") renderStruct(); else if(scr==="sum") renderSum();
+  if(scr!==shown){ shown=scr; if(scr==="cup"||scr==="sum") scrollPager(pagerOf(scr)); } }
+/* the strip: tap a cup to go to it. On the cups and the summary the page slides there; in a step, the step follows the cup. */
+$("strip").addEventListener("click",e=>{ const b=e.target.closest(".cn"); if(!b||b.dataset.c===S.ui.cup) return; S.ui.cup=b.dataset.c; NS=noteState(S.ui.cup); tick(); save();
+  const scr=screen(); if(scr==="cup"||scr==="sum"){ liveStrip(S.ui.cup); scrollPager(pagerOf(scr),true); renderTop(); return; }
+  if(scr==="pick"){ gridFocus=anchor=picked=null; if(view==="cat") sel=hubOf(catId).id; } render(); });
+window.addEventListener("resize",()=>{ const scr=screen(); if(scr==="cup"||scr==="sum") scrollPager(pagerOf(scr)); if(scr==="pick"&&view==="cat") renderCat(); });
 document.addEventListener("gesturestart",e=>e.preventDefault());   // stops Safari zooming the whole page on a pinch
 document.addEventListener("touchstart",()=>{},{passive:true});     // lets buttons show their pressed state on iPhone
-setInterval(()=>{ if(S.table.pouredAt) renderClock(); },1000);
+setInterval(()=>{ if(S.table.pouredAt&&screen()!=="setup") renderPill(); },1000);
 let wl=null; async function wake(){ try{ if(navigator.wakeLock&&document.visibilityState==="visible") wl=await navigator.wakeLock.request("screen"); }catch(e){} }
 document.addEventListener("visibilitychange",wake); wake();
-buildStructure(); render(); layout(); initCloud();
+buildStructure(); render(); initCloud();
 </script>
 </body>
 </html>
