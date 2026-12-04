@@ -7,205 +7,228 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasting">
-<meta name="theme-color" content="#F2F3F5">
+<meta name="theme-color" content="#0B0C0F">
 <style>
 :root{
-  --bg:#F2F3F5; --surface:#FFFFFF; --ink:#16181D; --muted:#6A707C; --soft:#E6E8EC; --line:rgba(22,24,29,.10);
-  --glass:rgba(249,250,251,.84); --amber:#E8A100; --red:#C4352B;
-  --font:ui-rounded,"SF Pro Rounded","Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --topH:120px; --botH:190px;
+  --bg:#0B0C0F; --surface:#15171C; --raised:#20232A; --ink:#F3F4F6; --muted:#8B919D; --faint:#4B505A; --line:rgba(255,255,255,.09);
+  --amber:#F5A524; --red:#F0564A; --dark:#0E0F12;
+  --font:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --topH:120px; --botH:200px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:var(--bg);color:var(--ink);font:15px/1.3 var(--font);
-  -webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;transition:transform .09s ease-out,opacity .09s}
+button:active{transform:scale(.95);opacity:.85}
 input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
 
-#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;transition:opacity .18s}
+body[data-view="grid"] #map,body[data-mode="structure"] #map{opacity:0;pointer-events:none}
 
 /* ---------- header ---------- */
-#top{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;
-  background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
-  border-radius:0 0 24px 24px;box-shadow:0 .5px 0 var(--line),0 10px 30px rgba(22,24,29,.07)}
+#top{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--bg)}
+#top::after,#bottom::before{content:"";position:absolute;left:0;right:0;height:18px;pointer-events:none}
+#top::after{top:100%;background:linear-gradient(var(--bg),rgba(11,12,15,0))}
+#bottom::before{bottom:100%;background:linear-gradient(rgba(11,12,15,0),var(--bg))}
 .cupline{display:flex;align-items:center;gap:12px}
-#cupNo{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:24px;font-weight:700;
+#cupNo{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--dark);font-size:22px;font-weight:700;
   display:flex;align-items:center;justify-content:center}
 #who{flex:1;min-width:0;text-align:left}
-#cupName{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+#cupName{font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.015em}
 #cupMeta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-#clock{flex:none;min-width:76px;height:46px;padding:0 14px;border-radius:23px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
-#clock b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+#clock{flex:none;min-width:72px;height:44px;padding:0 14px;border-radius:22px;background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.08}
+#clock b{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
 #clock span{font-size:12px;color:var(--muted)}
-#clock.start{background:var(--ink);color:#fff;box-shadow:none}
+#clock.start{background:var(--ink);color:var(--dark)}
 #clock.start b{font-size:15px}
-#strip{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:0 16px;scrollbar-width:none;min-height:34px;align-items:center}
+#row2{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:36px}
+#backBtn{flex:none;display:none;align-items:center;gap:2px;height:36px;padding:0 13px 0 7px;border-radius:18px;background:var(--surface);font-size:14px;font-weight:550}
+#backBtn svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body[data-view="map"][data-mode="flavor"] #backBtn{display:flex}
+#strip{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none;min-height:32px;align-items:center}
+body[data-view="map"][data-mode="flavor"] #strip{margin-left:0;padding-left:0}
 #strip::-webkit-scrollbar{display:none}
-.chip{flex:none;height:34px;padding:0 12px 0 9px;border-radius:17px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
-  display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}
-.chip i{display:block;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(22,24,29,.18)}
+.chip{flex:none;height:32px;padding:0 12px 0 9px;border-radius:16px;background:var(--surface);
+  display:flex;align-items:center;gap:7px;font-size:14px;font-weight:550;white-space:nowrap}
+.chip i{display:block;border-radius:50%}
 .chip i.s1{width:7px;height:7px}.chip i.s2{width:11px;height:11px}.chip i.s3{width:15px;height:15px}
-.chip.mouthfeel i{border-radius:3px;background:#fff}
-.chip.fault{background:#2A2D34;color:#fff;box-shadow:inset 0 0 0 1.5px var(--amber)}
-.chip.fault i{background:var(--amber)!important;border-radius:2px;box-shadow:none}
-.chip.prev{background:transparent;box-shadow:none;border:1.5px dashed rgba(22,24,29,.28);color:var(--muted)}
-.chip.prev.fault{color:var(--ink)}
+.chip.mouthfeel i{border-radius:3px}
+.chip.fault{color:var(--amber);box-shadow:inset 0 0 0 1.25px var(--amber)}
+.chip.fault i{background:none!important;box-shadow:inset 0 0 0 1.5px var(--amber)}
+.chip.prev{background:transparent;border:1.25px dashed var(--faint);color:var(--muted);box-shadow:none}
 #strip .hint{font-size:14px;color:var(--muted)}
 #lastComment{display:block;width:100%;text-align:left;margin-top:8px;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lastComment span{color:var(--muted)}
 
-/* ---------- floating map tools ---------- */
-#tools{position:fixed;right:12px;top:calc(var(--topH) + 12px);z-index:9;display:flex;flex-direction:column;gap:10px}
-#tools button{width:46px;height:46px;border-radius:50%;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
-  box-shadow:inset 0 0 0 1px var(--line),0 6px 18px rgba(22,24,29,.10);display:flex;align-items:center;justify-content:center}
-#tools svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#tools button.on{background:var(--ink)}#tools button.on svg{stroke:#fff}
+/* ---------- the way in: nine categories ---------- */
+#grid{position:fixed;left:0;right:0;top:var(--topH);bottom:var(--botH);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
+body[data-view="map"] #grid{opacity:0;pointer-events:none;transform:scale(1.12)}
+body[data-mode="structure"] #grid{display:none}
+#cats{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
+.cat{position:relative;border-radius:50%;background:var(--c);color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:15px;font-weight:650;line-height:1.1;letter-spacing:-.01em;text-align:center}
+.cat i{position:absolute;left:0;right:0;bottom:16%;display:flex;gap:3px;justify-content:center}
+.cat i u{width:5px;height:5px;border-radius:50%;background:var(--dark);opacity:.7}
+.cat:active{transform:scale(.93);opacity:1}
+#ways{display:flex;gap:8px}
+#ways button{height:40px;padding:0 16px;border-radius:20px;background:var(--surface);font-size:14px;font-weight:550;color:var(--ink)}
+#ways button[data-w="faults"]{color:var(--amber);box-shadow:inset 0 0 0 1.25px rgba(245,165,36,.55);background:none}
 
 /* ---------- bottom stack ---------- */
-#bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);
-  background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
-  border-radius:24px 24px 0 0;box-shadow:0 -.5px 0 var(--line),0 -10px 30px rgba(22,24,29,.07)}
-#focus{display:flex;align-items:center;gap:8px;min-height:64px;padding-bottom:8px}
-#fText{flex:1;min-width:0}
-#fName{font-size:22px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fPath{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-#fStr{flex:none;display:flex;align-items:flex-end;gap:2px}
-#fStr button{width:48px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--muted)}
-#fStr button span{display:flex;align-items:center;justify-content:center;height:40px}
-#fStr i{display:block;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(22,24,29,.30);transition:transform .15s}
-#fStr [data-s="1"] i{width:16px;height:16px}#fStr [data-s="2"] i{width:26px;height:26px}#fStr [data-s="3"] i{width:38px;height:38px}
-#fStr #fRemove b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:19px;font-weight:500;color:var(--ink)}
-#fStr button.on{color:var(--ink);font-weight:700}
-#fStr button.on i{box-shadow:inset 0 0 0 2.5px var(--ink);transform:scale(1.06)}
-#fStr button:active i{transform:scale(.9)}
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:6px 16px calc(env(safe-area-inset-bottom) + 12px);background:var(--bg)}
+#focus{display:flex;align-items:flex-end;gap:10px;min-height:74px;padding-bottom:12px}
+#fText{flex:1;min-width:0;padding-bottom:3px}
+#fName{font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fPath{font-size:13px;color:var(--muted);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#fLog{flex:none}
+#fStr{display:flex;align-items:flex-end;gap:0}
+#fStr button{width:50px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--muted)}
+#fStr button span{display:flex;align-items:center;justify-content:center;height:42px}
+#fStr i{display:block;border-radius:50%;box-shadow:inset 0 0 0 1.75px var(--tc,#6B717D)}
+#fStr [data-s="1"] i{width:16px;height:16px}#fStr [data-s="2"] i{width:27px;height:27px}#fStr [data-s="3"] i{width:40px;height:40px}
+#fStr button.on{color:var(--ink);font-weight:650}
+#fStr button.on i{background:var(--tc);box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
+#fStr #fRemove b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--raised);font-size:18px;font-weight:400;color:var(--ink)}
+#fLog.nudge #fStr [data-s] i{animation:nudge .5s ease-out}
+@keyframes nudge{30%{transform:scale(1.28)}100%{transform:none}}
 #railRow{display:flex;align-items:center;gap:10px}
-#rail{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#rail{flex:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 #rail::-webkit-scrollbar{display:none}
-#rail button{flex:none;position:relative;width:46px;height:46px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700}
-#rail button.on{background:var(--ink);color:#fff;box-shadow:none}
-#rail button u{position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;opacity:.55}
-#tableBtn{flex:none;height:46px;padding:0 16px;border-radius:23px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;font-weight:600}
+#rail button{flex:none;position:relative;width:44px;height:44px;border-radius:50%;background:var(--surface);font-size:17px;font-weight:650;color:var(--muted)}
+#rail button.on{background:var(--ink);color:var(--dark)}
+#rail button u{position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.7}
+#tableBtn{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--surface);font-size:15px;font-weight:550}
 #bar{display:flex;gap:10px;margin-top:10px}
-#seg{flex:none;display:flex;padding:3px;border-radius:25px;background:var(--soft)}
-#seg button{height:44px;padding:0 16px;border-radius:22px;font-size:15px;font-weight:600;color:var(--muted)}
-#seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,24,29,.14)}
-#commentBtn{flex:1;min-width:0;height:50px;border-radius:25px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
+#seg{flex:none;display:flex;padding:3px;border-radius:24px;background:var(--surface)}
+#seg button{height:42px;padding:0 15px;border-radius:21px;font-size:15px;font-weight:550;color:var(--muted)}
+#seg button.on{background:var(--raised);color:var(--ink)}
+#commentBtn{flex:1;min-width:0;height:48px;border-radius:24px;background:var(--surface);
   display:flex;align-items:center;gap:9px;padding:0 16px;font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden}
 #commentBtn u{text-decoration:none}
 #commentBtn span::first-letter{text-transform:uppercase}
 @media (max-width:389px){#commentBtn u{display:none}}
-#commentBtn svg{flex:none;width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#commentBtn svg{flex:none;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- structure page ---------- */
 #structure{position:fixed;left:0;right:0;top:0;bottom:0;z-index:5;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:calc(var(--topH) + 14px) 16px calc(var(--botH) + 20px)}
-.attr{background:var(--surface);border-radius:20px;padding:11px 14px 10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(22,24,29,.05)}
-.attr h3{margin:0;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.attr h3 small{font-size:13px;font-weight:500;color:var(--muted);text-align:right}
+  padding:calc(var(--topH) + 10px) 16px calc(var(--botH) + 20px)}
+.attr{background:var(--surface);border-radius:20px;padding:12px 14px 10px;margin-bottom:8px}
+.attr h3{margin:0;font-size:17px;font-weight:650;display:flex;justify-content:space-between;align-items:baseline;gap:10px;letter-spacing:-.01em}
+.attr h3 small{font-size:13px;font-weight:400;color:var(--muted);text-align:right}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:15px}
 .ctl + .ctl{margin-top:5px;margin-bottom:8px}
 .ctl label{flex:none;width:58px;font-size:13px;color:var(--muted)}
 .ctl .clr{flex:none;width:30px;height:36px;font-size:20px;line-height:1;color:var(--muted);visibility:hidden}
 .ctl.set .clr{visibility:visible}
-.track{flex:1;position:relative;height:38px;border-radius:19px;background:var(--soft);touch-action:none}
+.track{flex:1;position:relative;height:38px;border-radius:19px;background:var(--raised);touch-action:none}
 .track .zones{position:absolute;inset:0;display:flex}
 .track .zones span{flex:1;text-align:center;font-size:12px;line-height:38px;color:var(--muted)}
-.track .zones span + span{box-shadow:-1px 0 0 rgba(22,24,29,.10)}
+.track .zones span + span{box-shadow:-1px 0 0 var(--line)}
 .track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:19px;background:var(--ink);display:none}
-.track .knob{position:absolute;top:4px;width:30px;height:30px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center;
-  font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.track .knob{position:absolute;top:4px;width:30px;height:30px;border-radius:50%;background:var(--dark);color:var(--ink);display:none;align-items:center;justify-content:center;
+  font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
 .ctl.set .track .fill{display:block}.ctl.set .track .knob{display:flex}
 .pips{position:absolute;left:19px;right:19px;top:0;bottom:0;pointer-events:none}
-.pips b{position:absolute;top:-15px;min-width:14px;height:13px;margin-left:-7px;border-radius:5px;background:var(--soft);text-align:center;font-size:10px;line-height:13px;font-weight:700;color:var(--muted)}
-.pips em{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px dashed #9AA1AD}
+.pips b{position:absolute;top:-15px;min-width:14px;height:13px;margin-left:-7px;border-radius:5px;background:var(--raised);text-align:center;font-size:10px;line-height:13px;font-weight:650;color:var(--muted)}
+.pips em{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.75px dashed #7C828E}
 .ctl.set .zones span,.ctl.had .zones span{color:transparent}
 .steps{flex:1;position:relative;height:38px;display:flex;touch-action:none}
 .steps span{flex:1;display:flex;align-items:center;justify-content:center}
-.steps i{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #B4BAC5;
-  font-style:normal;font-size:0;font-weight:700;color:#fff;transition:width .12s,height .12s}
-.steps span:nth-child(5) i{box-shadow:inset 0 0 0 1.5px #B4BAC5,inset 0 0 0 6px var(--surface),inset 0 0 0 8px #B4BAC5}
+.steps i{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--faint);
+  font-style:normal;font-size:0;font-weight:650;color:var(--dark);transition:width .12s,height .12s}
+.steps span:nth-child(5) i{box-shadow:inset 0 0 0 1.5px var(--faint),inset 0 0 0 6px var(--surface),inset 0 0 0 8px var(--faint)}
 .steps span.on i{width:32px;height:32px;background:var(--ink);box-shadow:none!important;font-size:15px}
-.steps span.was i{box-shadow:none!important;border:2px dashed #9AA1AD;width:24px;height:24px}
+.steps span.was i{box-shadow:none!important;border:1.75px dashed #7C828E;width:24px;height:24px}
 .steps .pips{left:0;right:0}
 .steps .pips b{top:auto;bottom:-10px}
 .steps.big{height:46px}.steps.big i{width:20px;height:20px}.steps.big span.on i{width:40px;height:40px;font-size:18px}
+.mf{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.mf label{flex:none;width:58px;font-size:13px;color:var(--muted);line-height:34px}
+.mf div{flex:1;display:flex;flex-wrap:wrap;gap:6px}
+.mf button{height:34px;padding:0 12px;border-radius:17px;background:var(--raised);font-size:14px;font-weight:500}
+.mf button.on{background:var(--ink);color:var(--dark);font-weight:650}
+.mf button.was{background:none;border:1.25px dashed var(--faint);color:var(--muted)}
 #qcSeg{display:flex;gap:8px;margin-top:12px}
-#qcSeg button{flex:1;height:46px;border-radius:23px;background:var(--soft);font-size:16px;font-weight:600}
-#qcSeg button.on{background:var(--ink);color:#fff}
-#qcSeg button.on[data-q="fail"]{background:var(--red)}
-#qcSeg button.on[data-q="hold"]{background:var(--amber);color:var(--ink)}
+#qcSeg button{flex:1;height:46px;border-radius:23px;background:var(--raised);font-size:16px;font-weight:550}
+#qcSeg button.on{background:var(--ink);color:var(--dark)}
+#qcSeg button.on[data-q="fail"]{background:var(--red);color:var(--dark)}
+#qcSeg button.on[data-q="hold"]{background:var(--amber);color:var(--dark)}
 #qcFaults{margin-top:12px;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:10px}
-#qcFaults b{color:var(--ink);font-weight:600}
-#qcFaults button{flex:none;height:34px;padding:0 12px;border-radius:17px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-weight:600;font-size:13px}
+#qcFaults b{color:var(--amber);font-weight:550}
+#qcFaults button{flex:none;height:34px;padding:0 12px;border-radius:17px;background:var(--raised);color:var(--ink);font-weight:550;font-size:13px}
 
 /* ---------- sheets and overlays ---------- */
-#scrim{position:fixed;inset:0;z-index:20;background:rgba(22,24,29,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
 #scrim.on{opacity:1;pointer-events:auto}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:88%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface);
   border-radius:26px 26px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.85,.25,1)}
 #sheet.on{transform:none}
-#sheet::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--soft);margin:0 auto 12px}
-#sheet h2{margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:-.015em}
+#sheet::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--faint);margin:0 auto 12px}
+#sheet h2{margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:-.02em}
 #sheet .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
-#sheet h4{margin:18px 0 8px;font-size:14px;font-weight:600;color:var(--muted)}
+#sheet h4{margin:18px 0 8px;font-size:14px;font-weight:550;color:var(--muted)}
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
-.row .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700}
-.row.on .n{background:var(--ink);color:#fff}
+.row .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--raised);display:flex;align-items:center;justify-content:center;font-weight:650}
+.row.on .n{background:var(--ink);color:var(--dark)}
 .row .t{flex:1;min-width:0}.row .t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .t span{display:block;font-size:13px;color:var(--muted);line-height:1.35}
-.row .q{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--soft)}
-.row .q.fail{background:var(--red);color:#fff}.row .q.hold{background:var(--amber)}.row .q.pass{background:var(--ink);color:#fff}
+.row .q{flex:none;font-size:13px;font-weight:650;padding:4px 10px;border-radius:12px;background:var(--raised);color:var(--dark)}
+.row .q.fail{background:var(--red)}.row .q.hold{background:var(--amber)}.row .q.pass{background:var(--ink)}
 .rec{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:16px;width:100%;text-align:left}
-.rec i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(22,24,29,.18)}
-.rec.mouthfeel i{border-radius:3px;background:#fff}.rec.fault i{border-radius:2px;background:var(--amber)!important;box-shadow:none}
+.rec i{flex:none;width:14px;height:14px;border-radius:50%}
+.rec.mouthfeel i{border-radius:3px}.rec.fault i{background:none!important;box-shadow:inset 0 0 0 1.5px var(--amber)}
 .rec b{font-weight:600}.rec span{color:var(--muted);font-size:14px}.rec time{margin-left:auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-.say{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:16px;background:var(--bg);font-size:17px;line-height:1.35;margin:6px 0;-webkit-user-select:text;user-select:text}
+.say{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:16px;background:var(--raised);font-size:17px;line-height:1.35;margin:6px 0;-webkit-user-select:text;user-select:text}
 .say small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.btn{height:50px;border-radius:25px;background:var(--soft);font-size:16px;font-weight:600;padding:0 16px}
-.btn.primary{background:var(--ink);color:#fff}.btn.wide{grid-column:1/-1}.btn.danger{color:var(--red)}
+.btn{height:50px;border-radius:25px;background:var(--raised);font-size:16px;font-weight:550;padding:0 16px}
+.btn.primary{background:var(--ink);color:var(--dark);font-weight:650}.btn.wide{grid-column:1/-1}.btn.danger{color:var(--red)}
 .field{display:flex;gap:8px;margin:6px 0}
-.field input{flex:1;min-width:0;height:46px;border-radius:14px;border:0;background:var(--bg);padding:0 12px;font-size:16px;outline:none}
+.field input{flex:1;min-width:0;height:46px;border-radius:14px;border:0;background:var(--raised);padding:0 12px;font-size:16px;outline:none;color-scheme:dark}
 .field input:focus{box-shadow:inset 0 0 0 2px var(--ink)}
 .cupEd{padding:12px 0;border-top:1px solid var(--line)}
 .cupEd:first-of-type{border-top:0}
-.cupEd header{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px}
-.cupEd header button{font-size:13px;color:var(--muted);font-weight:500;height:32px;padding:0 8px}
+.cupEd header{display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:15px}
+.cupEd header button{font-size:13px;color:var(--muted);font-weight:400;height:32px;padding:0 8px}
 .nums{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
-.nums button{height:50px;border-radius:25px;background:var(--soft);font-size:18px;font-weight:700}
-.tog{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:16px;font-weight:600;width:100%}
-.tog i{width:52px;height:32px;border-radius:16px;background:var(--soft);position:relative;transition:background .2s}
-.tog i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.tog.on i{background:var(--ink)}.tog.on i::after{transform:translateX(20px)}
-#sheet textarea.copy{width:100%;height:240px;border:0;border-radius:14px;background:var(--bg);padding:12px;font-size:14px}
+.nums button{height:50px;border-radius:25px;background:var(--raised);font-size:18px;font-weight:650}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-size:16px;font-weight:550;width:100%}
+.tog i{width:52px;height:32px;border-radius:16px;background:var(--raised);position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.tog.on i{background:var(--ink)}.tog.on i::after{transform:translateX(20px);background:var(--dark)}
+#sheet textarea.copy{width:100%;height:240px;border:0;border-radius:14px;background:var(--raised);padding:12px;font-size:14px}
 
 #overlay{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:40;background:var(--surface);border-radius:24px;
-  box-shadow:0 20px 60px rgba(22,24,29,.30);padding:14px 16px 16px;display:none;max-height:calc(100% - 24px);overflow:hidden;flex-direction:column}
+  box-shadow:0 0 0 1px var(--line);padding:14px 16px 16px;display:none;max-height:calc(100% - 24px);overflow:hidden;flex-direction:column}
 #overlay.on{display:flex}
 .ovh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.ovh b{font-size:18px;font-weight:700}
+.ovh b{font-size:18px;font-weight:650}
 .ovh button{height:36px;padding:0 10px;color:var(--muted);font-size:15px}
-#about{display:flex;padding:3px;border-radius:22px;background:var(--soft);margin-bottom:10px}
-#about button{flex:1;height:38px;border-radius:19px;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
-#about button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(22,24,29,.14)}
-#cText{width:100%;height:132px;border:0;outline:none;resize:none;border-radius:16px;background:var(--bg);padding:14px;font-size:20px;line-height:1.35}
+#about{display:flex;padding:3px;border-radius:22px;background:var(--bg);margin-bottom:10px}
+#about button{flex:1;height:38px;border-radius:19px;font-size:15px;font-weight:550;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+#about button.on{background:var(--raised);color:var(--ink)}
+#cText{width:100%;height:132px;border:0;outline:none;resize:none;border-radius:16px;background:var(--raised);padding:14px;font-size:20px;line-height:1.35}
+#cText::placeholder,#find::placeholder{color:var(--muted)}
 .ovf{display:flex;gap:10px;margin-top:12px}.ovf .btn{flex:1}.ovf .btn.danger{flex:none}
-#find{width:100%;height:52px;border:0;outline:none;border-radius:16px;background:var(--bg);padding:0 14px;font-size:20px}
+#find{width:100%;height:52px;border:0;outline:none;border-radius:16px;background:var(--raised);padding:0 14px;font-size:20px}
 #found{overflow-y:auto;margin-top:6px;max-height:300px}
-#found button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);font-size:17px;font-weight:600}
+#found button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px;border-top:1px solid var(--line);font-size:17px;font-weight:550}
 #found button:first-child{border-top:0}
-#found i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(22,24,29,.18)}
-#found span{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
-#toast{position:fixed;left:50%;bottom:calc(var(--botH) + 14px);z-index:50;transform:translate(-50%,10px);max-width:86%;padding:11px 16px;border-radius:20px;
-  background:var(--ink);color:#fff;font-size:15px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#found i{flex:none;width:22px;height:22px;border-radius:50%}
+#found span{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(var(--botH) + 12px);z-index:50;transform:translate(-50%,8px);max-width:86%;padding:10px 16px;border-radius:20px;
+  background:var(--ink);color:var(--dark);font-size:15px;font-weight:550;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){#sheet,#scrim,#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){#sheet,#scrim,#toast,#grid,#map,button{transition:none}}
 </style>
 </head>
-<body>
+<body data-view="grid" data-mode="flavor">
 <canvas id="map" aria-label="Flavor map"></canvas>
+<div id="grid"><div id="cats"></div><div id="ways"><button data-w="faults">Faults</button><button data-w="whole">Whole map</button><button data-w="find">Find</button></div></div>
 <main id="structure" hidden></main>
 
 <header id="top">
@@ -214,24 +237,19 @@ input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:t
     <button id="who"><div id="cupName"></div><div id="cupMeta"></div></button>
     <button id="clock"></button>
   </div>
-  <div id="strip"></div>
+  <div id="row2"><button id="backBtn"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Categories</button><div id="strip"></div></div>
   <button id="lastComment" hidden></button>
 </header>
-
-<div id="tools">
-  <button id="findBtn" aria-label="Find a note"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
-  <button id="wholeBtn" aria-label="Whole map"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.2"/><circle cx="13" cy="7" r="2.2"/><circle cx="20" cy="7" r="2.2"/><circle cx="9.5" cy="13" r="2.2"/><circle cx="16.5" cy="13" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="13" cy="19" r="2.2"/></svg></button>
-</div>
 
 <footer id="bottom">
   <div id="focus">
     <div id="fText"><div id="fName"></div><div id="fPath"></div></div>
-    <div id="fStr">
+    <div id="fLog"><div id="fStr">
       <button id="fRemove" hidden><span><b>×</b></span>remove</button>
       <button data-s="1"><span><i></i></span>faint</button>
       <button data-s="2"><span><i></i></span>medium</button>
       <button data-s="3"><span><i></i></span>strong</button>
-    </div>
+    </div></div>
   </div>
   <div id="railRow"><div id="rail"></div><button id="tableBtn">Table</button></div>
   <div id="bar">
@@ -249,178 +267,163 @@ input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:t
 "use strict";
 /* The flavor map. Generated by tools/build.js from tools/nodes.js and pasted in by tools/embed.js. Positions are fixed. */
 const MAP = /*MAP*/[
-{"id":"floral","name":"Floral","kind":"C","cat":"floral","parent":null,"color":"#f05794","x":-2,"y":-5.196},
-{"id":"flowers","name":"Flowers","kind":"F","cat":"floral","parent":"floral","color":"#f05794","x":-1,"y":-5.196},
-{"id":"jasmine","name":"Jasmine","kind":"f","cat":"floral","parent":"flowers","color":"#f8f7e5","x":-0.5,"y":-6.062},
-{"id":"rose","name":"Rose","kind":"f","cat":"floral","parent":"flowers","color":"#e472a7","x":0,"y":-5.196},
-{"id":"chamomile","name":"Chamomile","kind":"f","cat":"floral","parent":"flowers","color":"#fbaf25","x":-1.5,"y":-6.062},
-{"id":"lavender","name":"Lavender","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#a78bd0","x":-2.5,"y":-6.062},
-{"id":"honeysuckle","name":"Honeysuckle","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#f3c766","x":-1.5,"y":-4.33},
-{"id":"orange-blossom","name":"Orange blossom","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#f6b46a","x":0.5,"y":-6.062},
-{"id":"hibiscus","name":"Hibiscus","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#d6336c","x":1,"y":-5.196},
-{"id":"bergamot","name":"Bergamot","kind":"f","cat":"floral","parent":"flowers","house":true,"color":"#c3cf4a","x":1.5,"y":-6.062},
-{"id":"black-tea","name":"Black tea","kind":"F","cat":"floral","parent":"floral","color":"#ae667d","x":-2.5,"y":-4.33},
-{"id":"green-tea","name":"Green tea","kind":"f","cat":"floral","parent":"black-tea","house":true,"color":"#9bbf6a","x":-3,"y":-5.196},
-{"id":"fruity","name":"Fruity","kind":"C","cat":"fruity","parent":null,"color":"#ee1d23","x":3,"y":-3.464},
-{"id":"berry","name":"Berry","kind":"F","cat":"fruity","parent":"fruity","color":"#ed2c4b","x":1.5,"y":-4.33},
-{"id":"raspberry","name":"Raspberry","kind":"f","cat":"fruity","parent":"berry","color":"#e32487","x":2,"y":-5.196},
-{"id":"strawberry","name":"Strawberry","kind":"f","cat":"fruity","parent":"berry","color":"#ee293b","x":3,"y":-5.196},
-{"id":"blackberry","name":"Blackberry","kind":"f","cat":"fruity","parent":"berry","color":"#090819","x":2.5,"y":-4.33},
-{"id":"blueberry","name":"Blueberry","kind":"f","cat":"fruity","parent":"berry","color":"#666aac","x":1,"y":-3.464},
-{"id":"cranberry","name":"Cranberry","kind":"f","cat":"fruity","parent":"berry","house":true,"color":"#c8102e","x":0.5,"y":-4.33},
-{"id":"blackcurrant","name":"Blackcurrant","kind":"f","cat":"fruity","parent":"berry","house":true,"color":"#4b2a5a","x":2,"y":-3.464},
-{"id":"citrus-fruit","name":"Citrus fruit","kind":"F","cat":"fruity","parent":"fruity","color":"#fcb914","x":3.5,"y":-4.33},
-{"id":"orange","name":"Orange","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#f47921","x":2.5,"y":-6.062},
-{"id":"grapefruit","name":"Grapefruit","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#f05a5e","x":4,"y":-5.196},
-{"id":"lemon","name":"Lemon","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#f5da02","x":4.5,"y":-4.33},
-{"id":"lime","name":"Lime","kind":"f","cat":"fruity","parent":"citrus-fruit","color":"#91c355","x":5,"y":-3.464},
-{"id":"other-fruit","name":"Other fruit","kind":"F","cat":"fruity","parent":"fruity","color":"#f26648","x":3.5,"y":-2.598},
-{"id":"apple","name":"Apple","kind":"f","cat":"fruity","parent":"other-fruit","color":"#69c071","x":5,"y":-1.732},
-{"id":"pear","name":"Pear","kind":"f","cat":"fruity","parent":"other-fruit","color":"#b2aa1e","x":4,"y":-1.732},
-{"id":"peach","name":"Peach","kind":"f","cat":"fruity","parent":"other-fruit","color":"#f37f51","x":3,"y":-1.732},
-{"id":"cherry","name":"Cherry","kind":"f","cat":"fruity","parent":"other-fruit","color":"#e71158","x":2.5,"y":-2.598},
-{"id":"pomegranate","name":"Pomegranate","kind":"f","cat":"fruity","parent":"other-fruit","color":"#ef4b60","x":4,"y":-3.464},
-{"id":"grape","name":"Grape","kind":"f","cat":"fruity","parent":"other-fruit","color":"#9ec536","x":4.5,"y":-0.866},
-{"id":"pineapple","name":"Pineapple","kind":"f","cat":"fruity","parent":"other-fruit","color":"#f89d1c","x":3.5,"y":-0.866},
-{"id":"coconut","name":"Coconut","kind":"f","cat":"fruity","parent":"other-fruit","color":"#e48e2a","x":2.5,"y":-0.866},
-{"id":"apricot","name":"Apricot","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#f6a45c","x":2,"y":-1.732},
-{"id":"plum","name":"Plum","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#7b3f6e","x":1.5,"y":-2.598},
-{"id":"mango","name":"Mango","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#f9a825","x":3,"y":0},
-{"id":"papaya","name":"Papaya","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#f58a4b","x":3.5,"y":0.866},
-{"id":"melon","name":"Melon","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#b9dd8a","x":4.5,"y":-2.598},
-{"id":"passionfruit","name":"Passionfruit","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"color":"#e9b949","x":4,"y":0},
-{"id":"dried-fruit","name":"Dried fruit","kind":"F","cat":"fruity","parent":"fruity","color":"#d7444f","x":0.5,"y":-2.598},
-{"id":"raisin","name":"Raisin","kind":"f","cat":"fruity","parent":"dried-fruit","color":"#9e1e79","x":0,"y":-3.464},
-{"id":"prune","name":"Prune","kind":"f","cat":"fruity","parent":"dried-fruit","color":"#85558f","x":1,"y":-1.732},
-{"id":"fig","name":"Fig","kind":"f","cat":"fruity","parent":"dried-fruit","house":true,"color":"#7d4e6a","x":1.5,"y":-0.866},
-{"id":"date","name":"Date","kind":"f","cat":"fruity","parent":"dried-fruit","house":true,"color":"#8a5a3c","x":-0.5,"y":-2.598},
-{"id":"sour-fermented","name":"Sour / Fermented","kind":"C","cat":"sour-fermented","parent":null,"color":"#f5ce02","x":6,"y":0},
-{"id":"sour","name":"Sour","kind":"F","cat":"sour-fermented","parent":"sour-fermented","color":"#e2d925","x":6,"y":-1.732},
-{"id":"citric-acid","name":"Citric acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#e4d711","x":6,"y":-3.464},
-{"id":"malic-acid","name":"Malic acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#b4c425","x":5.5,"y":-2.598},
-{"id":"sour-aromatics","name":"Sour aromatics","kind":"f","cat":"sour-fermented","parent":"sour","color":"#c0bd1e","x":6.5,"y":-2.598},
-{"id":"acetic-acid","name":"Acetic acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#9fc78a","x":5.5,"y":-0.866},
-{"id":"butyric-acid","name":"Butyric acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#d6c509","x":7,"y":0},
-{"id":"isovaleric-acid","name":"Isovaleric acid","kind":"f","cat":"sour-fermented","parent":"sour","color":"#71c05a","x":6.5,"y":0.866},
-{"id":"lactic","name":"Lactic","kind":"f","cat":"sour-fermented","parent":"sour","house":true,"color":"#e9dfb6","x":6.5,"y":-0.866},
-{"id":"alcohol-fermented","name":"Alcohol / Fermented","kind":"F","cat":"sour-fermented","parent":"sour-fermented","color":"#b2a113","x":5.5,"y":0.866},
-{"id":"winey","name":"Winey","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#a50a71","x":5,"y":0},
-{"id":"whiskey","name":"Whiskey","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#b03a53","x":4,"y":1.732},
-{"id":"fermented","name":"Fermented","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#d2a808","x":6,"y":1.732},
-{"id":"overripe","name":"Overripe","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","color":"#7e7029","x":4.5,"y":0.866},
-{"id":"sweet","name":"Sweet","kind":"C","cat":"sweet","parent":null,"color":"#f36421","x":-1,"y":-1.732},
-{"id":"brown-sugar","name":"Brown sugar","kind":"F","cat":"sweet","parent":"sweet","color":"#ce7c92","x":-1.5,"y":-0.866},
-{"id":"honey","name":"Honey","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#f47e2a","x":-0.5,"y":-4.33},
-{"id":"caramelized","name":"Caramelized","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#e2a227","x":-2,"y":-1.732},
-{"id":"maple-syrup","name":"Maple syrup","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#d85e25","x":-1,"y":0},
-{"id":"molasses","name":"Molasses","kind":"f","cat":"sweet","parent":"brown-sugar","color":"#230007","x":0,"y":0},
-{"id":"toffee","name":"Toffee","kind":"f","cat":"sweet","parent":"brown-sugar","house":true,"color":"#c98a3c","x":-2.5,"y":-0.866},
-{"id":"butterscotch","name":"Butterscotch","kind":"f","cat":"sweet","parent":"brown-sugar","house":true,"color":"#e0a94a","x":-1.5,"y":0.866},
-{"id":"vanilla","name":"Vanilla","kind":"F","cat":"sweet","parent":"sweet","color":"#f6997d","x":-1.5,"y":-2.598},
-{"id":"vanillin","name":"Vanillin","kind":"F","cat":"sweet","parent":"sweet","color":"#f38088","x":-2.5,"y":-2.598},
-{"id":"overall-sweet","name":"Overall sweet","kind":"F","cat":"sweet","parent":"sweet","color":"#de707a","x":0,"y":-1.732},
-{"id":"sweet-aromatics","name":"Sweet aromatics","kind":"F","cat":"sweet","parent":"sweet","color":"#ce3e6c","x":0.5,"y":-0.866},
-{"id":"candy-like","name":"Candy-like","kind":"f","cat":"sweet","parent":"sweet-aromatics","house":true,"color":"#f59ac0","x":-0.5,"y":-0.866},
-{"id":"marshmallow","name":"Marshmallow","kind":"f","cat":"sweet","parent":"vanilla","house":true,"color":"#f4cfd8","x":-1,"y":-3.464},
-{"id":"nutty-cocoa","name":"Nutty / Cocoa","kind":"C","cat":"nutty-cocoa","parent":null,"color":"#9a7b79","x":-3.5,"y":-2.598},
-{"id":"cocoa","name":"Cocoa","kind":"F","cat":"nutty-cocoa","parent":"nutty-cocoa","color":"#b37122","x":-3,"y":-1.732},
-{"id":"chocolate","name":"Chocolate","kind":"f","cat":"nutty-cocoa","parent":"cocoa","color":"#6b271f","x":-3.5,"y":-0.866},
-{"id":"dark-chocolate","name":"Dark chocolate","kind":"f","cat":"nutty-cocoa","parent":"cocoa","color":"#4a271d","x":-4,"y":-1.732},
-{"id":"milk-chocolate","name":"Milk chocolate","kind":"f","cat":"nutty-cocoa","parent":"cocoa","house":true,"color":"#8a5a44","x":-2,"y":-3.464},
-{"id":"cocoa-nibs","name":"Cocoa nibs","kind":"f","cat":"nutty-cocoa","parent":"cocoa","house":true,"color":"#5a3324","x":-5,"y":-1.732},
-{"id":"nutty","name":"Nutty","kind":"F","cat":"nutty-cocoa","parent":"nutty-cocoa","color":"#b59287","x":-4,"y":-3.464},
-{"id":"hazelnut","name":"Hazelnut","kind":"f","cat":"nutty-cocoa","parent":"nutty","color":"#935f21","x":-3.5,"y":-4.33},
-{"id":"almond","name":"Almond","kind":"f","cat":"nutty-cocoa","parent":"nutty","color":"#d9a99c","x":-4,"y":-5.196},
-{"id":"peanuts","name":"Peanuts","kind":"f","cat":"nutty-cocoa","parent":"nutty","color":"#e4b509","x":-5,"y":-3.464},
-{"id":"walnut","name":"Walnut","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#8b6b4a","x":-6,"y":-3.464},
-{"id":"pecan","name":"Pecan","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#9c6b3c","x":-4.5,"y":-2.598},
-{"id":"cashew","name":"Cashew","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#e2c9a0","x":-4.5,"y":-4.33},
-{"id":"praline","name":"Praline","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"color":"#b98556","x":-3,"y":-3.464},
-{"id":"spices","name":"Spices","kind":"C","cat":"spices","parent":null,"color":"#b90d41","x":-6,"y":0},
-{"id":"brown-spice","name":"Brown spice","kind":"F","cat":"spices","parent":"spices","color":"#be404c","x":-5.5,"y":-0.866},
-{"id":"cinnamon","name":"Cinnamon","kind":"f","cat":"spices","parent":"brown-spice","color":"#e6922f","x":-4.5,"y":-0.866},
-{"id":"nutmeg","name":"Nutmeg","kind":"f","cat":"spices","parent":"brown-spice","color":"#a61619","x":-5.5,"y":-2.598},
-{"id":"clove","name":"Clove","kind":"f","cat":"spices","parent":"brown-spice","color":"#b5796e","x":-5,"y":0},
-{"id":"anise","name":"Anise","kind":"f","cat":"spices","parent":"brown-spice","color":"#c99f19","x":-6,"y":-1.732},
-{"id":"licorice","name":"Licorice","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#33303a","x":-6.5,"y":-0.866},
-{"id":"cardamom","name":"Cardamom","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#9aa86a","x":-6.5,"y":-2.598},
-{"id":"allspice","name":"Allspice","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#8a4b3a","x":-4.5,"y":0.866},
-{"id":"ginger","name":"Ginger","kind":"f","cat":"spices","parent":"brown-spice","house":true,"color":"#d9b25f","x":-7,"y":0},
-{"id":"pepper","name":"Pepper","kind":"F","cat":"spices","parent":"spices","color":"#bc4747","x":-5.5,"y":0.866},
-{"id":"pungent","name":"Pungent","kind":"F","cat":"spices","parent":"spices","color":"#734864","x":-6.5,"y":0.866},
-{"id":"roasted","name":"Roasted","kind":"C","cat":"roasted","parent":null,"color":"#d33727","x":-4,"y":1.732},
-{"id":"cereal","name":"Cereal","kind":"F","cat":"roasted","parent":"roasted","color":"#e4bd2d","x":-2.5,"y":0.866},
-{"id":"malt","name":"Malt","kind":"f","cat":"roasted","parent":"cereal","color":"#ec9b65","x":-2,"y":0},
-{"id":"grain","name":"Grain","kind":"f","cat":"roasted","parent":"cereal","color":"#d0a588","x":-2,"y":1.732},
-{"id":"bread","name":"Bread","kind":"f","cat":"roasted","parent":"cereal","house":true,"color":"#d9b88a","x":-3,"y":1.732},
-{"id":"toast","name":"Toast","kind":"f","cat":"roasted","parent":"cereal","house":true,"color":"#b98a52","x":-3.5,"y":0.866},
-{"id":"biscuit","name":"Biscuit","kind":"f","cat":"roasted","parent":"cereal","house":true,"color":"#e2c58f","x":-3,"y":0},
-{"id":"brown-roast","name":"Brown roast","kind":"f","cat":"roasted","parent":"burnt","color":"#835621","x":-4,"y":0},
-{"id":"pipe-tobacco","name":"Pipe tobacco","kind":"F","cat":"roasted","parent":"roasted","color":"#a49663","x":-5,"y":1.732},
-{"id":"tobacco","name":"Tobacco","kind":"F","cat":"roasted","parent":"roasted","color":"#cfb480","x":-6,"y":1.732},
-{"id":"burnt","name":"Burnt","kind":"F","cat":"roasted","parent":"roasted","color":"#b6804d","x":-4.5,"y":2.598},
-{"id":"smoky","name":"Smoky","kind":"f","cat":"roasted","parent":"burnt","color":"#a97f34","x":-6.5,"y":2.598},
-{"id":"ashy","name":"Ashy","kind":"f","cat":"roasted","parent":"burnt","color":"#94a993","x":-3.5,"y":2.598},
-{"id":"acrid","name":"Acrid","kind":"f","cat":"roasted","parent":"burnt","color":"#b0a068","x":-5.5,"y":2.598},
-{"id":"roast-fault","name":"Roast fault","kind":"X","cat":"fault","parent":null,"group":"roast","color":"#2a2d34","x":-2,"y":3.464},
-{"id":"baked","name":"Baked","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-1.5,"y":2.598},
-{"id":"underdeveloped","name":"Underdeveloped","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":0,"y":3.464},
-{"id":"quakery","name":"Quakery","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-0.5,"y":2.598},
-{"id":"roasty","name":"Roasty","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-2.5,"y":2.598},
-{"id":"scorched","name":"Scorched","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-4,"y":3.464},
-{"id":"tipped","name":"Tipped","kind":"x","cat":"fault","parent":"roast-fault","group":"roast","color":"#2a2d34","x":-3,"y":3.464},
-{"id":"faded","name":"Faded","kind":"x","cat":"fault","parent":null,"group":"age","color":"#2a2d34","x":-1,"y":3.464},
-{"id":"baggy","name":"Baggy","kind":"x","cat":"fault","parent":null,"group":"age","color":"#2a2d34","x":0.5,"y":4.33},
-{"id":"potato","name":"Potato","kind":"x","cat":"fault","parent":null,"group":"green","color":"#2a2d34","x":2.5,"y":6.062},
-{"id":"over-fermented","name":"Over-fermented","kind":"x","cat":"fault","parent":null,"group":"green","color":"#2a2d34","x":5.5,"y":2.598},
-{"id":"other","name":"Other","kind":"C","cat":"other","parent":null,"color":"#00a7d2","x":-2.5,"y":4.33},
-{"id":"chemical","name":"Chemical","kind":"F","cat":"other","parent":"other","color":"#61c6dd","x":-4.5,"y":4.33},
-{"id":"bitter","name":"Bitter","kind":"f","cat":"other","parent":"chemical","color":"#6fc9bf","x":-3.5,"y":4.33},
-{"id":"rubber","name":"Rubber","kind":"f","cat":"other","parent":"chemical","color":"#001631","x":-5,"y":3.464},
-{"id":"petroleum","name":"Petroleum","kind":"f","cat":"other","parent":"chemical","color":"#00a9c1","x":-6,"y":3.464},
-{"id":"skunky","name":"Skunky","kind":"f","cat":"other","parent":"chemical","color":"#5c8296","x":-4,"y":5.196},
-{"id":"medicinal","name":"Medicinal","kind":"f","cat":"other","parent":"chemical","color":"#61a8c4","x":-3,"y":5.196},
-{"id":"salty","name":"Salty","kind":"f","cat":"other","parent":"chemical","color":"#ced2ca","x":-2.5,"y":6.062},
-{"id":"papery-musty","name":"Papery / Musty","kind":"F","cat":"other","parent":"other","color":"#9bbccc","x":0,"y":5.196},
-{"id":"papery","name":"Papery","kind":"f","cat":"other","parent":"papery-musty","color":"#ffffff","x":-1.5,"y":4.33},
-{"id":"cardboard","name":"Cardboard","kind":"f","cat":"other","parent":"papery-musty","color":"#dac346","x":-0.5,"y":4.33},
-{"id":"stale","name":"Stale","kind":"f","cat":"other","parent":"papery-musty","color":"#657d6b","x":-1,"y":5.196},
-{"id":"woody","name":"Woody","kind":"f","cat":"other","parent":"papery-musty","color":"#725c26","x":1,"y":5.196},
-{"id":"phenolic","name":"Phenolic","kind":"f","cat":"other","parent":"papery-musty","color":"#e97e89","x":-2,"y":5.196},
-{"id":"musty-dusty","name":"Musty / dusty","kind":"f","cat":"other","parent":"papery-musty","color":"#caa669","x":1.5,"y":6.062},
-{"id":"musty-earthy","name":"Musty / earthy","kind":"f","cat":"other","parent":"papery-musty","color":"#948547","x":2,"y":5.196},
-{"id":"moldy-damp","name":"Moldy / damp","kind":"f","cat":"other","parent":"papery-musty","color":"#a1ac74","x":0.5,"y":6.062},
-{"id":"animalic","name":"Animalic","kind":"f","cat":"other","parent":"papery-musty","color":"#a0a277","x":-0.5,"y":6.062},
-{"id":"meaty-brothy","name":"Meaty brothy","kind":"f","cat":"other","parent":"papery-musty","color":"#cb817a","x":-1.5,"y":6.062},
-{"id":"green-vegetative","name":"Green / Vegetative","kind":"C","cat":"green-vegetative","parent":null,"color":"#21b252","x":3,"y":3.464},
-{"id":"olive-oil","name":"Olive oil","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#a0b127","x":2.5,"y":2.598},
-{"id":"raw","name":"Raw","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#6c8c39","x":2,"y":3.464},
-{"id":"beany","name":"Beany","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#6f9f95","x":1.5,"y":4.33},
-{"id":"greens","name":"Greens","kind":"F","cat":"green-vegetative","parent":"green-vegetative","color":"#21b252","x":3.5,"y":4.33},
-{"id":"hay-like","name":"Hay-like","kind":"f","cat":"green-vegetative","parent":"greens","color":"#9fa122","x":2.5,"y":4.33},
-{"id":"peapod","name":"Peapod","kind":"f","cat":"green-vegetative","parent":"greens","color":"#47b44a","x":3,"y":5.196},
-{"id":"vegetative","name":"Vegetative","kind":"f","cat":"green-vegetative","parent":"greens","color":"#1eb26a","x":4,"y":5.196},
-{"id":"dark-green","name":"Dark green","kind":"f","cat":"green-vegetative","parent":"greens","color":"#00603d","x":4.5,"y":4.33},
-{"id":"fresh","name":"Fresh","kind":"f","cat":"green-vegetative","parent":"greens","color":"#00ab6f","x":5,"y":3.464},
-{"id":"herb-like","name":"Herb-like","kind":"f","cat":"green-vegetative","parent":"greens","color":"#79c359","x":4.5,"y":2.598},
-{"id":"under-ripe","name":"Under-ripe","kind":"f","cat":"green-vegetative","parent":"greens","color":"#aaca47","x":5,"y":1.732},
-{"id":"grassy","name":"Grassy","kind":"f","cat":"green-vegetative","parent":"greens","house":true,"color":"#7dbb4b","x":4,"y":3.464},
-{"id":"mint","name":"Mint","kind":"f","cat":"green-vegetative","parent":"greens","house":true,"color":"#5bbf9a","x":6,"y":3.464},
-{"id":"mouthfeel","name":"Mouthfeel","kind":"T","cat":"mouthfeel","parent":null,"color":"#ffffff","x":1.5,"y":0.866},
-{"id":"smooth","name":"Smooth","kind":"T","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":0.5,"y":0.866},
-{"id":"syrupy","name":"Syrupy","kind":"t","cat":"mouthfeel","parent":"smooth","color":"#ffffff","x":-0.5,"y":0.866},
-{"id":"silky","name":"Silky","kind":"t","cat":"mouthfeel","parent":"smooth","color":"#ffffff","x":0,"y":1.732},
-{"id":"velvety","name":"Velvety","kind":"t","cat":"mouthfeel","parent":"smooth","color":"#ffffff","x":-1,"y":1.732},
-{"id":"creamy","name":"Creamy","kind":"t","cat":"mouthfeel","parent":"smooth","house":true,"color":"#ffffff","x":1,"y":0},
-{"id":"juicy","name":"Juicy","kind":"t","cat":"mouthfeel","parent":"mouthfeel","house":true,"color":"#ffffff","x":2,"y":0},
-{"id":"oily","name":"Oily","kind":"t","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":2,"y":1.732},
-{"id":"watery","name":"Watery","kind":"t","cat":"mouthfeel","parent":"mouthfeel","house":true,"color":"#ffffff","x":2.5,"y":0.866},
-{"id":"mouth-drying","name":"Mouth-drying","kind":"t","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":3,"y":1.732},
-{"id":"metallic","name":"Metallic","kind":"t","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":3.5,"y":2.598},
-{"id":"rough","name":"Rough","kind":"T","cat":"mouthfeel","parent":"mouthfeel","color":"#ffffff","x":1,"y":1.732},
-{"id":"gritty","name":"Gritty","kind":"t","cat":"mouthfeel","parent":"rough","color":"#ffffff","x":0.5,"y":2.598},
-{"id":"chalky","name":"Chalky","kind":"t","cat":"mouthfeel","parent":"rough","color":"#ffffff","x":1.5,"y":2.598},
-{"id":"sandy","name":"Sandy","kind":"t","cat":"mouthfeel","parent":"rough","color":"#ffffff","x":1,"y":3.464}
+{"id":"floral","name":"Floral","role":"label","kind":"C","cat":"floral","parent":null,"x":-2,"y":-5.196},
+{"id":"flowers","name":"Flowers","role":"label","kind":"F","cat":"floral","parent":"floral","x":0,"y":-5.196},
+{"id":"jasmine","name":"Jasmine","role":"bubble","kind":"f","cat":"floral","parent":"flowers","x":-0.5,"y":-6.062},
+{"id":"rose","name":"Rose","role":"bubble","kind":"f","cat":"floral","parent":"flowers","x":-0.5,"y":-4.33},
+{"id":"chamomile","name":"Chamomile","role":"bubble","kind":"f","cat":"floral","parent":"flowers","x":-1.5,"y":-6.062},
+{"id":"lavender","name":"Lavender","role":"bubble","kind":"f","cat":"floral","parent":"flowers","house":true,"x":-1,"y":-5.196},
+{"id":"honeysuckle","name":"Honeysuckle","role":"bubble","kind":"f","cat":"floral","parent":"flowers","house":true,"x":-1.5,"y":-4.33},
+{"id":"orange-blossom","name":"Orange blossom","role":"bubble","kind":"f","cat":"floral","parent":"flowers","house":true,"x":0.5,"y":-6.062},
+{"id":"hibiscus","name":"Hibiscus","role":"bubble","kind":"f","cat":"floral","parent":"flowers","house":true,"x":0.5,"y":-4.33},
+{"id":"bergamot","name":"Bergamot","role":"bubble","kind":"f","cat":"floral","parent":"flowers","house":true,"x":1,"y":-5.196},
+{"id":"black-tea","name":"Black tea","role":"bubble","kind":"F","cat":"floral","parent":"floral","x":-3,"y":-5.196},
+{"id":"green-tea","name":"Green tea","role":"bubble","kind":"f","cat":"floral","parent":"floral","house":true,"x":-2.5,"y":-6.062},
+{"id":"fruity","name":"Fruity","role":"label","kind":"C","cat":"fruity","parent":null,"x":3,"y":-3.464},
+{"id":"berry","name":"Berry","role":"label","kind":"F","cat":"fruity","parent":"fruity","x":2,"y":-5.196},
+{"id":"raspberry","name":"Raspberry","role":"bubble","kind":"f","cat":"fruity","parent":"berry","x":1.5,"y":-6.062},
+{"id":"strawberry","name":"Strawberry","role":"bubble","kind":"f","cat":"fruity","parent":"berry","x":2.5,"y":-6.062},
+{"id":"blackberry","name":"Blackberry","role":"bubble","kind":"f","cat":"fruity","parent":"berry","x":2.5,"y":-4.33},
+{"id":"blueberry","name":"Blueberry","role":"bubble","kind":"f","cat":"fruity","parent":"berry","x":1,"y":-3.464},
+{"id":"cranberry","name":"Cranberry","role":"bubble","kind":"f","cat":"fruity","parent":"berry","house":true,"x":1.5,"y":-4.33},
+{"id":"blackcurrant","name":"Blackcurrant","role":"bubble","kind":"f","cat":"fruity","parent":"berry","house":true,"x":2,"y":-3.464},
+{"id":"citrus-fruit","name":"Citrus fruit","role":"label","kind":"F","cat":"fruity","parent":"fruity","x":3.5,"y":-4.33},
+{"id":"orange","name":"Orange","role":"bubble","kind":"f","cat":"fruity","parent":"citrus-fruit","x":3,"y":-5.196},
+{"id":"grapefruit","name":"Grapefruit","role":"bubble","kind":"f","cat":"fruity","parent":"citrus-fruit","x":4,"y":-5.196},
+{"id":"lemon","name":"Lemon","role":"bubble","kind":"f","cat":"fruity","parent":"citrus-fruit","x":4.5,"y":-4.33},
+{"id":"lime","name":"Lime","role":"bubble","kind":"f","cat":"fruity","parent":"citrus-fruit","x":5,"y":-3.464},
+{"id":"other-fruit","name":"Other fruit","role":"label","kind":"F","cat":"fruity","parent":"fruity","x":3,"y":-1.732},
+{"id":"apple","name":"Apple","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":4.5,"y":-2.598},
+{"id":"pear","name":"Pear","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":4,"y":-1.732},
+{"id":"peach","name":"Peach","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":2.5,"y":-0.866},
+{"id":"cherry","name":"Cherry","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":2.5,"y":-2.598},
+{"id":"pomegranate","name":"Pomegranate","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":4,"y":-3.464},
+{"id":"grape","name":"Grape","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":3.5,"y":-0.866},
+{"id":"pineapple","name":"Pineapple","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":3,"y":0},
+{"id":"coconut","name":"Coconut","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","x":1,"y":0},
+{"id":"apricot","name":"Apricot","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"x":1.5,"y":-0.866},
+{"id":"plum","name":"Plum","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"x":2,"y":-1.732},
+{"id":"mango","name":"Mango","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"x":2,"y":0},
+{"id":"papaya","name":"Papaya","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"x":2.5,"y":0.866},
+{"id":"melon","name":"Melon","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"x":3.5,"y":-2.598},
+{"id":"passionfruit","name":"Passionfruit","role":"bubble","kind":"f","cat":"fruity","parent":"other-fruit","house":true,"x":4,"y":0},
+{"id":"dried-fruit","name":"Dried fruit","role":"label","kind":"F","cat":"fruity","parent":"fruity","x":0.5,"y":-2.598},
+{"id":"raisin","name":"Raisin","role":"bubble","kind":"f","cat":"fruity","parent":"dried-fruit","x":0,"y":-3.464},
+{"id":"prune","name":"Prune","role":"bubble","kind":"f","cat":"fruity","parent":"dried-fruit","x":1,"y":-1.732},
+{"id":"fig","name":"Fig","role":"bubble","kind":"f","cat":"fruity","parent":"dried-fruit","house":true,"x":1.5,"y":-2.598},
+{"id":"date","name":"Date","role":"bubble","kind":"f","cat":"fruity","parent":"dried-fruit","house":true,"x":0,"y":-1.732},
+{"id":"sour-fermented","name":"Sour / Fermented","role":"label","kind":"C","cat":"sour-fermented","parent":null,"x":4.5,"y":0.866},
+{"id":"sour","name":"Sour","role":"label","kind":"F","cat":"sour-fermented","parent":"sour-fermented","x":5.5,"y":-0.866},
+{"id":"citric-acid","name":"Citric acid","role":"bubble","kind":"f","cat":"sour-fermented","parent":"sour","x":5.5,"y":-2.598},
+{"id":"malic-acid","name":"Malic acid","role":"bubble","kind":"f","cat":"sour-fermented","parent":"sour","x":4.5,"y":-0.866},
+{"id":"sour-aromatics","name":"Sour aromatics","role":"bubble","kind":"f","cat":"sour-fermented","parent":"sour","x":5,"y":-1.732},
+{"id":"acetic-acid","name":"Acetic acid","role":"bubble","kind":"f","cat":"sour-fermented","parent":"sour","x":5,"y":0},
+{"id":"butyric-acid","name":"Butyric acid","role":"bubble","kind":"f","cat":"sour-fermented","parent":"sour","x":6,"y":0},
+{"id":"isovaleric-acid","name":"Isovaleric acid","role":"bubble","kind":"f","cat":"sour-fermented","parent":"sour","x":5.5,"y":0.866},
+{"id":"lactic","name":"Lactic","role":"bubble","kind":"f","cat":"sour-fermented","parent":"sour","house":true,"x":6,"y":-1.732},
+{"id":"alcohol-fermented","name":"Alcohol / Fermented","role":"label","kind":"F","cat":"sour-fermented","parent":"sour-fermented","x":4,"y":1.732},
+{"id":"winey","name":"Winey","role":"bubble","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","x":3.5,"y":0.866},
+{"id":"whiskey","name":"Whiskey","role":"bubble","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","x":5,"y":1.732},
+{"id":"fermented","name":"Fermented","role":"bubble","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","x":6,"y":1.732},
+{"id":"overripe","name":"Overripe","role":"bubble","kind":"f","cat":"sour-fermented","parent":"alcohol-fermented","x":3,"y":1.732},
+{"id":"sweet","name":"Sweet","role":"label","kind":"C","cat":"sweet","parent":null,"x":-1,"y":-1.732},
+{"id":"brown-sugar","name":"Brown sugar","role":"label","kind":"F","cat":"sweet","parent":"sweet","x":-1,"y":0},
+{"id":"honey","name":"Honey","role":"bubble","kind":"f","cat":"sweet","parent":"brown-sugar","x":-0.5,"y":-0.866},
+{"id":"caramelized","name":"Caramelized","role":"bubble","kind":"f","cat":"sweet","parent":"brown-sugar","x":-1.5,"y":-0.866},
+{"id":"maple-syrup","name":"Maple syrup","role":"bubble","kind":"f","cat":"sweet","parent":"brown-sugar","x":0.5,"y":0.866},
+{"id":"molasses","name":"Molasses","role":"bubble","kind":"f","cat":"sweet","parent":"brown-sugar","x":0,"y":0},
+{"id":"toffee","name":"Toffee","role":"bubble","kind":"f","cat":"sweet","parent":"brown-sugar","house":true,"x":-2,"y":0},
+{"id":"butterscotch","name":"Butterscotch","role":"bubble","kind":"f","cat":"sweet","parent":"brown-sugar","house":true,"x":-0.5,"y":0.866},
+{"id":"vanilla","name":"Vanilla","role":"bubble","kind":"F","cat":"sweet","parent":"sweet","x":-1.5,"y":-2.598},
+{"id":"vanillin","name":"Vanillin","role":"bubble","kind":"F","cat":"sweet","parent":"sweet","x":-2.5,"y":-0.866},
+{"id":"overall-sweet","name":"Overall sweet","role":"bubble","kind":"F","cat":"sweet","parent":"sweet","x":-0.5,"y":-2.598},
+{"id":"sweet-aromatics","name":"Sweet aromatics","role":"bubble","kind":"F","cat":"sweet","parent":"sweet","x":1.5,"y":0.866},
+{"id":"candy-like","name":"Candy-like","role":"bubble","kind":"f","cat":"sweet","parent":"sweet","house":true,"x":0.5,"y":-0.866},
+{"id":"marshmallow","name":"Marshmallow","role":"bubble","kind":"f","cat":"sweet","parent":"sweet","house":true,"x":-1,"y":-3.464},
+{"id":"nutty-cocoa","name":"Nutty / Cocoa","role":"label","kind":"C","cat":"nutty-cocoa","parent":null,"x":-3.5,"y":-2.598},
+{"id":"cocoa","name":"Cocoa","role":"label","kind":"F","cat":"nutty-cocoa","parent":"nutty-cocoa","x":-2.5,"y":-2.598},
+{"id":"chocolate","name":"Chocolate","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"cocoa","x":-2,"y":-1.732},
+{"id":"dark-chocolate","name":"Dark chocolate","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"cocoa","x":-3,"y":-1.732},
+{"id":"milk-chocolate","name":"Milk chocolate","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"cocoa","house":true,"x":-2,"y":-3.464},
+{"id":"cocoa-nibs","name":"Cocoa nibs","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"cocoa","house":true,"x":-4,"y":-1.732},
+{"id":"nutty","name":"Nutty","role":"label","kind":"F","cat":"nutty-cocoa","parent":"nutty-cocoa","x":-4,"y":-3.464},
+{"id":"hazelnut","name":"Hazelnut","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"nutty","x":-2.5,"y":-4.33},
+{"id":"almond","name":"Almond","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"nutty","x":-3.5,"y":-4.33},
+{"id":"peanuts","name":"Peanuts","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"nutty","x":-4.5,"y":-4.33},
+{"id":"walnut","name":"Walnut","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"x":-5,"y":-3.464},
+{"id":"pecan","name":"Pecan","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"x":-4.5,"y":-2.598},
+{"id":"cashew","name":"Cashew","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"x":-4,"y":-5.196},
+{"id":"praline","name":"Praline","role":"bubble","kind":"f","cat":"nutty-cocoa","parent":"nutty","house":true,"x":-3,"y":-3.464},
+{"id":"spices","name":"Spices","role":"label","kind":"C","cat":"spices","parent":null,"x":-6,"y":0},
+{"id":"brown-spice","name":"Brown spice","role":"label","kind":"F","cat":"spices","parent":"spices","x":-4.5,"y":-0.866},
+{"id":"cinnamon","name":"Cinnamon","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","x":-3.5,"y":-0.866},
+{"id":"nutmeg","name":"Nutmeg","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","x":-5,"y":-1.732},
+{"id":"clove","name":"Clove","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","x":-4.5,"y":0.866},
+{"id":"anise","name":"Anise","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","x":-6,"y":-1.732},
+{"id":"licorice","name":"Licorice","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","house":true,"x":-5.5,"y":-0.866},
+{"id":"cardamom","name":"Cardamom","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","house":true,"x":-5.5,"y":-2.598},
+{"id":"allspice","name":"Allspice","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","house":true,"x":-4,"y":0},
+{"id":"ginger","name":"Ginger","role":"bubble","kind":"f","cat":"spices","parent":"brown-spice","house":true,"x":-5,"y":0},
+{"id":"pepper","name":"Pepper","role":"bubble","kind":"F","cat":"spices","parent":"spices","x":-5.5,"y":0.866},
+{"id":"pungent","name":"Pungent","role":"bubble","kind":"F","cat":"spices","parent":"spices","x":-6,"y":1.732},
+{"id":"roasted","name":"Roasted","role":"label","kind":"C","cat":"roasted","parent":null,"x":-4,"y":1.732},
+{"id":"cereal","name":"Cereal","role":"label","kind":"F","cat":"roasted","parent":"roasted","x":-3,"y":1.732},
+{"id":"malt","name":"Malt","role":"bubble","kind":"f","cat":"roasted","parent":"cereal","x":-1.5,"y":0.866},
+{"id":"grain","name":"Grain","role":"bubble","kind":"f","cat":"roasted","parent":"cereal","x":-2,"y":1.732},
+{"id":"bread","name":"Bread","role":"bubble","kind":"f","cat":"roasted","parent":"cereal","house":true,"x":-2.5,"y":2.598},
+{"id":"toast","name":"Toast","role":"bubble","kind":"f","cat":"roasted","parent":"cereal","house":true,"x":-3.5,"y":0.866},
+{"id":"biscuit","name":"Biscuit","role":"bubble","kind":"f","cat":"roasted","parent":"cereal","house":true,"x":-2.5,"y":0.866},
+{"id":"brown-roast","name":"Brown roast","role":"bubble","kind":"f","cat":"roasted","parent":"burnt","x":-5,"y":1.732},
+{"id":"pipe-tobacco","name":"Pipe tobacco","role":"bubble","kind":"F","cat":"roasted","parent":"roasted","x":-3,"y":0},
+{"id":"tobacco","name":"Tobacco","role":"bubble","kind":"F","cat":"roasted","parent":"roasted","x":-5.5,"y":2.598},
+{"id":"burnt","name":"Burnt","role":"label","kind":"F","cat":"roasted","parent":"roasted","x":-4.5,"y":2.598},
+{"id":"smoky","name":"Smoky","role":"bubble","kind":"f","cat":"roasted","parent":"burnt","x":-5,"y":3.464},
+{"id":"ashy","name":"Ashy","role":"bubble","kind":"f","cat":"roasted","parent":"burnt","x":-3.5,"y":2.598},
+{"id":"acrid","name":"Acrid","role":"bubble","kind":"f","cat":"roasted","parent":"burnt","x":-4,"y":3.464},
+{"id":"faults","name":"Faults","role":"label","kind":"X","cat":"fault","parent":null,"x":-0.5,"y":2.598},
+{"id":"baked","name":"Baked","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"roast","x":-1,"y":1.732},
+{"id":"underdeveloped","name":"Underdeveloped","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"roast","x":1,"y":1.732},
+{"id":"quakery","name":"Quakery","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"roast","x":0,"y":1.732},
+{"id":"roasty","name":"Roasty","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"roast","x":-1.5,"y":2.598},
+{"id":"scorched","name":"Scorched","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"roast","x":-2,"y":3.464},
+{"id":"tipped","name":"Tipped","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"roast","x":-1,"y":3.464},
+{"id":"faded","name":"Faded","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"age","x":0,"y":3.464},
+{"id":"baggy","name":"Baggy","role":"bubble","kind":"x","cat":"fault","parent":"faults","group":"age","x":0.5,"y":2.598},
+{"id":"potato","name":"Potato","role":"bubble","kind":"x","cat":"fault","parent":null,"group":"green","x":2.5,"y":6.062},
+{"id":"over-fermented","name":"Over-fermented","role":"bubble","kind":"x","cat":"fault","parent":null,"group":"green","x":5.5,"y":2.598},
+{"id":"other","name":"Other","role":"label","kind":"C","cat":"other","parent":null,"x":-1.5,"y":4.33},
+{"id":"chemical","name":"Chemical","role":"label","kind":"F","cat":"other","parent":"other","x":-3,"y":5.196},
+{"id":"bitter","name":"Bitter","role":"bubble","kind":"f","cat":"other","parent":"chemical","x":-2.5,"y":4.33},
+{"id":"rubber","name":"Rubber","role":"bubble","kind":"f","cat":"other","parent":"chemical","x":-3,"y":3.464},
+{"id":"petroleum","name":"Petroleum","role":"bubble","kind":"f","cat":"other","parent":"chemical","x":-4.5,"y":4.33},
+{"id":"skunky","name":"Skunky","role":"bubble","kind":"f","cat":"other","parent":"chemical","x":-3.5,"y":4.33},
+{"id":"medicinal","name":"Medicinal","role":"bubble","kind":"f","cat":"other","parent":"chemical","x":-2.5,"y":6.062},
+{"id":"salty","name":"Salty","role":"bubble","kind":"f","cat":"other","parent":"chemical","x":-2,"y":5.196},
+{"id":"papery-musty","name":"Papery / Musty","role":"label","kind":"F","cat":"other","parent":"other","x":0,"y":5.196},
+{"id":"papery","name":"Papery","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":-0.5,"y":4.33},
+{"id":"cardboard","name":"Cardboard","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":0.5,"y":4.33},
+{"id":"stale","name":"Stale","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":-1,"y":5.196},
+{"id":"woody","name":"Woody","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":1.5,"y":4.33},
+{"id":"phenolic","name":"Phenolic","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":-1.5,"y":6.062},
+{"id":"musty-dusty","name":"Musty / dusty","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":1,"y":5.196},
+{"id":"musty-earthy","name":"Musty / earthy","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":2,"y":5.196},
+{"id":"moldy-damp","name":"Moldy / damp","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":1.5,"y":6.062},
+{"id":"animalic","name":"Animalic","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":0.5,"y":6.062},
+{"id":"meaty-brothy","name":"Meaty brothy","role":"bubble","kind":"f","cat":"other","parent":"papery-musty","x":-0.5,"y":6.062},
+{"id":"green-vegetative","name":"Green / Vegetative","role":"label","kind":"C","cat":"green-vegetative","parent":null,"x":2,"y":3.464},
+{"id":"olive-oil","name":"Olive oil","role":"bubble","kind":"F","cat":"green-vegetative","parent":"green-vegetative","x":2,"y":1.732},
+{"id":"raw","name":"Raw","role":"bubble","kind":"F","cat":"green-vegetative","parent":"green-vegetative","x":1.5,"y":2.598},
+{"id":"beany","name":"Beany","role":"bubble","kind":"F","cat":"green-vegetative","parent":"green-vegetative","x":1,"y":3.464},
+{"id":"greens","name":"Greens","role":"label","kind":"F","cat":"green-vegetative","parent":"green-vegetative","x":4,"y":3.464},
+{"id":"hay-like","name":"Hay-like","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","x":2.5,"y":4.33},
+{"id":"peapod","name":"Peapod","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","x":3,"y":3.464},
+{"id":"vegetative","name":"Vegetative","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","x":3,"y":5.196},
+{"id":"dark-green","name":"Dark green","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","x":3.5,"y":4.33},
+{"id":"fresh","name":"Fresh","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","x":4.5,"y":4.33},
+{"id":"herb-like","name":"Herb-like","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","x":3.5,"y":2.598},
+{"id":"under-ripe","name":"Under-ripe","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","x":4.5,"y":2.598},
+{"id":"grassy","name":"Grassy","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","house":true,"x":2.5,"y":2.598},
+{"id":"mint","name":"Mint","role":"bubble","kind":"f","cat":"green-vegetative","parent":"greens","house":true,"x":5,"y":3.464}
 ]/*END*/;
 
 /* ================= helpers ================= */
@@ -428,57 +431,70 @@ const $ = id => document.getElementById(id);
 const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
 const uid = () => Math.random().toString(36).slice(2,10);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const INK = "#16181D", FONT = getComputedStyle(document.documentElement).getPropertyValue("--font");
+const BG = "#0B0C0F", DARK = "#0E0F12", FONT = getComputedStyle(document.documentElement).getPropertyValue("--font");
 function tick(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }   // Android only; iPhone web pages cannot buzz
 let toastT = 0;
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2600); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2400); }
 
 /* ================= map data ================= */
-const P = 90, BASE = 70;                       // P: distance between bubble centres, BASE: bubble width, both in screen points
+const U = 100;                                  // map units between neighbouring cells
+const BUB = 90, SIG = 230, SMIN = .3;           // lens: width of the centre bubble, how wide the full-size area is, how small the edge dots get
 const N = Object.fromEntries(MAP.map(n=>[n.id,n]));
-const BREAK = {underdeveloped:["Under-","developed"],passionfruit:["Passion","fruit"],butterscotch:["Butter-","scotch"],marshmallow:["Marsh-","mallow"],
-  honeysuckle:["Honey-","suckle"],blackcurrant:["Black-","currant"],pomegranate:["Pome-","granate"],"over-fermented":["Over-","fermented"],"mouth-drying":["Mouth-","drying"]};
+const CATS = ["floral","fruity","sour-fermented","nutty-cocoa","sweet","green-vegetative","spices","roasted","other"];   // grid order, row by row
+/* colour: one hue per category (lightness, colourfulness, hue angle); families and flavors shift it only slightly */
+const HUES = {floral:[.80,.115,352],fruity:[.665,.195,24],"sour-fermented":[.865,.155,100],"green-vegetative":[.75,.155,148],other:[.72,.105,236],
+  roasted:[.68,.022,70],spices:[.69,.145,305],"nutty-cocoa":[.625,.095,50],sweet:[.80,.145,75]};
+function oklch(L,C,h){ const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180);
+  const l=(L+0.3963377774*a+0.2158037573*b)**3, m=(L-0.1055613458*a-0.0638541728*b)**3, s=(L-0.0894841775*a-1.2914855480*b)**3;
+  return "#"+[4.0767416621*l-3.3077115913*m+0.2309699292*s,-1.2684380046*l+2.6097574011*m-0.3413193965*s,-0.0041960863*l-0.7034186147*m+1.7076147010*s]
+    .map(v=>{ v=clamp(v); v=v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055; return Math.round(v*255).toString(16).padStart(2,"0"); }).join(""); }
+(function paint(){ const fams={}, idx={};
+  for(const n of MAP){ if(n.cat==="fault"){ n.color="#F5A524"; continue; } const list=fams[n.cat]=fams[n.cat]||[];
+    n._f = n.role==="label"&&n.kind==="F" ? n.id : n.kind==="f"&&n.parent!==n.cat ? n.parent : "_";
+    if(!list.includes(n._f)) list.push(n._f); idx[n.cat+n._f]=(idx[n.cat+n._f]||0)+1; n._i=idx[n.cat+n._f]; }
+  for(const n of MAP){ if(n.cat==="fault") continue; const H=HUES[n.cat], list=fams[n.cat], fi=list.indexOf(n._f), k=fi-(list.length-1)/2;
+    n.color = n.kind==="C" ? oklch(H[0],H[1],H[2]) : oklch(H[0]+(fi%2?-.03:.018)+((n._i%3)-1)*.016, H[1]*(n._f==="_"?.9:1), H[2]+k*6); } })();
+const HY = "chamo-mile laven-der honey-suckle hibis-cus berga-mot rasp-berry straw-berry black-berry blue-berry cran-berry black-currant grape-fruit pome-granate pine-apple pas-sion-fruit aro-matics isova-leric fer-mented over-ripe caramel-ized molas-ses butter-scotch vanil-lin marsh-mallow choco-late hazel-nut cinna-mon lico-rice carda-mom all-spice under-devel-oped petro-leum medi-cinal card-board phen-olic anim-alic vege-tative lemon-grass goose-berry water-melon elder-flower tanger-ine nec-tarine";
+const CUTS = Object.fromEntries(HY.split(" ").map(w=>[w.replace(/-/g,""),w.split("-").map(p=>p.length)]));
 const GROUPNAME = {roast:"Roast fault",age:"Age fault",green:"Green fault"};
-const CATCOLOR = c => c==="fault" ? "#3A3D46" : c==="mouthfeel" ? "#AEB4BF" : (N[c] ? N[c].color : "#999999");
-const lum = h => { const n=parseInt(h.slice(1),16); return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255); };
-const typeOf = n => n.cat==="fault" ? "fault" : n.cat==="mouthfeel" ? "mouthfeel" : "flavor";
-function pathOf(n){ const out=[]; let p=n.parent&&N[n.parent]; while(p){ out.unshift(p.name); p=p.parent&&N[p.parent]; } if(!out.length&&n.cat==="fault"&&n.kind==="x") out.push(GROUPNAME[n.group]||"Fault"); return out; }
 let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
 (function prep(){
   const c=document.createElement("canvas").getContext("2d"); c.font="600 13px "+FONT;
   for(const n of MAP){
-    n.px=n.x*P; n.py=n.y*P; minX=Math.min(minX,n.px); maxX=Math.max(maxX,n.px); minY=Math.min(minY,n.py); maxY=Math.max(maxY,n.py);
-    n.hub = n.kind==="C"||n.kind==="X"||n.id==="mouthfeel";
-    if(BREAK[n.id]) n.lines=BREAK[n.id];
-    else if(n.name.length<=9) n.lines=[n.name];
-    else { n.lines=[]; for(const t of n.name.split(" ")){ const l=n.lines.length-1; if(l>=0&&(n.lines[l]+" "+t).length<=10) n.lines[l]+=" "+t; else n.lines.push(t); } }
-    n.w13=Math.max(...n.lines.map(l=>c.measureText(l).width));
-    n.type=typeOf(n);
-    if(n.type==="fault") n.color="#2A2D34";
-    n.tc = n.type==="mouthfeel" ? INK : lum(n.color)>160 ? INK : "#fff";
-    n.pale = lum(n.color)>205;
-    n.path=pathOf(n);
+    n.px=n.x*U; n.py=n.y*U; minX=Math.min(minX,n.px); maxX=Math.max(maxX,n.px); minY=Math.min(minY,n.py); maxY=Math.max(maxY,n.py);
+    const A=[]; if(n.name.length<=10) A.push(n.name); else for(const t of n.name.split(" ")){ const l=A.length-1; if(l>=0&&(A[l]+" "+t).length<=10) A[l]+=" "+t; else A.push(t); }
+    const B=[]; for(const t of n.name.replace(/-/g,"- ").split(" ")){ const cut=CUTS[t.toLowerCase()]; if(!cut){ const l=B.length-1; if(t==="/"&&l>=0){ B[l]+="/"; continue; } if(l>=0&&!/[-\/]$/.test(B[l])&&(B[l]+" "+t).length<=7) B[l]+=" "+t; else B.push(t); continue; }
+      let p=0; cut.forEach((len,i)=>{ B.push(t.slice(p,p+len)+(i<cut.length-1?"-":"")); p+=len; }); }
+    const lay=L=>({lines:L,w:L.map(l=>c.measureText(l).width)});
+    n.lay=[lay(A)]; if(B.join("|")!==A.join("|")) n.lay.push(lay(B)); n.lines=A; n.w13=Math.max(...n.lay[0].w);
+    n.type = n.cat==="fault" ? "fault" : "flavor";
+    n.path=[]; let p=n.parent&&N[n.parent]; while(p){ n.path.unshift(p.name); p=p.parent&&N[p.parent]; }
+    if(n.kind==="x") n.path=[GROUPNAME[n.group]];
   }
 })();
 const midX=(minX+maxX)/2, midY=(minY+maxY)/2;
 function nearest(x,y){ let b=null,bd=1e18; for(const n of MAP){ const d=(n.px-x)**2+(n.py-y)**2; if(d<bd){bd=d;b=n;} } return b; }
-/* soft colour wash behind the bubbles, painted once: this is what makes territories readable when zoomed out */
-const TS=.2, TPAD=P*1.6, tint=document.createElement("canvas");
-(function paintTint(){
-  tint.width=Math.ceil((maxX-minX+TPAD*2)*TS); tint.height=Math.ceil((maxY-minY+TPAD*2)*TS);
-  const c=tint.getContext("2d"), R=P*1.25*TS;
-  for(const n of MAP){ const x=(n.px-minX+TPAD)*TS, y=(n.py-minY+TPAD)*TS, col=CATCOLOR(n.cat), g=c.createRadialGradient(x,y,0,x,y,R);
-    g.addColorStop(0,col+"70"); g.addColorStop(1,col+"00"); c.fillStyle=g; c.fillRect(x-R,y-R,R*2,R*2); }
-})();
+/* mouthfeel words live on the Structure page, with Body */
+const MOUTH = [["smooth","Smooth"],["syrupy","Syrupy","Smooth"],["silky","Silky","Smooth"],["velvety","Velvety","Smooth"],["creamy","Creamy","Smooth"],["juicy","Juicy"],["oily","Oily"],
+  ["watery","Watery"],["mouth-drying","Mouth-drying"],["metallic","Metallic"],["rough","Rough"],["gritty","Gritty","Rough"],["chalky","Chalky","Rough"],["sandy","Sandy","Rough"]];
+const ALL = Object.assign({},N);                // every notable thing by id: map cells and mouthfeel words
+for(const m of MOUTH) ALL[m[0]]={id:m[0],name:m[1],type:"mouthfeel",role:"chip",cat:"mouthfeel",path:m[2]?["Mouthfeel",m[2]]:["Mouthfeel"],color:"#C9CDD4"};
+/* the lens: full size at the centre, shrinking smoothly to dots at the edges, with positions pulled in to match */
+const erf=x=>{ const t=1/(1+.3275911*x); return 1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x); };
+const lensS=(d,g)=>SMIN+(1-SMIN)*Math.exp(-(d/g)*(d/g)), lensR=(d,g)=>SMIN*d+(1-SMIN)*g*.8862269*erf(d/g);
+/* the biggest type that sits inside a bubble of a given width, line by line against the circle */
+function fitFont(L,sd){ const R=sd/2-Math.max(2.5,sd*.06), k=L.lines.length; for(let fs=Math.min(17,sd*.24);fs>=9.5;fs-=.5){ const lh=fs*1.08; let ok=true;
+  for(let i=0;i<k&&ok;i++){ const o=Math.abs(i-(k-1)/2)*lh+fs*.42; ok=o<R&&L.w[i]*fs/13<=2*Math.sqrt(R*R-o*o); } if(ok) return fs; } return 0; }
+function labelFor(n,sd){ const key=Math.round(sd); if(n._k!==key){ n._k=key; const a=fitFont(n.lay[0],sd), b=n.lay[1]?fitFont(n.lay[1],sd):0, useA=a>=12.5||a>=b; n._l=useA?n.lay[0]:n.lay[1]; n._fs=useA?a:b; } return n._fs; }
 
 /* ================= state ================= */
-const KEY = "tasting-table-proto-v2";
+const KEY = "tasting-table-proto-v3";
 const PASSES = [{n:"Dry",from:-1e9},{n:"Crust",from:0},{n:"Hot",from:8},{n:"Warm",from:16},{n:"Cool",from:26}];   // display only: the record is minutes since the pour
 const ATTRS = [["acidity","Acidity"],["sweetness","Sweetness"],["body","Body"],["finish","Finish"]];
 const QW = [,"extremely low","very low","moderately low","slightly low","neither high nor low","slightly high","moderately high","very high","extremely high"];
 const SW = [,"faint","medium","strong"];
 const iso = t => new Date(t).toISOString().slice(0,10);
-function demo(){ const d=Date.now(), day=864e5; return {v:2,savedAt:0,
+function demo(){ const d=Date.now(), day=864e5; return {v:3,savedAt:0,
   table:{id:uid(),createdAt:d,pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:true,cups:[
     {id:"c1",pos:1,label:"Ethiopia Guji natural",roast:"1482",roastedOn:iso(d-6*day)},
     {id:"c2",pos:2,label:"Colombia Huila washed",roast:"1479",roastedOn:iso(d-9*day)},
@@ -486,7 +502,7 @@ function demo(){ const d=Date.now(), day=864e5; return {v:2,savedAt:0,
     {id:"c4",pos:4,label:"Retail bag, Kenya AB",roast:"",roastedOn:iso(d-31*day)},
     {id:"c5",pos:5,label:"Green sample B",roast:"",roastedOn:""}]},
   marks:[], ui:{cup:"c1",mode:"flavor",focus:"sweet"}}; }
-function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.v===2&&s.table&&s.table.cups.length) return s; }catch(e){} return null; }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.v===3&&s.table&&s.table.cups.length) return s; }catch(e){} return null; }
 let S = load() || demo();
 const cloud = {ref:null, ok:false, busy:false, dirty:false, timer:0};
 function save(){
@@ -512,9 +528,9 @@ async function initCloud(){
     cloud.ref = ref; cloud.ok = true;
     if(snap.exists){
       const d = snap.data(), remote = d && d.json ? JSON.parse(d.json) : null;
-      if(remote && remote.v===2 && (S.table.demo || remote.savedAt > S.savedAt) && !remote.table.demo){
+      if(remote && remote.v===3 && (S.table.demo || remote.savedAt > S.savedAt) && !remote.table.demo){
         S = remote; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
-        goTo(N[S.ui.focus]||N.sweet,true); render();
+        render();
       }
     }
     if(!S.table.demo){ cloud.dirty = true; flushCloud(); }
@@ -545,7 +561,7 @@ function noteState(cupId){ const cp=curPass(), o={};
   for(const m of S.marks){ if(m.cup!==cupId||!m.node) continue; const e=o[m.node]||(o[m.node]={cur:null,prev:null});
     if(passOf(m.min)===cp) e.cur=m; else if(!e.prev||m.at>e.prev.at) e.prev=m; }
   return o; }
-function setNote(id,strength){ if(locked()) return; const n=N[id], e=NS[id];
+function setNote(id,strength){ if(locked()) return; const n=ALL[id], e=NS[id];
   if(e&&e.cur) e.cur.strength=strength; else push({kind:n.type,node:id,name:n.name,path:n.path,strength});
   pops[id]=performance.now(); tick(); touch(); render(); }
 function removeNote(id){ if(locked()) return; const e=NS[id]; if(!e||!e.cur) return; S.marks=S.marks.filter(m=>m!==e.cur); touch(); render(); }
@@ -563,99 +579,129 @@ const commentsOf = cupId => S.marks.filter(m=>m.cup===cupId&&m.kind==="comment")
 
 /* ================= the map ================= */
 const cv=$("map"), ctx=cv.getContext("2d");
-let W=0,H=0,DPR=1,focusY=0,zFit=.28,focusId=S.ui.focus&&N[S.ui.focus]?S.ui.focus:"sweet",raf=0,lastT=0,wholeOn=false;
-const cam={x:N[focusId].px,y:N[focusId].py,z:1,tx:null,ty:null,tz:1};
-const ptrs=new Map(); let drag=null, pinch=null;
+let view="grid", sel=S.ui.focus&&N[S.ui.focus]?S.ui.focus:"sweet", W=0,H=0,DPR=1,focusY=0,midH=400,zFit=.25,raf=0,lastT=0;
+const cam={x:N[sel].px,y:N[sel].py,k:1,sig:SIG,w:0,f:0,tx:null,ty:null,tk:1,tsig:SIG,tw:0};      // k: lens size, sig: lens width, w: 0 = lens, 1 = whole map
+let catOpen=null, fitCat=null;                  // the category opened from the grid, while the map is still fitted to it; cam.f: how far its neighbours are pushed back
+const ptrs=new Map(); let drag=null, pinch=null, caught=false, press=null, pressAmt=0, backT=0;
 function layout(){
   DPR=Math.min(window.devicePixelRatio||1,3); W=window.innerWidth; H=window.innerHeight;
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   const t=$("top").getBoundingClientRect().bottom, b=$("bottom").getBoundingClientRect().top;
-  focusY=(t+b)/2; const st=document.documentElement.style; st.setProperty("--topH",t+"px"); st.setProperty("--botH",(H-b)+"px");
-  zFit=Math.min((W-12)/(maxX-minX+P),(b-t-12)/(maxY-minY+P)); request();
+  focusY=(t+b)/2; midH=b-t; const st=document.documentElement.style; st.setProperty("--topH",t+"px"); st.setProperty("--botH",(H-b)+"px");
+  zFit=Math.min((W-20)/(maxX-minX+U),(midH-70)/(maxY-minY+U));
+  const g=Math.max(180,Math.min(W-40,midH-74,380)); $("cats").style.width=$("cats").style.height=g+"px"; for(const b of $("cats").children) b.style.fontSize=clamp(g/22,10,16)+"px";
+  request();
 }
 function request(){ if(!raf) raf=requestAnimationFrame(frame); }
-function frame(t){ raf=0; const dt=Math.min(.05,(t-lastT)/1000||.016); lastT=t;
-  if(cam.tx!=null){ const k=1-Math.exp(-dt*10); cam.x+=(cam.tx-cam.x)*k; cam.y+=(cam.ty-cam.y)*k; cam.z+=(cam.tz-cam.z)*k;
-    if(Math.abs(cam.tx-cam.x)<.3&&Math.abs(cam.ty-cam.y)<.3&&Math.abs(cam.tz-cam.z)<.002){ cam.x=cam.tx; cam.y=cam.ty; cam.z=cam.tz; cam.tx=null; }
-    else request(); updateFocus(); }
-  draw(); }
-function goTo(n,instant){ cam.tx=n.px; cam.ty=n.py; cam.tz=1; $("wholeBtn").classList.remove("on");
-  if(instant){ cam.x=cam.tx; cam.y=cam.ty; cam.z=1; cam.tx=null; } updateFocus(); lastT=performance.now(); request(); }
-function updateFocus(){
-  const gliding=cam.tx!=null&&!drag, z=gliding?cam.tz:cam.z;
-  if(z<.6){ if(!wholeOn){ wholeOn=true; renderFocus(); } return; }
-  const n=nearest(gliding?cam.tx:cam.x, gliding?cam.ty:cam.y);
-  if(n.id!==focusId||wholeOn){ wholeOn=false; focusId=n.id; S.ui.focus=n.id; renderFocus(); if(drag) tick(); } }
-function shape(n,x,y,r){ ctx.beginPath();
-  if(n.type==="mouthfeel"){ const q=r*.56, a=r*.94; ctx.moveTo(x-a+q,y-a); ctx.arcTo(x+a,y-a,x+a,y+a,q); ctx.arcTo(x+a,y+a,x-a,y+a,q); ctx.arcTo(x-a,y+a,x-a,y-a,q); ctx.arcTo(x-a,y-a,x+a,y-a,q); ctx.closePath(); }
-  else if(n.type==="fault"){ const R=r*1.07, q=r*.22, pts=[]; for(let i=0;i<6;i++){ const a=Math.PI/6+i*Math.PI/3; pts.push([x+R*Math.cos(a),y+R*Math.sin(a)]); }
-    ctx.moveTo((pts[5][0]+pts[0][0])/2,(pts[5][1]+pts[0][1])/2); for(let i=0;i<6;i++){ const p=pts[i], nx=pts[(i+1)%6]; ctx.arcTo(p[0],p[1],(p[0]+nx[0])/2,(p[1]+nx[1])/2,q); } ctx.closePath(); }
-  else ctx.arc(x,y,r,0,Math.PI*2); }
-function drawNode(n,zk,focus){
-  const x=n.sx,y=n.sy,r=n.sd/2;
-  if(focus){ ctx.save(); ctx.shadowColor="rgba(22,24,29,.30)"; ctx.shadowBlur=20; ctx.shadowOffsetY=7; }
-  shape(n,x,y,r); ctx.fillStyle=n.type==="mouthfeel"?"#fff":n.color; ctx.fill();
-  if(focus) ctx.restore();
-  if(n.type==="mouthfeel"){ ctx.lineWidth=1.25; ctx.strokeStyle="rgba(22,24,29,.22)"; ctx.stroke(); }
-  else if(n.type==="fault"){ ctx.lineWidth=1.75; ctx.strokeStyle="#E8A100"; ctx.stroke(); }
-  else if(n.pale){ ctx.lineWidth=1; ctx.strokeStyle="rgba(22,24,29,.16)"; ctx.stroke(); }
-  if(n.hub&&zk>.4){ shape(n,x,y,r-4.5); ctx.lineWidth=1.5; ctx.strokeStyle=n.tc==="#fff"?"rgba(255,255,255,.6)":"rgba(22,24,29,.4)"; ctx.stroke(); }
-  const e=NS[n.id];
-  if(e&&(e.cur||e.prev)){ const m=e.cur||e.prev, lw=(1.2+m.strength*1.3)*Math.max(.5,cam.z); ctx.lineWidth=lw; ctx.strokeStyle=INK;
-    if(!e.cur) ctx.setLineDash([lw*1.6,lw*1.8]); shape(n,x,y,r+2.5+lw/2); ctx.stroke(); ctx.setLineDash([]); }
-  if(zk>.55){ const k=n.lines.length, avail=n.sd*(k===1?.84:k===2?.78:.66), fs=Math.max(7,Math.min(n.sd*.2,13*avail/n.w13,17));
-    ctx.globalAlpha=clamp((zk-.55)/.3); ctx.fillStyle=n.tc; ctx.font=(n.hub?800:n.kind==="F"||n.kind==="T"?700:600)+" "+fs.toFixed(1)+"px "+FONT;
-    ctx.textAlign="center"; ctx.textBaseline="middle"; const lh=fs*1.1, y0=y-(k-1)*lh/2+fs*.04;
-    for(let i=0;i<k;i++) ctx.fillText(n.lines[i],x,y0+i*lh); ctx.globalAlpha=1; }
+function frame(t){ raf=0; const dt=Math.min(.05,(t-lastT)/1000||.016), k=1-Math.exp(-dt*10); lastT=t; let moving=false;
+  if(cam.tx!=null){ cam.x+=(cam.tx-cam.x)*k; cam.y+=(cam.ty-cam.y)*k;
+    if(Math.abs(cam.tx-cam.x)<.4&&Math.abs(cam.ty-cam.y)<.4){ cam.x=cam.tx; cam.y=cam.ty; cam.tx=null; } else moving=true; }
+  if(Math.abs(cam.tw-cam.w)>.003){ cam.w+=(cam.tw-cam.w)*k; moving=true; } else cam.w=cam.tw;
+  if(Math.abs(cam.tk-cam.k)>.002){ cam.k+=(cam.tk-cam.k)*k; moving=true; } else cam.k=cam.tk;
+  const tf=catOpen?1:0; if(Math.abs(tf-cam.f)>.01){ cam.f+=(tf-cam.f)*k; moving=true; } else cam.f=tf;
+  if(Math.abs(cam.tsig-cam.sig)>1){ cam.sig+=(cam.tsig-cam.sig)*k; moving=true; } else cam.sig=cam.tsig;
+  const pt=press?1:0; if(Math.abs(pt-pressAmt)>.02){ pressAmt+=(pt-pressAmt)*(1-Math.exp(-dt*32)); moving=true; } else pressAmt=pt;
+  if(draw()||moving) request(); }
+/* opening a category: try a few centres, lens widths and sizes, and keep the one that puts the whole category on screen
+   with the most flavors large enough to carry their name */
+function fitLens(cat){ const mem=MAP.filter(n=>n.cat===cat&&(cat!=="fault"||n.id==="faults"||n.parent==="faults")), hub=cat==="fault"?N.faults:N[cat];
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,sx=0,sy=0; for(const n of mem){ x0=Math.min(x0,n.px); x1=Math.max(x1,n.px); y0=Math.min(y0,n.py); y1=Math.max(y1,n.py); sx+=n.px; sy+=n.py; }
+  const top=focusY-midH/2, bot=focusY+midH/2; let best=null;
+  for(const c of [[(x0+x1)/2,(y0+y1)/2],[sx/mem.length,sy/mem.length],[hub.px,hub.py]]) for(const g of [230,300,400,560,800,1500]) for(let k=1;k>=.5;k-=.02){
+    let ok=true, lab=0, mn=1e9;
+    for(const n of mem){ const dx=n.px-c[0], dy=n.py-c[1], d=Math.hypot(dx,dy), f=(d>.001?lensR(d,g)/d:1)*k, x=W/2+dx*f, y=focusY+dy*f, sd=BUB*lensS(d,g)*k, r=n.role==="label"?sd*.3:sd/2;
+      if(x-r<5||x+r>W-5||y-r<top+4||y+r>bot-4){ ok=false; break; }
+      if(n.role==="bubble"){ mn=Math.min(mn,sd); if(labelFor(n,sd)>=10.4) lab++; } }
+    if(!ok) continue;
+    const score=lab*1000+Math.min(mn,60)*5-g/100; if(!best||score>best.score) best={score,lab,x:c[0],y:c[1],k,sig:g}; break; }
+  return best||{x:hub.px,y:hub.py,k:.5,sig:1500}; }
+function select(n){ if(n.id!==sel){ sel=n.id; S.ui.focus=n.id; renderFocus(); } }
+function goTo(n){ if(catOpen&&n.cat!==catOpen){ catOpen=null; cam.tk=1; cam.tsig=SIG; }      // drifted over the border: back to the everyday lens
+  cam.tx=n.px; cam.ty=n.py; cam.tw=0; select(n); renderFocus(); lastT=performance.now(); request(); }
+function openAt(n,L){ cam.x=L?L.x:n.px; cam.y=L?L.y:n.py; cam.tx=null; cam.w=cam.tw=0; cam.tk=L?L.k:1; cam.k=cam.tk*.8; cam.sig=cam.tsig=L?L.sig:SIG; catOpen=fitCat=L?n.cat:null; cam.f=L?1:0;
+  sel=n.id; S.ui.focus=n.id; setView("map"); }
+function openCat(cat){ openAt(cat==="fault"?N.faults:N[cat],fitLens(cat)); }
+function openWhole(){ cam.x=midX; cam.y=midY; cam.tx=null; cam.w=cam.tw=1; cam.k=cam.tk=1; cam.sig=cam.tsig=SIG; catOpen=null; setView("map"); }
+function setView(v){ clearTimeout(backT); view=v; drag=null; press=null; ptrs.clear(); lastT=performance.now(); render(); }
+function liveSel(){ if(cam.w>.5) return; const n=nearest(clamp(cam.x,minX,maxX),clamp(cam.y,minY,maxY)); if(n.id!==sel){ select(n); tick(); } }
+function ring(n,x,y,r,scale){ const e=NS[n.id]; if(!e) return; const m=e.cur||e.prev, lw=(1.1+m.strength*.95)*scale; ctx.lineWidth=lw; ctx.strokeStyle="#fff";
+  if(!e.cur) ctx.setLineDash([lw*1.7,lw*1.9]); ctx.beginPath(); ctx.arc(x,y,r+lw/2+1.5*scale,0,6.2832); ctx.stroke(); ctx.setLineDash([]); }
+function drawBubble(n,lens,isSel){
+  const x=n.sx,y=n.sy,r=n.sd/2,fault=n.type==="fault";
+  if(isSel){ ctx.save(); ctx.shadowColor=n.color; ctx.shadowBlur=30; }
+  ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fillStyle=fault?"#1A1508":n.color; ctx.fill();
+  if(isSel) ctx.restore();
+  if(fault){ ctx.lineWidth=Math.max(1,r*.045); ctx.strokeStyle=n.color; ctx.stroke(); }
+  if(n===press&&pressAmt>0){ ctx.fillStyle="rgba(255,255,255,"+(.2*pressAmt).toFixed(3)+")"; ctx.fill(); }
+  ring(n,x,y,r,clamp(r/36,.45,1));
+  const fs=lens>.5&&n.out<.5?labelFor(n,n.sd/(1-.5*n.out)):0, a=clamp((fs-9.9)/.5)*clamp((lens-.5)/.3)*(1-2*n.out);
+  if(a>0){ const L=n._l.lines, k=L.length; ctx.globalAlpha=a; ctx.fillStyle=fault?"#F8BB5A":DARK; ctx.font="600 "+fs.toFixed(1)+"px "+FONT; ctx.textAlign="center"; ctx.textBaseline="middle";
+    const lh=fs*1.08, y0=y-(k-1)*lh/2+fs*.04; for(let i=0;i<k;i++) ctx.fillText(L[i],x,y0+i*lh); ctx.globalAlpha=1; }
+}
+/* category and family names are labels sitting in their own cell of the territory, not bubbles */
+function drawLabel(n,lens){
+  const cat=n.kind!=="F", y=n.sy, K=cam.k;
+  const a = cat ? 1 : clamp((n.ls-.42)/.12)*clamp((lens-.5)/.3)*(1-n.out); if(a<=0) return;
+  const room=13*(n.sd/(1-.5*n.out)/.9)/n.w13, fs = lens<.5 ? 13 : cat ? clamp(Math.min(22*n.ls*K,room*.92),12,22) : clamp(Math.min(17*n.ls*K,room*.98),11,17), r=Math.max(n.sd/2-3,fs*1.5);
+  ctx.globalAlpha=a;
+  if(n.id===sel&&lens>.6){ ctx.beginPath(); ctx.arc(n.sx,y,r,0,6.2832); ctx.fillStyle="rgba(255,255,255,"+(.06+.1*(n===press?pressAmt:0)).toFixed(3)+")"; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle="rgba(255,255,255,.34)"; ctx.stroke(); }
+  else if(n===press&&pressAmt>0){ ctx.beginPath(); ctx.arc(n.sx,y,r,0,6.2832); ctx.fillStyle="rgba(255,255,255,"+(.12*pressAmt).toFixed(3)+")"; ctx.fill(); }
+  if(lens>.6) ring(n,n.sx,y,r-3,clamp(r/36,.45,1));
+  ctx.font=(cat?800:650)+" "+fs.toFixed(1)+"px "+FONT; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineJoin="round";
+  const k=n.lines.length, lh=fs*1.1, y0=y-(k-1)*lh/2, half=n.w13*fs/13*.56+6, x=cat&&lens>.5&&n.id!==sel?clamp(n.sx,half,W-half):n.sx;
+  ctx.lineWidth=4; ctx.strokeStyle=BG; for(let i=0;i<k;i++) ctx.strokeText(n.lines[i],x,y0+i*lh);
+  ctx.fillStyle=cat?n.color:"#D3D6DC"; for(let i=0;i<k;i++) ctx.fillText(n.lines[i],x,y0+i*lh);
+  ctx.globalAlpha=1;
 }
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
-  const z=cam.z, zk=clamp((z-zFit)/(1-zFit));
-  ctx.globalAlpha=.26+.5*(1-zk); ctx.drawImage(tint,W/2+(minX-TPAD-cam.x)*z,focusY+(minY-TPAD-cam.y)*z,tint.width/TS*z,tint.height/TS*z); ctx.globalAlpha=1;
-  let f=null, popping=false;
-  for(const n of MAP){ const sx=W/2+(n.px-cam.x)*z, sy=focusY+(n.py-cam.y)*z; if(sx<-70||sx>W+70||sy<-70||sy>H+70){ n.sx=null; continue; }
-    const d=Math.hypot(sx-W/2,sy-focusY), t=Math.min(1,d/(W*.62)), fish=1.2-.42*t*t;
-    n.sx=sx; n.sy=sy; n.sd=BASE*z*(1+(fish-1)*zk)*(n.hub?1.07:1);
-    const pa=pops[n.id]; if(pa){ const age=performance.now()-pa; if(age<300){ n.sd*=1+.15*Math.sin(Math.PI*age/300); popping=true; } else delete pops[n.id]; }
-    if(n.id===focusId&&zk>.6) f=n; else drawNode(n,zk,false); }
-  if(f) drawNode(f,zk,true);
-  if(popping) request();
-  if(zk<.4){ ctx.globalAlpha=1-zk/.4; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="800 13px "+FONT; ctx.lineJoin="round";
-    for(const n of MAP){ if(!n.hub) continue; const sx=W/2+(n.px-cam.x)*z, sy=focusY+(n.py-cam.y)*z, label=n.name.split(" / ")[0];
-      ctx.lineWidth=4; ctx.strokeStyle="rgba(242,243,245,.92)"; ctx.strokeText(label,sx,sy); ctx.fillStyle=INK; ctx.fillText(label,sx,sy); }
-    ctx.globalAlpha=1; }
+  if(view!=="map"||S.ui.mode!=="flavor") return false;
+  const w=cam.w, lens=1-w, K=cam.k, now=performance.now(); let selNode=null, popping=false; const labels=[];
+  for(const n of MAP){ const dx=n.px-cam.x, dy=n.py-cam.y, d=Math.hypot(dx,dy), s=lensS(d,cam.sig), f=(d>.001?lensR(d,cam.sig)/d:1)*K*lens+zFit*w;
+    const sx=W/2+dx*f, sy=focusY+dy*f; if(sx<-60||sx>W+60||sy<-60||sy>H+60){ n.sx=null; continue; }
+    n.out=fitCat&&n.cat!==fitCat?cam.f:0;                         // a neighbour of the opened category: smaller, and without its name
+    n.sx=sx; n.sy=sy; n.ls=s; n.sd=BUB*s*K*(1-.5*n.out)*lens+U*zFit*.8*w;
+    const pa=pops[n.id]; if(pa){ const age=now-pa; if(age<320){ n.sd*=1+.16*Math.sin(Math.PI*age/320); popping=true; } else delete pops[n.id]; }
+    if(n===press) n.sd*=1-.07*pressAmt;
+    if(n.role==="label") labels.push(n); else if(n.id===sel&&lens>.6) selNode=n; else drawBubble(n,lens,false); }
+  for(const n of labels) drawLabel(n,lens);
+  if(selNode) drawBubble(selNode,lens,true);
+  return popping;
 }
-/* ---- touch: drag to pan, flick to glide, it settles on the nearest bubble; tap a bubble to note it; pinch for the whole map ---- */
+/* ---- touch. Drag pans, a flick glides and settles on a cell, the edges stretch and spring back.
+        A tap on a cell brings it to the centre and selects it. Nothing on the map logs a note: the three circles below do. ---- */
 const cx=x=>clamp(x,minX,maxX), cy=y=>clamp(y,minY,maxY);
-cv.addEventListener("pointerdown",e=>{ try{cv.setPointerCapture(e.pointerId);}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===1){ cam.tx=null; drag={x0:e.clientX,y0:e.clientY,cx:cam.x,cy:cam.y,moved:false,hist:[]}; }
-  else if(ptrs.size===2){ drag=null; const [a,b]=[...ptrs.values()]; pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:cam.z}; } });
+const band=(v,lo,hi)=>{ const o=v<lo?lo-v:v>hi?v-hi:0; if(!o) return v; const e=(1-1/(o*.55/420+1))*420; return v<lo?lo-e:hi+e; };
+function hit(x,y){ let b=null,bd=1e9; for(const n of MAP){ if(n.sx==null) continue; const d=Math.hypot(n.sx-x,n.sy-y); if(d<Math.max(n.sd/2+4,20)&&d<bd){bd=d;b=n;} } return b; }
+function settle(){ if(cam.w>.5||cam.tw>.5){ cam.tx=cx(cam.x); cam.ty=cy(cam.y); lastT=performance.now(); request(); } else goTo(nearest(cx(cam.x),cy(cam.y))); }
+cv.addEventListener("pointerdown",e=>{ try{cv.setPointerCapture(e.pointerId);}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); clearTimeout(backT);
+  if(ptrs.size===1){ caught=cam.tx!=null&&Math.hypot(cam.tx-cam.x,cam.ty-cam.y)>12; cam.tx=null;        // a new touch stops any motion where it is
+    drag={x0:e.clientX,y0:e.clientY,cx:cam.x,cy:cam.y,moved:false,hist:[]}; press=caught?null:hit(e.clientX,e.clientY); lastT=performance.now(); request(); }
+  else if(ptrs.size===2){ drag=null; press=null; const [a,b]=[...ptrs.values()]; pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,w0:cam.w}; } });
 cv.addEventListener("pointermove",e=>{ const p=ptrs.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY;
-  if(pinch&&ptrs.size>=2){ const [a,b]=[...ptrs.values()]; cam.z=clamp(pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0,zFit,1.05); cam.tx=null; updateFocus(); request(); return; }
-  if(!drag) return; const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0; if(!drag.moved&&Math.hypot(dx,dy)<8) return; drag.moved=true;
-  cam.x=cx(drag.cx-dx/cam.z); cam.y=cy(drag.cy-dy/cam.z); drag.hist.push({t:performance.now(),x:cam.x,y:cam.y}); if(drag.hist.length>5) drag.hist.shift();
-  updateFocus(); request(); });
-function pointerEnd(e){ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
-  if(pinch){ if(ptrs.size<2){ pinch=null; drag=null; if(cam.z>.6) goTo(nearest(cam.x,cam.y)); else whole(true); } return; }
+  if(pinch&&ptrs.size>=2){ const [a,b]=[...ptrs.values()]; cam.w=cam.tw=clamp(pinch.w0+(1-Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0)*1.6); cam.tx=null; request(); return; }
+  if(!drag) return; const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0; if(!drag.moved&&Math.hypot(dx,dy)<8) return;
+  drag.moved=true; press=null; const sc=cam.k*(1-cam.w)+zFit*cam.w;
+  cam.x=band(drag.cx-dx/sc,minX,maxX); cam.y=band(drag.cy-dy/sc,minY,maxY); drag.hist.push({t:performance.now(),x:cam.x,y:cam.y}); if(drag.hist.length>5) drag.hist.shift();
+  liveSel(); request(); });
+function pointerEnd(e){ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); press=null; request();
+  if(pinch){ if(ptrs.size<2){ pinch=null; drag=null; if(cam.w>.5){ cam.tw=1; cam.tx=midX; cam.ty=midY; renderFocus(); request(); } else settle(); } return; }
   if(!drag) return; const d=drag; drag=null;
-  if(!d.moved){ if(cam.z!==1&&cam.z>=.6&&cam.tx==null){ cam.tx=cam.x; cam.ty=cam.y; cam.tz=1; } tap(e.clientX,e.clientY); return; }
+  if(!d.moved){ if(caught) settle(); else tap(e.clientX,e.clientY); return; }
   const h=d.hist, a=h[0], b=h[h.length-1]; let vx=0,vy=0;
   if(h.length>1&&b.t>a.t&&performance.now()-b.t<90){ vx=(b.x-a.x)/(b.t-a.t)*1000; vy=(b.y-a.y)/(b.t-a.t)*1000; }
-  if(cam.z<.6){ cam.tx=cx(cam.x+vx*.2); cam.ty=cy(cam.y+vy*.2); cam.tz=cam.z; lastT=performance.now(); request(); }
+  if(cam.w>.5){ cam.tx=cx(cam.x+vx*.2); cam.ty=cy(cam.y+vy*.2); lastT=performance.now(); request(); }
   else goTo(nearest(cx(cam.x+vx*.22),cy(cam.y+vy*.22))); }
 cv.addEventListener("pointerup",pointerEnd); cv.addEventListener("pointercancel",pointerEnd);
 function tap(x,y){
-  const mx=cam.x+(x-W/2)/cam.z, my=cam.y+(y-focusY)/cam.z;
-  if(cam.z<.6){ goTo(nearest(mx,my)); return; }
-  let hit=null,bd=1e9; for(const n of MAP){ if(n.sx==null) continue; const d=Math.hypot(n.sx-x,n.sy-y); if(d<n.sd/2+5&&d<bd){bd=d;hit=n;} }
-  if(!hit){ goTo(N[focusId]); return; }
-  const e=NS[hit.id]; if(!S.table.submittedAt&&(!e||!e.cur)) setNote(hit.id,e&&e.prev?e.prev.strength:2);
-  goTo(hit); }
-function whole(on){ if(on){ cam.tx=midX; cam.ty=midY; cam.tz=zFit; } else { const n=N[focusId]; cam.tx=n.px; cam.ty=n.py; cam.tz=1; }
-  $("wholeBtn").classList.toggle("on",on); updateFocus(); lastT=performance.now(); request(); }
+  if(cam.w>.5){ goTo(nearest(cx(cam.x+(x-W/2)/zFit),cy(cam.y+(y-focusY)/zFit))); return; }
+  const n=hit(x,y); if(!n){ settle(); return; }
+  if(n.id===sel&&Math.hypot(n.px-cam.x,n.py-cam.y)<20){ const f=$("fLog"); f.classList.remove("nudge"); void f.offsetWidth; f.classList.add("nudge"); }   // already chosen: point at the circles
+  else goTo(n); }
 
 /* ================= rendering the chrome ================= */
-function render(){ NS=noteState(S.ui.cup); renderHeader(); renderStrip(); renderFocus(); renderRail(); renderMode(); syncStructure(); request(); }
+function render(){ NS=noteState(S.ui.cup); document.body.dataset.view=view; document.body.dataset.mode=S.ui.mode;
+  renderHeader(); renderStrip(); renderGrid(); renderFocus(); renderRail(); renderMode(); syncStructure(); request(); }
 function renderHeader(){ const c=cup(); $("cupNo").textContent=c.pos; $("cupName").textContent=cupName(c); $("cupMeta").textContent=cupMeta(c)||"Tap for this cup's record"; renderClock(); }
 let shownPass=-1;
 function renderClock(){ const b=$("clock"), p=S.table.pouredAt;
@@ -663,34 +709,42 @@ function renderClock(){ const b=$("clock"), p=S.table.pouredAt;
   const s=Math.max(0,Math.floor((Date.now()-p)/1000)), cp=curPass();
   b.className=""; b.innerHTML="<b>"+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+"</b><span>"+PASSES[cp].n+"</span>";
   const was=shownPass; shownPass=cp;
-  if(was!==-1&&cp!==was){ if(cp>was&&cp>1) toast(PASSES[cp].n+" now. Earlier notes stay as dashed rings."); render(); } }
-function chipHTML(id,m,prev){ const n=N[id]; return '<button class="chip '+n.type+(prev?" prev":"")+'" data-n="'+id+'"><i class="s'+m.strength+'" style="background:'+n.color+'"></i>'+esc(n.name)+"</button>"; }
-function renderStrip(){ const cur=[],prev=[], str=S.ui.mode==="structure"; $("strip").hidden=str; for(const id in NS){ const e=NS[id]; if(e.cur) cur.push([id,e.cur]); else prev.push([id,e.prev]); }
+  if(was!==-1&&cp!==was){ if(cp>was&&cp>1) toast(PASSES[cp].n+" now. Earlier notes stay, dashed."); render(); } }
+function chipHTML(id,m,prev){ const n=ALL[id]; return '<button class="chip '+n.type+(prev?" prev":"")+'" data-n="'+id+'"><i class="s'+m.strength+'" style="background:'+n.color+'"></i>'+esc(n.name)+"</button>"; }
+function renderStrip(){ const cur=[],prev=[], str=S.ui.mode==="structure"; $("row2").hidden=str; for(const id in NS){ const e=NS[id]; if(e.cur) cur.push([id,e.cur]); else prev.push([id,e.prev]); }
   cur.sort((a,b)=>a[1].at-b[1].at); prev.sort((a,b)=>a[1].at-b[1].at);
   $("strip").innerHTML = cur.length||prev.length ? cur.map(x=>chipHTML(x[0],x[1],false)).join("")+prev.map(x=>chipHTML(x[0],x[1],true)).join("")
-    : '<span class="hint">'+(S.ui.mode==="flavor"?"Drag the map. Tap a flavor to note it.":"No flavor notes on this cup yet.")+"</span>";
+    : '<span class="hint">Nothing noted on this cup yet.</span>';
   const cs=commentsOf(S.ui.cup), lc=$("lastComment");
-  if(cs.length&&!str){ const m=cs[cs.length-1]; lc.hidden=false; lc.innerHTML=(m.about&&N[m.about]?"<span>"+esc(N[m.about].name)+": </span>":"")+esc(m.text)+(cs.length>1?" <span>+"+(cs.length-1)+"</span>":""); } else lc.hidden=true; }
-function renderFocus(){ const n=N[focusId], e=NS[n.id], noted=e&&e.cur;
-  if(wholeOn){ $("fName").style.fontSize="22px"; $("fName").textContent="The whole map"; $("fPath").textContent="Tap a region to go there"; $("fStr").hidden=true; $("fRemove").hidden=true; return; }
-  $("fStr").hidden=false; $("fName").textContent=n.name;
-  let path=n.path.length?n.path.join(", "):n.kind==="C"?"Flavor category":n.kind==="X"?"Faults":"Texture";
-  if(noted) path+=", noted "+SW[e.cur.strength]; else if(e&&e.prev) path+=", noted when "+PASSES[passOf(e.prev.min)].n.toLowerCase();
-  $("fPath").textContent=path; $("fRemove").hidden=!noted;
-  $("fName").style.fontSize=(n.name.length<=11?22:n.name.length<=15?19:16)+"px";
-  for(const b of $("fStr").querySelectorAll("[data-s]")){ const on=noted&&e.cur.strength===+b.dataset.s; b.classList.toggle("on",!!on); b.querySelector("i").style.background=on?(n.type==="mouthfeel"?"#fff":n.color):"transparent"; } }
+  if(cs.length&&!str&&view!=="map"){ const m=cs[cs.length-1]; lc.hidden=false; lc.innerHTML=(m.about&&ALL[m.about]?"<span>"+esc(ALL[m.about].name)+": </span>":"")+esc(m.text)+(cs.length>1?" <span>+"+(cs.length-1)+"</span>":""); } else lc.hidden=true; }
+function renderGrid(){ const count={}; for(const id in NS){ const n=N[id]; if(n) count[n.cat]=(count[n.cat]||0)+1; }
+  $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c+'" style="--c:'+N[c].color+'">'+N[c].name.replace(" / "," /<br>")+"<i>"+"<u></u>".repeat(Math.min(6,count[c]||0))+"</i></button>").join("");
+  const g=parseFloat($("cats").style.width)||330; for(const b of $("cats").children) b.style.fontSize=clamp(g/22,10,16)+"px"; }
+/* what the bar under the map is about: the chosen cell on the map, or on the grid the note you logged last */
+function lastNote(){ let b=null; for(const id in NS){ const e=NS[id]; if(e.cur&&N[id]&&(!b||e.cur.at>NS[b].cur.at)) b=id; } return b?N[b]:null; }
+function target(){ return view==="map" ? (cam.tw>.5?null:N[sel]) : lastNote(); }
+function renderFocus(){ const n=target(), f=$("fStr");
+  if(!n){ f.hidden=true; $("fName").style.fontSize="22px";
+    $("fName").textContent=view==="map"?"The whole map":"What is in the cup?"; $("fPath").textContent=view==="map"?"Tap a region to go in.":"Pick a category, choose a flavor, then log how strong it is."; return; }
+  const e=NS[n.id], noted=e&&e.cur; f.hidden=false; $("fName").textContent=n.name; $("fName").style.fontSize=(n.name.length<=11?22:n.name.length<=15?19:16)+"px";
+  let path=n.path.length?n.path.join(", "):n.kind==="C"?"The whole category":"Any fault";
+  if(n.kind==="F"&&n.role==="label") path+=", the whole family";
+  if(view==="grid") path="Last note. "+path; else if(noted) path+=". Logged "+SW[e.cur.strength]; else if(e&&e.prev) path+=". Noted when "+PASSES[passOf(e.prev.min)].n.toLowerCase()+", log it again if it is still there";
+  $("fPath").textContent=path; $("fRemove").hidden=!noted; f.style.setProperty("--tc",n.color);
+  for(const b of f.querySelectorAll("[data-s]")) b.classList.toggle("on",!!noted&&e.cur.strength===+b.dataset.s); }
 function renderRail(){ const cp=curPass(); $("rail").innerHTML=S.table.cups.map(c=>{ const any=S.marks.some(m=>m.cup===c.id&&passOf(m.min)===cp);
   return '<button data-c="'+c.id+'" class="'+(c.id===S.ui.cup?"on":"")+'">'+c.pos+(any?"<u></u>":"")+"</button>"; }).join(""); }
-let lastMode="", lastTopH=0;
+let lastKey="";
 function renderMode(){ const m=S.ui.mode; for(const b of $("seg").children) b.classList.toggle("on",b.dataset.m===m);
-  $("structure").hidden=m!=="structure"; $("focus").hidden=m!=="flavor"; $("tools").hidden=m!=="flavor";
-  const th=$("top").offsetHeight; if(m!==lastMode||th!==lastTopH){ lastMode=m; lastTopH=th; layout(); } }
+  $("structure").hidden=m!=="structure"; $("focus").hidden=m!=="flavor";
+  const key=m+$("top").offsetHeight+"/"+$("bottom").offsetHeight; if(key!==lastKey){ lastKey=key; layout(); } }
 
 /* ================= structure page: intensity and quality are separate controls ================= */
 function buildStructure(){
   const row=(id,name,withInt)=>'<section class="attr" data-attr="'+id+'"><h3>'+name+'<small></small></h3>'+
     (withInt?'<div class="ctl int"><label>Intensity</label><div class="track" data-kind="intensity"><div class="zones"><span>low</span><span>medium</span><span>high</span></div><div class="fill"></div><div class="pips"></div><div class="knob"></div></div><button class="clr" aria-label="Clear intensity">×</button></div>':"")+
-    '<div class="ctl qual"><label>Quality</label><div class="steps'+(withInt?"":" big")+'" data-kind="quality">'+"<span><i></i></span>".repeat(9)+'<div class="pips"></div></div><button class="clr" aria-label="Clear quality">×</button></div></section>';
+    '<div class="ctl qual"><label>Quality</label><div class="steps'+(withInt?"":" big")+'" data-kind="quality">'+"<span><i></i></span>".repeat(9)+'<div class="pips"></div></div><button class="clr" aria-label="Clear quality">×</button></div>'+
+    (id==="body"?'<div class="mf"><label>Mouthfeel</label><div>'+MOUTH.map(m=>'<button data-mf="'+m[0]+'">'+m[1]+"</button>").join("")+"</div></div>":"")+"</section>";
   $("structure").innerHTML=ATTRS.map(a=>row(a[0],a[1],true)).join("")+row("overall","Overall",false)+
     '<section class="attr" id="qc"><h3>QC call<small></small></h3><div id="qcSeg"><button data-q="pass">Pass</button><button data-q="hold">Hold</button><button data-q="fail">Fail</button></div><div id="qcFaults"></div></section>';
   for(const el of $("structure").querySelectorAll(".track,.steps")){
@@ -706,7 +760,8 @@ function buildStructure(){
   $("structure").addEventListener("click",e=>{
     const c=e.target.closest(".clr"); if(c){ const ctl=c.closest(".ctl"); clearScale(ctl.closest(".attr").dataset.attr, ctl.classList.contains("int")?"intensity":"quality"); return; }
     const q=e.target.closest("#qcSeg button"); if(q){ setQC(q.dataset.q); return; }
-    if(e.target.closest("#showFaults")){ S.ui.mode="flavor"; render(); goTo(N["roast-fault"]); }
+    const mf=e.target.closest("[data-mf]"); if(mf){ const id=mf.dataset.mf, st=NS[id]; if(st&&st.cur) removeNote(id); else setNote(id,st&&st.prev?st.prev.strength:2); return; }
+    if(e.target.closest("#showFaults")){ S.ui.mode="flavor"; openCat("fault"); }
   });
 }
 const iword = v => v===0?"none":v<=5?"low":v<=10?"medium":"high";
@@ -729,6 +784,7 @@ function syncStructure(){
     read.push(q!=null ? QW[q]+(ic?" quality":"") : ic&&read.length ? "quality not rated" : "not rated");
     sec.querySelector("h3 small").textContent=read.join(", ");
   }
+  for(const b of $("structure").querySelectorAll("[data-mf]")){ const st=NS[b.dataset.mf]; b.classList.toggle("on",!!(st&&st.cur)); b.classList.toggle("was",!!(st&&!st.cur&&st.prev)); }
   const q=qcOf(S.ui.cup); for(const b of $("qcSeg").children) b.classList.toggle("on",!!q&&q.value===b.dataset.q);
   $("qc").querySelector("h3 small").textContent=q?"":"not called";
   const faults=[...new Set(S.marks.filter(m=>m.cup===S.ui.cup&&m.kind==="fault").map(m=>m.name))];
@@ -748,8 +804,8 @@ function scaleLine(m){ const name=m.attr==="overall"?"Overall":ATTRS.find(a=>a[0
 function openRecord(){ const c=cup(), ms=S.marks.filter(m=>m.cup===c.id).sort((a,b)=>a.at-b.at), q=qcOf(c.id); let h="<h2>"+esc(cupName(c))+'</h2><div class="sub">'+esc(cupMeta(c)||"Cup "+c.pos)+(q?", QC "+q.value:"")+"</div>";
   if(!ms.length) h+='<div class="sub">Nothing noted yet. What you add builds up here, pass by pass.</div>';
   for(let p=0;p<PASSES.length;p++){ const g=ms.filter(m=>passOf(m.min)===p&&m.kind!=="qc"); if(!g.length) continue; h+="<h4>"+PASSES[p].n+"</h4>";
-    for(const m of g){ if(m.node){ const n=N[m.node]; h+='<button class="rec '+n.type+'" data-n="'+m.node+'"><i style="background:'+n.color+'"></i><b>'+esc(n.name)+"</b><span>"+SW[m.strength]+"</span><time>"+fmtMin(m.min)+"</time></button>"; }
-      else if(m.kind==="comment") h+='<button class="say" data-edit="'+m.id+'">'+esc(m.text)+"<small>"+(m.about&&N[m.about]?"About "+esc(N[m.about].name)+", ":"")+fmtMin(m.min)+"</small></button>";
+    for(const m of g){ if(m.node){ const n=ALL[m.node]; h+='<button class="rec '+n.type+'" data-n="'+m.node+'"><i style="background:'+n.color+'"></i><b>'+esc(n.name)+"</b><span>"+SW[m.strength]+"</span><time>"+fmtMin(m.min)+"</time></button>"; }
+      else if(m.kind==="comment") h+='<button class="say" data-edit="'+m.id+'">'+esc(m.text)+"<small>"+(m.about&&ALL[m.about]?"About "+esc(ALL[m.about].name)+", ":"")+fmtMin(m.min)+"</small></button>";
       else h+='<div class="rec"><i style="background:var(--soft)"></i>'+scaleLine(m)+"<time>"+fmtMin(m.min)+"</time></div>"; } }
   h+='<div class="acts"><button class="btn primary wide" data-a="comment">Add a comment</button></div>';
   openSheet("record",h); }
@@ -785,16 +841,16 @@ function summaryText(){ const T=S.table, L=["Tasting table, "+new Date(T.created
       for(const a of ATTRS.concat([["overall","Overall"]])){ const i=g.filter(m=>m.kind==="intensity"&&m.attr===a[0]).pop(), ql=g.filter(m=>m.kind==="quality"&&m.attr===a[0]).pop(); if(i||ql) part.push(a[1].toLowerCase()+(i?" intensity "+i.value:"")+(ql?" quality "+ql.value:"")); }
       const mins=g.filter(m=>m.min!=null&&m.min>=0).map(m=>Math.floor(m.min)), lo=Math.min(...mins), hi=Math.max(...mins), range=mins.length?(lo===hi?" ("+lo+" min)":" ("+lo+" to "+hi+" min)"):"";
       if(part.length) L.push("   "+PASSES[p].n+range+": "+part.join("; "));
-      for(const m of g.filter(m=>m.kind==="comment")) L.push('   "'+m.text+'"'+(m.about&&N[m.about]?" (about "+N[m.about].name+")":"")); } }
+      for(const m of g.filter(m=>m.kind==="comment")) L.push('   "'+m.text+'"'+(m.about&&ALL[m.about]?" (about "+ALL[m.about].name+")":"")); } }
   return L.join("\n"); }
 function copyOut(text,label){ const fallback=()=>{ openSheet("copy","<h2>"+label+"</h2>"+'<div class="sub">Select all and copy.</div><textarea class="copy" readonly>'+esc(text)+"</textarea>"); };
   try{ navigator.clipboard.writeText(text).then(()=>{ toast(label+" copied"); },fallback); }catch(e){ fallback(); } }
 function newTable(n){ const cups=[]; for(let i=1;i<=n;i++) cups.push({id:uid(),pos:i,label:"",roast:"",roastedOn:""});
-  S={v:2,savedAt:0,table:{id:uid(),createdAt:Date.now(),pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:false,cups},marks:[],ui:{cup:cups[0].id,mode:"flavor",focus:focusId}};
+  S={v:2,savedAt:0,table:{id:uid(),createdAt:Date.now(),pouredAt:null,blind:false,revealedAt:null,submittedAt:null,demo:false,cups},marks:[],ui:{cup:cups[0].id,mode:"flavor",focus:sel}}; view="grid";
   shownPass=-1; save(); closeSheet(); render(); toast("Table ready. Tap Start pour when the water goes in."); }
 $("sheet").addEventListener("click",e=>{ const T=S.table, a=e.target.closest("[data-a]"), act=a&&a.dataset.a;
   if(sheetKind==="record"){ const n=e.target.closest("[data-n]"), ed=e.target.closest("[data-edit]");
-    if(n){ closeSheet(); S.ui.mode="flavor"; render(); goTo(N[n.dataset.n]); } else if(ed){ closeSheet(); openComposer(ed.dataset.edit); } else if(act==="comment"){ closeSheet(); openComposer(); } return; }
+    if(n){ closeSheet(); openNote(n.dataset.n); } else if(ed){ closeSheet(); openComposer(ed.dataset.edit); } else if(act==="comment"){ closeSheet(); openComposer(); } return; }
   if(sheetKind==="table"){ const r=e.target.closest(".row");
     if(r){ S.ui.cup=r.dataset.c; save(); closeSheet(); render(); }
     else if(act==="setup") openSetup(); else if(act==="copy") copyOut(summaryText(),"Summary");
@@ -815,46 +871,52 @@ $("sheet").addEventListener("input",e=>{ if(sheetKind!=="setup") return; const e
 
 /* ---- comments: one big field, type or dictate; it can be about the cup or about one note ---- */
 let composing=null;
-function openComposer(editId){ if(locked()) return; const c=cup(), ed=editId&&S.marks.find(m=>m.id===editId), e=NS[focusId], canAbout=!ed&&S.ui.mode==="flavor"&&!wholeOn&&e&&(e.cur||e.prev);
+function openComposer(editId){ if(locked()) return; const c=cup(), ed=editId&&S.marks.find(m=>m.id===editId), t=target(), canAbout=!ed&&S.ui.mode==="flavor"&&t&&NS[t.id];
   composing={edit:ed||null,about:ed?ed.about:null};
   $("overlay").innerHTML='<div class="ovh"><b>'+(ed?"Edit comment":"Comment on cup "+c.pos)+'</b><button data-a="x">Cancel</button></div>'+
-    (canAbout?'<div id="about"><button class="on" data-about="">The whole cup</button><button data-about="'+focusId+'">'+esc(N[focusId].name)+"</button></div>":"")+
+    (canAbout?'<div id="about"><button class="on" data-about="">The whole cup</button><button data-about="'+t.id+'">'+esc(t.name)+"</button></div>":"")+
     '<textarea id="cText" placeholder="What stands out? Type it, or use the mic on the keyboard.">'+(ed?esc(ed.text):"")+"</textarea>"+
     '<div class="ovf">'+(ed?'<button class="btn danger" data-a="del">Delete</button>':"")+'<button class="btn primary" data-a="save">Save comment</button></div>';
-  $("overlay").classList.add("on"); $("scrim").classList.add("on"); const t=$("cText"); t.focus(); t.setSelectionRange(t.value.length,t.value.length); }
+  $("overlay").classList.add("on"); $("scrim").classList.add("on"); const ta=$("cText"); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }
 function saveComment(){ const text=$("cText").value.trim(); if(!text){ closeOverlay(); return; }
   if(composing.edit) composing.edit.text=text; else push({kind:"comment",text,about:composing.about||null});
   touch(); closeOverlay(); render(); toast("Comment saved"); }
-/* ---- find a note by typing: the quick way before the map is learned ---- */
+/* ---- find a note by typing: it takes you to the note on the map, where you log it ---- */
 function openFind(){ $("overlay").innerHTML='<div class="ovh"><b>Find a note</b><button data-a="x">Cancel</button></div><input id="find" placeholder="Start typing, like rasp or baked" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div id="found"></div>';
   $("overlay").classList.add("on"); $("scrim").classList.add("on"); $("find").focus();
   $("find").addEventListener("input",()=>{ const q=$("find").value.trim().toLowerCase(); if(!q){ $("found").innerHTML=""; return; }
     const hits=MAP.filter(n=>n.name.toLowerCase().includes(q)).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.length-b.name.length).slice(0,7);
-    $("found").innerHTML=hits.length?hits.map(n=>'<button data-n="'+n.id+'"><i style="background:'+(n.type==="mouthfeel"?"#fff":n.type==="fault"?"#E8A100":n.color)+'"></i>'+esc(n.name)+"<span>"+esc(n.path.join(", "))+"</span></button>").join(""):'<div style="padding:12px 4px;color:var(--muted)">Not on the map. Add it as a comment instead.</div>'; }); }
+    $("found").innerHTML=hits.length?hits.map(n=>'<button data-n="'+n.id+'"><i style="background:'+n.color+'"></i>'+esc(n.name)+"<span>"+esc(n.path.join(", "))+"</span></button>").join(""):'<div style="padding:12px 4px;color:var(--muted)">Not on the map. Add it as a comment instead.</div>'; }); }
 $("overlay").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"), ab=e.target.closest("[data-about]"), n=e.target.closest("#found [data-n]");
   if(ab){ composing.about=ab.dataset.about||null; for(const b of $("about").children) b.classList.toggle("on",b===ab); $("cText").focus(); return; }
-  if(n){ const node=N[n.dataset.n], st=NS[node.id]; closeOverlay(); if(!S.table.submittedAt&&(!st||!st.cur)) setNote(node.id,st&&st.prev?st.prev.strength:2); goTo(node); return; }
+  if(n){ const node=N[n.dataset.n]; closeOverlay(); S.ui.mode="flavor"; openAt(node); return; }
   if(!a) return; if(a.dataset.a==="x") closeOverlay(); else if(a.dataset.a==="save") saveComment();
   else if(a.dataset.a==="del") confirmTap(a,()=>{ S.marks=S.marks.filter(m=>m!==composing.edit); touch(); closeOverlay(); render(); }); });
 
 /* ================= wiring ================= */
 $("who").addEventListener("click",openRecord); $("lastComment").addEventListener("click",openRecord);
 $("clock").addEventListener("click",()=>{ if(!S.table.pouredAt){ setPour(Date.now()); tick(); toast("Pour started. Every mark now carries its minute."); } else openPour(); });
-$("strip").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(!c) return; if(S.ui.mode!=="flavor"){ S.ui.mode="flavor"; render(); } goTo(N[c.dataset.n]); });
-$("fStr").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.id==="fRemove") removeNote(focusId); else setNote(focusId,+b.dataset.s); });
+function openNote(id){ if(ALL[id].type==="mouthfeel"){ S.ui.mode="structure"; render(); return; } S.ui.mode="flavor"; openAt(N[id]); }
+$("strip").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(c) openNote(c.dataset.n); });
+$("cats").addEventListener("click",e=>{ const b=e.target.closest(".cat"); if(b) openCat(b.dataset.c); });
+$("ways").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const w=b.dataset.w; if(w==="faults") openCat("fault"); else if(w==="whole") openWhole(); else openFind(); });
+$("backBtn").addEventListener("click",()=>setView("grid"));
+/* the only place a flavor note is logged */
+$("fStr").addEventListener("click",e=>{ const b=e.target.closest("button"), n=target(); if(!b||!n) return;
+  if(b.id==="fRemove"){ removeNote(n.id); return; }
+  const fresh=!(NS[n.id]&&NS[n.id].cur); setNote(n.id,+b.dataset.s);
+  if(fresh&&view==="map"&&!S.table.submittedAt){ clearTimeout(backT); backT=setTimeout(()=>setView("grid"),520); } });   // back to the categories, ready for the next note
 $("rail").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.dataset.c===S.ui.cup) return; S.ui.cup=b.dataset.c; tick(); save(); render(); });
 $("tableBtn").addEventListener("click",openTable);
 $("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; S.ui.mode=b.dataset.m; save(); render(); });
 $("commentBtn").addEventListener("click",()=>openComposer());
-$("findBtn").addEventListener("click",openFind);
-$("wholeBtn").addEventListener("click",()=>whole(!wholeOn));
 window.addEventListener("resize",layout);
 document.addEventListener("gesturestart",e=>e.preventDefault());   // stops Safari zooming the whole page on a pinch
+document.addEventListener("touchstart",()=>{},{passive:true});     // lets buttons show their pressed state on iPhone
 setInterval(()=>{ if(S.table.pouredAt) renderClock(); },1000);
 let wl=null; async function wake(){ try{ if(navigator.wakeLock&&document.visibilityState==="visible") wl=await navigator.wakeLock.request("screen"); }catch(e){} }
 document.addEventListener("visibilitychange",wake); wake();
 buildStructure(); render(); layout(); initCloud();
-if(S.table.demo) setTimeout(()=>toast("A practice table. Drag the map, tap a flavor."),600);
 </script>
 </body>
 </html>
