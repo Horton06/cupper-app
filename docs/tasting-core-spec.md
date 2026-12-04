@@ -1,8 +1,8 @@
 # Tasting core: spec
 
-Version 3, 4 December 2026. Covers one thing: the moment of tasting. Setup and compare are described only as far as tasting needs them. The prototype is `prototype/index.html`, a single file with no build step. The older Expo app in this repo is untouched and unused by it.
+Version 4, 4 December 2026. Covers one thing: the moment of tasting. Setup and compare are described only as far as tasting needs them. The prototype is `prototype/index.html`, a single file with no build step. The older Expo app in this repo is untouched and unused by it.
 
-**What changed from version 2.** The map alone was too big and too hard to read, so flavor is now a hybrid. The nine-category grid from version 1 is the way in. A category opens the map on that category's territory, fitted to the screen. Nothing on the map logs a note any more: a tap chooses, and the three strength circles log. Colour is one hue per category on near-black. Category and family names are labels on the territory, not bubbles. Mouthfeel words left the map and sit with Body. No features were added.
+**What changed from version 3.** The map is gone from the app. Each category opens as its own fixed screen: the category name, then its families as labelled groups of notes, every name at full size, nothing that pans or zooms. Exploring moved onto the note: after a log, the grid shows the notes near it, which can be logged or swapped in, and the notes already used at this table. Every note has a one-line description, shown under its name. Descriptions and related notes live in one plain file, `prototype/notes.txt`, for you to correct. No other features were added; Structure, the clock, passes and setup are unchanged.
 
 ## 1. How tasting works
 
@@ -11,63 +11,77 @@ One screen with two faces, Flavor and Structure, and the same frame around both.
 | Zone | What it does |
 |---|---|
 | Header | Cup number, what it is (unless blind), days off roast, the clock. Under it, this cup's notes as chips and its latest comment. |
-| The middle | Flavor: the category grid, then the map. Structure: the scales. |
-| Focus bar (Flavor only) | Names what is chosen and where it sits in the vocabulary. Three circles, faint, medium, strong: the only place a flavor note is logged. |
+| The middle | Flavor: the category grid with two quick rows, or one category's screen. Structure: the scales. |
+| Focus bar (Flavor only) | Names what is chosen, with its one-line description under it. Three circles, faint, medium, strong: the only place a flavor note is logged. Beside them, remove for a note already logged, or swap (see below). |
 | Cup rail | One numbered button per cup, and Table. |
 | Bottom bar | Flavor or Structure, and a wide "Add a comment" field. |
 
-### Flavor: grid first, then the map
+### Flavor: the grid, then one category
 
-**The grid.** Nine category circles in the category colours, with Sweet in the middle. Small dots on a circle count this cup's notes in that category. Under the grid: Faults, Whole map, Find.
+**The grid.** Nine category tiles in the category colours, Sweet in the middle. Dots on a tile count this cup's notes in that category. Under the tiles: Faults and Find. Under those, two rows that scroll sideways:
 
-**A category opens its territory.** The map appears centred on that category and sized so the whole category is on screen with as many flavors as possible large enough to carry their name. The category's own flavors are full bubbles. Its neighbours are small unlabeled dots in their own colours, with the neighbouring category names as signposts at the edges. Drag past the border and the map switches to its everyday lens: full size at the centre, shrinking to unlabeled dots at the edges.
+- **This table.** Notes logged on the other cups and not yet on this one, the most-used first, up to ten. A note the table keeps finding is two taps away on the next cup.
+- **Near ...** The notes related to the last note logged, up to six, from `notes.txt`.
+
+**A category opens its own screen.** The category name as a title in its colour, then any notes that sit directly under the category, then each family: its name as a heading, its notes as chips. The order is the order in `notes.txt`. Nothing pans or zooms. A category longer than the screen scrolls up and down like a list, and its bottom edge fades while there is more below. At iPhone size that is only Fruity.
+
+**Opening a category chooses the category itself**, so logging "Fruity" is the tile and a strength. A family heading is chosen and logged the same way as a chip.
 
 **Choose, then log.** These are two different actions and they never merge.
 
-- Tapping a bubble or a label chooses it and glides it to the centre. Dragging chooses whatever settles at the centre. Neither logs anything.
-- The focus bar names the choice. Tapping faint, medium or strong logs it. Tapping the chosen bubble again only nudges the three circles.
-- After a new note is logged the screen returns to the grid, ready for the next note, with the note just logged still in the focus bar so its strength can be changed or the note removed.
+- A tap on a chip, a heading, or a note in either quick row chooses it. It never logs.
+- The focus bar names the choice and says what it means ("Blackcurrant: dark, tart, slightly leafy, like cassis"). Faint, medium or strong logs it. Tapping the chosen note again only nudges the three circles.
+- After a new note is logged on a category screen, the screen returns to the grid after a short pause, with that note still in the focus bar so its strength can be changed or the note removed. A tap on the category screen during the pause keeps you there.
 
 **Taps for a note the taster already knows.**
 
-| Note | Version 1 grid | Now |
-|---|---|---|
-| A flavor (Raspberry) | category, family, flavor: 3 | category, flavor, strength: 3 |
-| A family (Berry) | category, family: 2 | category, family label, strength: 3 |
-| A category (Fruity) | category: 1 | category, strength: 2 |
+| Note | Version 1 grid | Version 3 map | Now |
+|---|---|---|---|
+| A flavor (Raspberry) | 3 | 3 | tile, chip, strength: 3 |
+| A family (Berry) | 2 | 3 | tile, heading, strength: 3 |
+| A category (Fruity) | 1 | 2 | tile, strength: 2 |
+| A note already used on another cup | 3 | 3 | This table, strength: 2 |
+| A note near the one just logged | 3 | 3 | Near, strength: 2 |
 
-A flavor costs the same three taps and now carries a strength. Stopping at a family or category costs one tap more than the grid did. That is the price of a tap never logging by accident.
+**Find** takes two or three letters ("rasp", "bak") and opens the match's category with the match chosen. It does not log.
 
-**Two other ways in.** Whole map shows every territory at once as dots with the category names; tap a region to go in. A pinch on the map does the same. Find takes two or three letters ("rasp", "bak") and opens the map on the match, chosen and ready to log. Find does not log by itself.
+### Exploring: near, swap, refine
 
-**The map itself.**
+This is the second job: the beginner, or the team turning cupping notes into bag copy, growing the words they reach for.
 
-- **Fixed.** Positions are generated once by `prototype/tools/build.js` and frozen in `prototype/flavor-map.json` (version 2). This round the layout was rebuilt, which is allowed because nobody has learned it yet. From here a new note may only take a free cell at the rim.
-- **Families stay together.** Every family is one unbroken clump and every category is one unbroken territory. The build checks this and reports any split.
-- **Neighbours are similar.** Honey sits between Sweet and Floral, dried fruit between Fruity and Sweet, Winey and Overripe between the tropical fruits and Fermented. You cross from one category to the next through what they share.
-- **Hierarchy is labels and size.** A category name sits in its own cell of the territory in the category colour. A family name sits in its own cell in light grey. Both can be chosen and logged like a flavor ("Fruity", "Berry"), so a taster stops at whatever level they can taste. There are no hub bubbles.
-- **No squinting.** A name is drawn only when it fits its bubble at about 10.5 points or more, hyphenated onto two or three lines where that helps. Smaller bubbles are plain dots.
+- **Near.** After a log, the Near row shows the notes related to it. Choosing one puts its description in the focus bar beside the one you logged, so "Berry: bright, juicy, sweet-tart berries" can be weighed against "Blackcurrant: dark, tart, slightly leafy". Tap a strength to add it as a second note.
+- **Swap.** When the note chosen from the Near row is not already logged in this pass, a swap button sits beside the circles. It replaces the note you logged with this one, keeping its minute and strength: it was Blackcurrant all along. The Near row then follows the new note, so you can keep narrowing, Fruity to Berry to Blackcurrant. If the new note is already on the cup in that pass, swap removes the old one instead of making a duplicate.
+- **Refine from the record.** In the cup record (tap the cup's name), and in the header chips, a tap on a note brings it up on the grid with its Near row, to change its strength, remove it, or swap in a closer word. This is the step for bag copy after the table. A note from an earlier pass can be swapped too, and keeps its minute.
 
-**Colour.** One hue per category, with families and flavors shifted only slightly inside it, on near-black (#0B0C0F). Fruity red, Floral pink, Sour / Fermented lemon yellow, Sweet gold, Nutty / Cocoa brown, Green / Vegetative green, Other blue. Roasted and Spices are both red on the wheel and were moved: Roasted is ash grey, Spices is violet. Faults are amber outlines on dark, so they never read as a flavor. All colour in the app is spent on the grid and the map.
+**On a category screen, this cup's notes show a dark dot** inside the chip, bigger for stronger. Notes from an earlier pass show a hollow ring; choose one and log it again if it is still there. In the quick rows, a ring around a note's dot means it is already on this cup.
 
-**On the map, this cup's notes wear a white ring**, thicker for stronger. Notes from an earlier pass wear a dashed ring; choose one and log it again if it is still there.
+### Descriptions and related notes: `prototype/notes.txt`
 
-**Touch.**
+One entry per note, in screen order. Each entry is two lines: the name and a one-line description, then `near:` and the related notes by their exact names, most related first.
 
-- Drag follows the thumb, a flick glides and settles on a cell. Kept from version 2.
-- A new touch stops any glide where it is. A tap that only catches a glide settles the map and chooses nothing new.
-- The edges stretch and spring back instead of stopping dead.
-- A pressed bubble dips and brightens under the thumb before anything else happens. Grid circles and buttons dip too.
+```
+Blackcurrant: Dark, tart, slightly leafy, like cassis.
+near: Blackberry, Blueberry, Cranberry, Cherry, Rose, Fig
+```
 
-### What lives on the map
+- **Written as a draft.** Descriptions are mine, in SCA vocabulary where it has a word and plain barista language where it does not. Not checked against the SCA lexicon's own definitions.
+- **Related notes were seeded** from each note's family and its neighbours on the version 3 map, then edited by hand. Neighbours the map forced together only by packing (Raisin and Marshmallow, Orange and Blackberry, Mint and Over-fermented) were dropped. A family or category lists its own notes first, so a coarse note can be swapped for a precise one. A fault lists the flavors it is mistaken for.
+- **Order is yours to set.** Moving an entry moves it on screen. I moved Citrus fruit above Other fruit in Fruity so Lemon and Orange are above the fold; Dried fruit is now last.
+- **After editing**, run `node tools/embed.js` in the `prototype` folder. Node is the program that runs the small JavaScript tools in this repo; the command checks every name, bakes the file into the page, and stops with a list of lines to fix if a name does not match. Or ask Claude to run it.
+
+**Colour.** One hue per category, with families and flavors shifted only slightly inside it, on near-black (#0B0C0F). Fruity red, Floral pink, Sour / Fermented lemon yellow, Sweet gold, Nutty / Cocoa brown, Green / Vegetative green, Other blue. Roasted and Spices are both red on the wheel and were moved: Roasted is ash grey, Spices is violet. Faults are amber outlines on dark, so they never read as a flavor. All colour in the app is spent on the tiles and the chips.
+
+**Touch.** Every tile, chip and button dips under the thumb. Category screens scroll vertically only, with the system's own scrolling. The drag, glide, lens and rubber-banding of version 3 went with the map.
+
+### The vocabulary
 
 | Kind | Looks like | Count | Source |
 |---|---|---|---|
-| Flavor | Coloured bubble | 121 | The SCA wheel's 73 flavors and 12 families that have no flavors under them, plus 36 house notes |
+| Flavor | Coloured chip | 121 | The SCA wheel's 73 flavors and 12 families that have no flavors under them, plus 36 house notes |
 | Fault | Amber outline on dark | 10 | See below |
-| Category or family name | Text in its own cell | 26 | The wheel's 9 categories and 16 families with flavors under them, plus "Faults" |
+| Category or family name | Title or heading, choosable | 26 | The wheel's 9 categories and 16 families with flavors under them, plus "Faults" |
 
-157 cells in all. Mouthfeel words are no longer on the map; they sit with Body on the Structure page.
+157 in all, each with a description and related notes. Mouthfeel words sit with Body on the Structure page. `prototype/flavor-map.json` still holds what rolls up to what; its map positions are no longer used by the app.
 
 **House notes** are the words your earlier version had that the wheel lacks: Lavender, Honeysuckle, Orange blossom, Hibiscus, Bergamot, Green tea, Cranberry, Blackcurrant, Apricot, Plum, Mango, Papaya, Melon, Passionfruit, Fig, Date, Lactic, Toffee, Butterscotch, Candy-like, Marshmallow, Milk chocolate, Cocoa nibs, Walnut, Pecan, Cashew, Praline, Licorice, Cardamom, Allspice, Ginger, Bread, Toast, Biscuit, Grassy and Mint. Each is flagged as a house note in the data and rolls up to a wheel family or category, so anything recorded still maps back to SCA vocabulary.
 
@@ -75,13 +89,10 @@ Two wheel names were changed to avoid a clash: the wheel's inner "Floral" family
 
 ### Faults and QC: where they live, and why
 
-Decided now, because the map is fixed.
-
-- **Faults are on the map, as their own kind.** A taster finds a fault by tasting something, so it belongs where tasting happens. They are amber outlines so they are never mistaken for a flavor, they have their own button under the grid, and they are stored as faults, never mixed into flavor notes.
-- **The fault district sits at the bottom, between Roasted, Other and Green.** Roast faults: Baked, Underdeveloped, Quakery, Roasty, Scorched, Tipped. Age: Faded, Baggy. Those are the neighbours a fault is confused with (Baked beside Cereal and Grain, Scorched beside Burnt, Baggy beside Papery and Cardboard), so the choice between "a flavor" and "a fault" is made with both in view.
-- **Two faults sit away from the district, near the flavor they grow out of.** Over-fermented is beside the fermented notes. Potato is at the rim below the green notes; the packing did not leave a free cell beside Peapod.
+- **Faults have their own screen**, from the Faults button under the grid, in three groups. Roast faults: Baked, Underdeveloped, Quakery, Roasty, Scorched, Tipped. Age faults: Faded, Baggy. Green faults: Potato, Over-fermented. They are amber outlines so they are never mistaken for a flavor, and they are stored as faults, never mixed into flavor notes.
+- **A fault's Near row lists the flavors it is confused with** (Baked: Underdeveloped, Grain, Bread), and some flavors list the fault they shade into. In version 3 the map did this by placing each fault beside its look-alikes.
 - **The wheel's own taints stay flavors.** Phenolic, Medicinal, Rubber, Musty, Moldy and the rest of Other are already on the wheel and stay where the wheel puts them.
-- **The QC call is not on the map.** Pass, Hold or Fail is a decision about the cup, not something tasted. It sits at the foot of the Structure page with the cup's faults listed beside it. Untouched means not called.
+- **The QC call is not with the flavors.** Pass, Hold or Fail is a decision about the cup, not something tasted. It sits at the foot of the Structure page with the cup's faults listed beside it. Untouched means not called.
 
 Not included, on purpose: roast colour, moisture, weight loss, and matching against a reference profile. Those are measurements and comparisons that attach to the roast, and are in "not now".
 
@@ -108,7 +119,7 @@ Acidity, Sweetness, Body and Finish each have two controls, and Overall has one.
 - One wide field in the bottom bar. It opens as a large card at the top of the screen, above the keyboard, in 20 point type.
 - Type or use the keyboard's microphone.
 - If the note in the focus bar is one of this cup's notes, the card offers "The whole cup" or that note. That is the nuance: "more like dulce de leche now" can hang on Caramelized.
-- The latest comment shows in the header, except while a category is open, where the map gets the room. All of them show in the cup's record, where a tap edits or deletes.
+- The latest comment shows in the header, except while a category is open, where the category gets the room. All of them show in the cup's record, where a tap edits or deletes.
 
 ### Provisional until submitted
 
@@ -123,9 +134,9 @@ The CVA details are from secondary sources (section 7). Treat exact wording as u
 | Intensity 0 to 15 for seven sections | Kept for acidity, sweetness, mouthfeel (Body) and aftertaste (Finish) | The four a working table argues about. |
 | Fragrance, aroma and flavor intensity | Cut as scales | The notes carry it. A note before the pour is fragrance, during the crust is aroma, after is flavor, and each has a strength. The clock sorts them. Adding them back is one line each. |
 | Quality 1 to 9 for eight sections | Kept for the four scales and Overall, each separate from intensity | As on the CVA and in Cropster. |
-| Flavor descriptors, up to 5, two levels | The full map, any number, each with strength, in order | Rolls up to the CVA categories, since they are the wheel's top two levels. |
+| Flavor descriptors, up to 5, two levels | The full vocabulary, any number, each with strength, in order | Rolls up to the CVA categories, since they are the wheel's top two levels. |
 | Mouthfeel words, up to 2 | Chips in the Body card, any number | "Silky" and "syrupy" are product-copy words. |
-| Main tastes, up to 2 | Cut | Sour and sweet are scales. Bitter and salty are on the map. |
+| Main tastes, up to 2 | Cut | Sour and sweet are scales. Bitter and salty are notes under Other. |
 | Non-uniform and defective cup counts | Replaced by fault notes and the QC call | The counts assume five cups per coffee. Your tables have one or two. |
 | A score out of 100 | Not calculated | Needs all eight quality ratings and five cups. See the trap below. |
 | One rating per section per session | A rating per pass | Keeps how the cup changed. |
@@ -166,7 +177,7 @@ Mark    id, cupId, tasterId, at, min                   <- min: minutes since the
 - **Marks are the only thing a taster creates.** The current value of a scale is its latest mark. History is the list.
 - **No pass on the mark.** Only `at` and `min`.
 - **Intensity and quality are separate marks**, so one can exist without the other and "not rated" is the absence of a mark.
-- **A note points at a map node and also carries its name and path**, so old data stays readable if the map ever gains nodes, and insights can roll up or down the vocabulary.
+- **A note points at a vocabulary node and also carries its name and path**, so old data stays readable if the vocabulary ever gains notes, and insights can roll up or down the vocabulary.
 - **Faults are their own kind**, so QC queries never have to pick them out of flavor notes.
 - **Days off roast is never stored.** It is derived.
 - **The taster is on the mark, not the device.** Accounts can arrive later without migrating anything. The prototype has one taster and omits the field.
@@ -175,14 +186,13 @@ Mark    id, cupId, tasterId, at, min                   <- min: minutes since the
 
 ## 6. Platform
 
-**Decided: native iPhone, in SwiftUI, through TestFlight.** This round stayed on the web on purpose, to settle layout, density and colour. Feel cannot be judged here:
+**Decided: native iPhone, in SwiftUI, through TestFlight.** This round stayed on the web on purpose, to settle the fixed screens and the content of the notes file. Feel cannot be judged here:
 
-- **Ticks.** A web page on iPhone cannot make the phone tick at all, and so cannot tick as a new bubble reaches the centre during a drag. That tick is most of what makes a dragged map feel precise.
-- **Scroll feel.** Native gives the system's own glide and bounce at the screen's full refresh rate. The prototype imitates both.
-- **Edges.** A native app can stop the left-edge back swipe from stealing a drag that starts at the edge of the map. A web page cannot.
+- **Ticks.** A web page on iPhone cannot make the phone tick at all. With the map gone the tick matters less: it would confirm a log, not guide a drag.
+- **Scroll feel.** The category screens use the browser's own scrolling, which is close to native already. The rows and sheets will feel more settled native.
 - **Storage.** A native app's data sits in its own container and is not subject to the browser's clean-up.
 
-What carries over unchanged: `flavor-map.json`, the colour rule, the lens numbers, the data shape, the pass boundaries, the wording. What gets rewritten: the drawing and touch code.
+What carries over unchanged: `notes.txt`, the hierarchy in `flavor-map.json`, the colour rule, the data shape, the pass boundaries, the wording. What gets rewritten: the screens.
 
 **What a native build needs from you.** This session runs in the cloud with no Mac attached, and an iPhone app can only be compiled on a Mac.
 
@@ -214,19 +224,26 @@ From secondary sources or search excerpts only, because the SCA and Cropster sit
 
 Not verified:
 
-- The research write-up attached to the round 3 feedback did not reach the session. Version 3 was built from the feedback message alone.
-- How the How We Feel check-in is built. The map here follows your description of it, not an inspection.
 - The wheel transcription came from a third-party package and was not checked against the SCA's own file.
 
 **Check before this is ever sold or made public.** The flavor wheel is published under a licence that forbids commercial use and derivatives (CC BY-NC-ND 4.0, per a third-party copy). This version rearranges the wheel and adds to it, which is closer to a derivative than version 1 was. Internal use at two roasteries is one thing. A public app probably needs the SCA's permission.
 
 ## 8. Assumptions and choices I made
 
-- **After a new note is logged, the screen returns to the grid.** That keeps every known note at three taps from the same starting point. The other choice is to stay on the map with the back button; it is better if a table tends to log runs of neighbouring notes, and worse for a note in another category.
-- **Only the strength circles log.** The write-up may have meant a second tap on the centred bubble. A second tap that logs is still a tap that logs, and a taster who taps twice to make sure a bubble is chosen would get a note they did not mean.
-- **Find chooses, it does not log.** Same rule as a tap.
-- **A category opens flat, not through the lens.** A lens gives a big centre and dots at the edge, which hides most of a large category behind dots and breaks the three-tap promise for Fruity. Opened from the grid, the category's own flavors are all near one size and its neighbours are the dots. The lens takes over once you drift across a border.
-- **The map has no floating buttons.** The way back is in the header row, and Find and Whole map are under the grid. That gave the map the full middle of the screen, which is what lets Fruity's 28 flavors keep their names.
+**Why fixed screens and not a small map per category.** A plane forces about six neighbours on every note, whatever is actually related, so position is a weak sign of similarity, which is what your review found. A fast logger then has to scan a cluster instead of reading a short list. The small map would be the better pick only if native haptics and position memory turn out to drive discovery, which can only be judged on a phone.
+
+**Where this differs from the review.**
+
+- **Opening a category chooses the category.** The review used a long press to log a category, which nobody would find. Here the tile then a strength logs it, two taps.
+- **The Near row lives on the grid only.** A category screen already shows each note's family around it, so it stays calm. Near appears where you land after a log.
+- **Refining from the record reuses the grid.** No separate refine screen: the note comes up in the focus bar with its Near row, and swap changes it in place, keeping its minute.
+
+**Other choices.**
+
+- **After a new note is logged, the screen returns to the grid.** Kept from version 3: every known note starts from the same place, and the Near row is waiting there.
+- **Only the strength circles log.** A tap chooses; a second tap only nudges. Find chooses too.
+- **Swap shows only for a note chosen from the Near row.** Anywhere else, a strength adds a note. Swap is for "this word, not that one", and Near is where that question comes up.
+- **This table** leaves out notes already on this cup in this pass, counts each cup once, and shows the notes found on the most cups first.
 - **Hues for the two moved categories:** Roasted ash grey, Spices violet.
 - The house-note list is the earlier attempt's vocabulary minus what the wheel already has. I placed each by judgement.
 - The fault list is my reading of what a production roastery flags.
@@ -236,17 +253,20 @@ Not verified:
 
 ## 9. What the prototype does and does not prove
 
-Checked by script in a desktop browser at phone size (393 by 760 points):
+Checked by script in a desktop browser at three phone sizes (393 by 760, 393 by 852 and 375 by 667 points):
 
-- A known flavor is logged in three taps. A tap on a bubble, a second tap on it, a drag, and Find all leave the cup's notes untouched.
-- A new touch stops a glide, the edge stretches and springs back, and the map settles on a cell every time.
-- Flavors that carry their name when a category opens: all of them in Floral, Sour / Fermented, Sweet, Nutty / Cocoa, Green / Vegetative, Spices, Roasted and Faults; 27 of 28 in Fruity; 13 of 16 in Other. On a taller phone screen (393 by 852) Fruity shows all 28.
+- A known flavor is logged in three taps and the screen returns to the grid. A family takes three, a category two, a note from either quick row two.
+- A tap on a chip, a second tap, a pick from either row, and Find all leave the cup's notes untouched.
+- Swapping Berry for Blackcurrant keeps the mark's minute and strength. Opening a note from the cup record brings it up on the grid with its Near row.
+- Every description fits on two lines at iPhone width.
+- Category screens that fit without scrolling: at 393 wide, all but Fruity. At 393 by 852 only Dried fruit sits below the fold. At 375 by 667, Floral, Green / Vegetative and Spices fit, the others scroll a little, and Fruity is about two screens tall.
+- Structure, the clock, passes and setup behave as before, and everything survives a reload.
 
 Not proved:
 
-- **Feel.** No ticks, and the glide is an imitation. See section 6.
+- **Feel.** No ticks. See section 6.
 - **A real iPhone.** It has not been run on one.
-- **Small phones.** At 375 by 667 the middle of the screen is too short for Fruity: 5 of its 28 flavors keep their name on opening and the rest are dots until dragged toward the centre. Other shows 10 of 16.
-- **The table test.** Whether known notes are as fast as the grid in real hands, and whether people log more specific notes or ones they found by looking around.
+- **The table test.** Whether known notes are as fast as the grid in real hands, and whether people pick up more precise words from the Near row and swap.
+- **The notes file.** The descriptions and related notes are a draft for you to correct.
 - Several people. It is one taster on one phone.
 - Whether clock-derived passes hold when a lap straddles a boundary. Because only minutes are stored, the fix (grouping by lap) is a display change.

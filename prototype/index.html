@@ -23,9 +23,6 @@ button:active{transform:scale(.95);opacity:.85}
 input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
 
-#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;transition:opacity .18s}
-body[data-view="grid"] #map,body[data-mode="structure"] #map{opacity:0;pointer-events:none}
-
 /* ---------- header ---------- */
 #top{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:var(--bg)}
 #top::after,#bottom::before{content:"";position:absolute;left:0;right:0;height:18px;pointer-events:none}
@@ -46,9 +43,9 @@ body[data-view="grid"] #map,body[data-mode="structure"] #map{opacity:0;pointer-e
 #row2{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:36px}
 #backBtn{flex:none;display:none;align-items:center;gap:2px;height:36px;padding:0 13px 0 7px;border-radius:18px;background:var(--surface);font-size:14px;font-weight:550}
 #backBtn svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-body[data-view="map"][data-mode="flavor"] #backBtn{display:flex}
+body[data-view="cat"][data-mode="flavor"] #backBtn{display:flex}
 #strip{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none;min-height:32px;align-items:center}
-body[data-view="map"][data-mode="flavor"] #strip{margin-left:0;padding-left:0}
+body[data-view="cat"][data-mode="flavor"] #strip{margin-left:0;padding-left:0}
 #strip::-webkit-scrollbar{display:none}
 .chip{flex:none;height:32px;padding:0 12px 0 9px;border-radius:16px;background:var(--surface);
   display:flex;align-items:center;gap:7px;font-size:14px;font-weight:550;white-space:nowrap}
@@ -62,27 +59,58 @@ body[data-view="map"][data-mode="flavor"] #strip{margin-left:0;padding-left:0}
 #lastComment{display:block;width:100%;text-align:left;margin-top:8px;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lastComment span{color:var(--muted)}
 
-/* ---------- the way in: nine categories ---------- */
-#grid{position:fixed;left:0;right:0;top:var(--topH);bottom:var(--botH);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
-body[data-view="map"] #grid{opacity:0;pointer-events:none;transform:scale(1.12)}
-body[data-mode="structure"] #grid{display:none}
-#cats{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
-.cat{position:relative;border-radius:50%;background:var(--c);color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:15px;font-weight:650;line-height:1.1;letter-spacing:-.01em;text-align:center}
-.cat i{position:absolute;left:0;right:0;bottom:16%;display:flex;gap:3px;justify-content:center}
-.cat i u{width:5px;height:5px;border-radius:50%;background:var(--dark);opacity:.7}
-.cat:active{transform:scale(.93);opacity:1}
-#ways{display:flex;gap:8px}
-#ways button{height:40px;padding:0 16px;border-radius:20px;background:var(--surface);font-size:14px;font-weight:550;color:var(--ink)}
+/* ---------- the way in: nine categories, then the quick picks ---------- */
+#grid{position:fixed;left:0;right:0;top:var(--topH);bottom:var(--botH);z-index:6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 16px 8px}
+body[data-view="cat"] #grid,body[data-mode="structure"] #grid{display:none}
+#cats{flex:1 1 auto;min-height:0;max-height:396px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
+.cat{position:relative;min-height:46px;border-radius:18px;background:var(--c);color:var(--dark);display:flex;align-items:center;justify-content:center;padding:4px 6px 10px;
+  font-size:16px;font-weight:650;line-height:1.12;letter-spacing:-.01em;text-align:center}
+.cat i{position:absolute;left:0;right:0;bottom:7px;display:flex;gap:3px;justify-content:center}
+.cat i u{width:5px;height:5px;border-radius:50%;background:var(--dark);opacity:.6}
+.cat:active{transform:scale(.95);opacity:1}
+#ways{flex:none;display:flex;gap:8px}
+#ways button{flex:1;height:38px;border-radius:19px;background:var(--surface);font-size:15px;font-weight:550;display:flex;align-items:center;justify-content:center;gap:6px}
+#ways svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round}
 #ways button[data-w="faults"]{color:var(--amber);box-shadow:inset 0 0 0 1.25px rgba(245,165,36,.55);background:none}
+.qrow{flex:none;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;height:36px}
+.qrow::-webkit-scrollbar{display:none}
+.qrow em{flex:none;font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap;margin-right:2px}
+.qrow .hint{font-size:13px;color:var(--faint);white-space:nowrap}
+.qk{flex:none;height:34px;padding:0 12px 0 10px;border-radius:17px;background:var(--surface);display:flex;align-items:center;gap:7px;font-size:14px;font-weight:550;white-space:nowrap}
+.qk i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.qk.fault{color:var(--amber)}.qk.fault i{background:none;box-shadow:inset 0 0 0 1.5px var(--amber)}
+.qk.on i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink)}
+.qk.sel{background:var(--raised);box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* ---------- one category on one fixed screen: families as labelled groups ---------- */
+#catv{position:fixed;left:0;right:0;top:var(--topH);bottom:var(--botH);z-index:6;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px 22px}
+body[data-view="grid"] #catv,body[data-mode="structure"] #catv{display:none}
+#catv.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}
+.ct,.fh{display:inline-flex;align-items:center;gap:8px;margin-left:-10px;padding:0 10px;color:var(--c);border-radius:999px}
+.ct{height:42px;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.fh{height:30px;font-size:15px;font-weight:700;margin-bottom:5px}
+div.fh{color:var(--amber)}
+.ct.sel,.fh.sel{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px var(--ink)}
+.ct i,.fh i{display:block;border-radius:50%;background:var(--c)}
+.fam{margin-top:12px}
+.ct + .fam{margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.fl{height:38px;padding:0 14px;border-radius:19px;background:var(--c);color:var(--dark);font-size:16px;font-weight:600;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.fl i{display:block;border-radius:50%;background:var(--dark)}
+.fl.fault{background:#1A1508;color:#F8BB5A;box-shadow:inset 0 0 0 1.5px var(--amber)}
+.fl.fault i{background:var(--amber)}
+#catv i.s1{width:7px;height:7px}#catv i.s2{width:10px;height:10px}#catv i.s3{width:13px;height:13px}
+#catv i.was{background:none!important;box-shadow:inset 0 0 0 1.5px currentColor;width:10px;height:10px}
+.fl.sel{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
+.fl.fault.sel{box-shadow:inset 0 0 0 1.5px var(--amber),0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
+.fl:active,.ct:active,.fh:active{transform:scale(.95);opacity:1}
 
 /* ---------- bottom stack ---------- */
 #bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:6px 16px calc(env(safe-area-inset-bottom) + 12px);background:var(--bg)}
-#focus{display:flex;align-items:flex-end;gap:10px;min-height:74px;padding-bottom:12px}
-#fText{flex:1;min-width:0;padding-bottom:3px}
+#focus{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:10px;padding-bottom:10px}
+#fText{flex:1;min-width:0;padding-bottom:22px}
 #fName{font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fPath{font-size:13px;color:var(--muted);line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#fDesc{flex:0 0 100%;font-size:14px;color:#AEB3BC;line-height:1.3;margin-top:2px;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #fLog{flex:none}
 #fStr{display:flex;align-items:flex-end;gap:0}
 #fStr button{width:50px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--muted)}
@@ -91,7 +119,9 @@ body[data-mode="structure"] #grid{display:none}
 #fStr [data-s="1"] i{width:16px;height:16px}#fStr [data-s="2"] i{width:27px;height:27px}#fStr [data-s="3"] i{width:40px;height:40px}
 #fStr button.on{color:var(--ink);font-weight:650}
 #fStr button.on i{background:var(--tc);box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
-#fStr #fRemove b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--raised);font-size:18px;font-weight:400;color:var(--ink)}
+#fStr button.was i{box-shadow:none;border:1.75px dashed var(--tc)}
+#fStr #fSwap{color:var(--ink)}
+#fStr #fRemove b,#fStr #fSwap b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--raised);font-size:18px;font-weight:400;color:var(--ink)}
 #fLog.nudge #fStr [data-s] i{animation:nudge .5s ease-out}
 @keyframes nudge{30%{transform:scale(1.28)}100%{transform:none}}
 #railRow{display:flex;align-items:center;gap:10px}
@@ -220,15 +250,17 @@ body[data-mode="structure"] #grid{display:none}
 #found button:first-child{border-top:0}
 #found i{flex:none;width:22px;height:22px;border-radius:50%}
 #found span{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
-#toast{position:fixed;left:50%;bottom:calc(var(--botH) + 12px);z-index:50;transform:translate(-50%,8px);max-width:86%;padding:10px 16px;border-radius:20px;
+#toast{position:fixed;left:50%;top:calc(var(--topH) + 8px);z-index:50;transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:20px;
   background:var(--ink);color:var(--dark);font-size:15px;font-weight:550;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#sheet,#scrim,#toast,#grid,#map,button{transition:none}}
 </style>
 </head>
 <body data-view="grid" data-mode="flavor">
-<canvas id="map" aria-label="Flavor map"></canvas>
-<div id="grid"><div id="cats"></div><div id="ways"><button data-w="faults">Faults</button><button data-w="whole">Whole map</button><button data-w="find">Find</button></div></div>
+<div id="grid"><div id="cats"></div>
+  <div id="ways"><button data-w="faults">Faults</button><button data-w="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Find</button></div>
+  <div class="qrow" id="tableRow"></div><div class="qrow" id="nearRow"></div></div>
+<div id="catv"></div>
 <main id="structure" hidden></main>
 
 <header id="top">
@@ -243,13 +275,15 @@ body[data-mode="structure"] #grid{display:none}
 
 <footer id="bottom">
   <div id="focus">
-    <div id="fText"><div id="fName"></div><div id="fPath"></div></div>
+    <div id="fText"><div id="fName"></div></div>
     <div id="fLog"><div id="fStr">
       <button id="fRemove" hidden><span><b>×</b></span>remove</button>
+      <button id="fSwap" hidden><span><b>⇄</b></span>swap</button>
       <button data-s="1"><span><i></i></span>faint</button>
       <button data-s="2"><span><i></i></span>medium</button>
       <button data-s="3"><span><i></i></span>strong</button>
     </div></div>
+    <div id="fDesc"></div>
   </div>
   <div id="railRow"><div id="rail"></div><button id="tableBtn">Table</button></div>
   <div id="bar">
@@ -266,6 +300,166 @@ body[data-mode="structure"] #grid{display:none}
 <script>
 "use strict";
 /* The flavor map. Generated by tools/build.js from tools/nodes.js and pasted in by tools/embed.js. Positions are fixed. */
+/* What each note means and what it is near. Written in notes.txt and pasted in by tools/embed.js. Order here is order on screen. */
+const NOTES = /*NOTES*/[
+{"id":"floral","desc":"Perfume-like aromas of blossoms and tea, light and fragrant.","near":["jasmine","orange-blossom","honeysuckle","rose","bergamot","black-tea"]},
+{"id":"black-tea","desc":"Brisk, tannic and gently drying, like a cup of breakfast tea.","near":["bergamot","green-tea","chamomile","malt","almond"]},
+{"id":"green-tea","desc":"Fresh, grassy tea, light and a little drying.","near":["black-tea","jasmine","chamomile","fresh","grassy"]},
+{"id":"flowers","desc":"Blossom aromas, the perfumed side of a cup.","near":["jasmine","orange-blossom","rose","honeysuckle","lavender","chamomile"]},
+{"id":"jasmine","desc":"Sweet, heady white flower, the classic washed Ethiopian note.","near":["orange-blossom","honeysuckle","bergamot","green-tea","lavender"]},
+{"id":"orange-blossom","desc":"Sweet citrus flower, like neroli or orange-flower water.","near":["jasmine","bergamot","honeysuckle","orange","raspberry"]},
+{"id":"honeysuckle","desc":"Sweet, nectar-like flower with a honeyed edge.","near":["jasmine","orange-blossom","rose","honey","marshmallow"]},
+{"id":"rose","desc":"Round, rich perfume of rose petals, often riding with red fruit.","near":["hibiscus","lavender","honeysuckle","raspberry","blackcurrant"]},
+{"id":"lavender","desc":"Herbal, slightly soapy purple flower.","near":["rose","chamomile","jasmine","herb-like","bergamot"]},
+{"id":"chamomile","desc":"Soft, hay-like tea flower, gentle and a little sweet.","near":["lavender","honeysuckle","green-tea","hay-like","honey"]},
+{"id":"hibiscus","desc":"Tart, red, berry-like flower, like hibiscus tea.","near":["rose","bergamot","cranberry","raspberry","blueberry"]},
+{"id":"bergamot","desc":"Floral citrus peel, the Earl Grey note.","near":["orange-blossom","hibiscus","black-tea","orange","lemon"]},
+{"id":"fruity","desc":"The aroma and sweet-tart taste of fresh, dried and tropical fruit.","near":["berry","dried-fruit","other-fruit","citrus-fruit","winey","malic-acid"]},
+{"id":"berry","desc":"Bright, juicy, sweet-tart berries, dark or red.","near":["blackberry","raspberry","blueberry","strawberry","blackcurrant","cranberry"]},
+{"id":"blackberry","desc":"Dark, ripe, sweet-tart bramble fruit.","near":["blackcurrant","blueberry","raspberry","plum","winey"]},
+{"id":"raspberry","desc":"Bright, tart red berry with a perfumed lift.","near":["strawberry","cranberry","blackberry","rose","hibiscus","orange-blossom"]},
+{"id":"blueberry","desc":"Sweet, jammy blue berry, a hallmark of natural Ethiopians.","near":["blackberry","blackcurrant","raspberry","winey","hibiscus","fig"]},
+{"id":"strawberry","desc":"Sweet, soft, ripe red berry, sometimes candied.","near":["raspberry","cranberry","cherry","rose","candy-like"]},
+{"id":"blackcurrant","desc":"Dark, tart, slightly leafy, like cassis.","near":["blackberry","blueberry","cranberry","cherry","rose","fig"]},
+{"id":"cranberry","desc":"Tart, bright red berry, drier and sharper than raspberry.","near":["raspberry","blackcurrant","hibiscus","pomegranate","malic-acid"]},
+{"id":"citrus-fruit","desc":"Zesty, juicy citrus acidity, from sweet orange to sharp lime.","near":["lemon","orange","lime","grapefruit","citric-acid","bergamot"]},
+{"id":"orange","desc":"Sweet, juicy citrus, rounder than lemon.","near":["grapefruit","lemon","orange-blossom","apricot","bergamot"]},
+{"id":"lemon","desc":"Bright, sharp, clean citrus.","near":["lime","grapefruit","citric-acid","orange","bergamot"]},
+{"id":"lime","desc":"Sharp, zesty green citrus.","near":["lemon","grapefruit","citric-acid","apple","under-ripe"]},
+{"id":"grapefruit","desc":"Tart citrus with a slightly bitter pith.","near":["lemon","orange","lime","passionfruit","citric-acid"]},
+{"id":"other-fruit","desc":"Stone fruit, orchard fruit and tropical fruit.","near":["cherry","peach","apple","grape","pineapple","mango"]},
+{"id":"cherry","desc":"Sweet-tart red stone fruit, from fresh to black cherry.","near":["plum","blackcurrant","pomegranate","winey","dark-chocolate"]},
+{"id":"plum","desc":"Juicy, dark stone fruit with a tart skin.","near":["cherry","prune","fig","blackberry","apricot"]},
+{"id":"peach","desc":"Soft, juicy, gently floral stone fruit.","near":["apricot","mango","pineapple","pear","honey"]},
+{"id":"apricot","desc":"Tangy-sweet orange stone fruit, fresh or dried.","near":["peach","mango","plum","prune","orange"]},
+{"id":"apple","desc":"Crisp, juicy fruit with clean, malic acidity, red or green.","near":["pear","malic-acid","grape","lime","melon"]},
+{"id":"pear","desc":"Soft, juicy, mellow orchard fruit.","near":["apple","melon","grape","malic-acid","peach"]},
+{"id":"grape","desc":"Juicy, sweet grape, red or white, sometimes winey.","near":["winey","raisin","pear","apple","malic-acid","passionfruit"]},
+{"id":"pineapple","desc":"Tangy, sweet tropical fruit, bright and juicy.","near":["mango","passionfruit","papaya","winey","citric-acid"]},
+{"id":"mango","desc":"Lush, sweet, ripe tropical fruit.","near":["papaya","peach","pineapple","apricot","passionfruit"]},
+{"id":"papaya","desc":"Soft, musky tropical sweetness.","near":["mango","melon","pineapple","overripe","passionfruit"]},
+{"id":"passionfruit","desc":"Sharp, perfumed tropical tartness.","near":["pineapple","mango","grapefruit","winey","malic-acid"]},
+{"id":"melon","desc":"Mild, watery, honeydew-like sweetness.","near":["pear","papaya","mango","apple","fresh"]},
+{"id":"coconut","desc":"Creamy, nutty-sweet tropical note.","near":["pineapple","mango","vanilla","almond","sweet-aromatics"]},
+{"id":"pomegranate","desc":"Tart-sweet, juicy red fruit, a little tannic.","near":["cranberry","cherry","hibiscus","raspberry","malic-acid"]},
+{"id":"dried-fruit","desc":"Concentrated, jammy sweetness of fruit that has been dried.","near":["raisin","prune","date","fig","molasses","winey"]},
+{"id":"raisin","desc":"Dark, sweet, chewy dried grape.","near":["prune","date","fig","grape","winey"]},
+{"id":"prune","desc":"Deep, dark dried plum, sweet with a slight tang.","near":["raisin","fig","plum","date","molasses"]},
+{"id":"date","desc":"Rich, caramel-like dried fruit, very sweet.","near":["fig","raisin","prune","honey","molasses","caramelized"]},
+{"id":"fig","desc":"Jammy, seedy, honeyed fruit, fresh or dried.","near":["date","prune","raisin","plum","blackcurrant"]},
+{"id":"sour-fermented","desc":"Sharp acids, and the boozy, funky side of fermentation.","near":["sour","alcohol-fermented","citric-acid","malic-acid","winey","fermented"]},
+{"id":"sour","desc":"Mouthwatering acidity, from clean citric to vinegary.","near":["citric-acid","malic-acid","lactic","acetic-acid","sour-aromatics"]},
+{"id":"citric-acid","desc":"Bright, clean, lemony acidity.","near":["malic-acid","lemon","lime","orange","sour-aromatics"]},
+{"id":"malic-acid","desc":"Crisp, juicy, green-apple acidity.","near":["citric-acid","apple","pear","grape","cranberry"]},
+{"id":"lactic","desc":"Soft, round, yogurt-like acidity.","near":["butyric-acid","malic-acid","acetic-acid","fermented","sour-aromatics"]},
+{"id":"acetic-acid","desc":"Vinegar-like sharpness: lively when faint, a fault when loud.","near":["fermented","winey","over-fermented","passionfruit","malic-acid"]},
+{"id":"sour-aromatics","desc":"A sour smell more than a sour taste, like fruit vinegar.","near":["acetic-acid","fermented","citric-acid","malic-acid","apple"]},
+{"id":"butyric-acid","desc":"Cheesy, rancid-butter sourness. Leans toward a defect.","near":["isovaleric-acid","lactic","fermented","acetic-acid","over-fermented"]},
+{"id":"isovaleric-acid","desc":"Sweaty, cheesy, sock-like sourness. Leans toward a defect.","near":["butyric-acid","fermented","over-fermented","animalic","acetic-acid"]},
+{"id":"alcohol-fermented","desc":"Boozy, winey and overripe notes from fermentation.","near":["winey","fermented","overripe","whiskey","over-fermented"]},
+{"id":"winey","desc":"Red-wine-like, fruity and slightly boozy, common in naturals.","near":["grape","overripe","fermented","cherry","blackberry","pineapple"]},
+{"id":"whiskey","desc":"Warm, boozy, oaky spirit, often from barrel-aged or long ferments.","near":["fermented","winey","woody","vanilla","over-fermented"]},
+{"id":"fermented","desc":"Funky, yeasty, cider-like, the mark of a long ferment.","near":["overripe","winey","acetic-acid","over-fermented","whiskey"]},
+{"id":"overripe","desc":"Fruit past its peak: soft, sweet and a little boozy.","near":["winey","fermented","papaya","raisin","pineapple"]},
+{"id":"sweet","desc":"Sugar-like sweetness, from honey and caramel to vanilla.","near":["brown-sugar","caramelized","honey","vanilla","overall-sweet","toffee"]},
+{"id":"overall-sweet","desc":"Plain sweetness in the cup, with no specific flavor attached.","near":["honey","caramelized","candy-like","sweet-aromatics","date"]},
+{"id":"sweet-aromatics","desc":"Sweet-smelling, like a bakery or a sweet shop, more aroma than taste.","near":["vanilla","candy-like","marshmallow","overall-sweet","coconut"]},
+{"id":"vanilla","desc":"Creamy, warm, bean-like sweetness.","near":["vanillin","marshmallow","caramelized","milk-chocolate","toffee"]},
+{"id":"vanillin","desc":"Sweet, artificial vanilla, like essence or wafers.","near":["vanilla","marshmallow","candy-like","toffee","pipe-tobacco"]},
+{"id":"candy-like","desc":"Sugary, confected sweetness, like boiled sweets.","near":["overall-sweet","marshmallow","sweet-aromatics","strawberry","honey"]},
+{"id":"marshmallow","desc":"Soft, fluffy, vanilla-sugar sweetness.","near":["vanilla","vanillin","candy-like","milk-chocolate","honeysuckle"]},
+{"id":"brown-sugar","desc":"Warm, cooked-sugar sweetness, from honey to molasses.","near":["caramelized","honey","toffee","molasses","maple-syrup","butterscotch"]},
+{"id":"honey","desc":"Floral, round sweetness, from light clover to dark buckwheat.","near":["caramelized","date","honeysuckle","maple-syrup","chamomile"]},
+{"id":"caramelized","desc":"Sugar cooked to brown: sweet with a slight bitter edge.","near":["toffee","butterscotch","honey","molasses","chocolate"]},
+{"id":"toffee","desc":"Buttery, chewy, deeply cooked sugar.","near":["butterscotch","caramelized","molasses","malt","biscuit"]},
+{"id":"butterscotch","desc":"Buttery brown-sugar sweetness, lighter than toffee.","near":["toffee","caramelized","vanilla","maple-syrup","malt"]},
+{"id":"maple-syrup","desc":"Rounded sweetness with a woody, earthy edge.","near":["molasses","honey","butterscotch","caramelized","pecan"]},
+{"id":"molasses","desc":"Dark, thick, bittersweet sugar.","near":["maple-syrup","toffee","prune","date","dark-chocolate"]},
+{"id":"nutty-cocoa","desc":"Toasted nuts and chocolate, the comforting middle of many coffees.","near":["nutty","cocoa","chocolate","hazelnut","almond","dark-chocolate"]},
+{"id":"nutty","desc":"The toasted, oily sweetness of nuts.","near":["almond","hazelnut","peanuts","walnut","pecan","cashew"]},
+{"id":"almond","desc":"Mild, sweet nut, like marzipan when it is sweet.","near":["hazelnut","cashew","praline","peanuts","black-tea"]},
+{"id":"hazelnut","desc":"Sweet, buttery, toasted nut.","near":["praline","almond","milk-chocolate","pecan","toffee"]},
+{"id":"peanuts","desc":"Earthy, roasted, savory nut.","near":["cashew","walnut","almond","hazelnut","underdeveloped"]},
+{"id":"walnut","desc":"Woody, slightly bitter, tannic nut.","near":["pecan","peanuts","hazelnut","dark-chocolate","woody"]},
+{"id":"pecan","desc":"Rich, buttery, sweet nut.","near":["walnut","praline","maple-syrup","cocoa-nibs","nutmeg"]},
+{"id":"cashew","desc":"Creamy, mild, sweet nut.","near":["almond","peanuts","hazelnut","coconut"]},
+{"id":"praline","desc":"Toasted nuts set in caramelized sugar.","near":["hazelnut","pecan","toffee","caramelized","milk-chocolate"]},
+{"id":"cocoa","desc":"Chocolate and cocoa, from milky to dark and bitter.","near":["chocolate","milk-chocolate","dark-chocolate","cocoa-nibs"]},
+{"id":"chocolate","desc":"Classic, rounded chocolate, between milk and dark.","near":["milk-chocolate","dark-chocolate","cocoa-nibs","caramelized","hazelnut"]},
+{"id":"milk-chocolate","desc":"Sweet, creamy, mild chocolate.","near":["chocolate","hazelnut","caramelized","vanilla","praline"]},
+{"id":"dark-chocolate","desc":"Bittersweet, intense chocolate.","near":["chocolate","cocoa-nibs","cherry","molasses","cinnamon"]},
+{"id":"cocoa-nibs","desc":"Dry, bitter, roasty raw chocolate, with a little fruit.","near":["dark-chocolate","chocolate","brown-roast","walnut","nutmeg"]},
+{"id":"spices","desc":"Warm baking spices, pepper and sharp heat.","near":["brown-spice","cinnamon","clove","nutmeg","cardamom","pepper"]},
+{"id":"pepper","desc":"Sharp, tingly black-pepper bite.","near":["pungent","clove","ginger","allspice","brown-roast"]},
+{"id":"pungent","desc":"Sharp, prickly spice that catches the nose.","near":["pepper","ginger","clove","tobacco","brown-roast"]},
+{"id":"brown-spice","desc":"Warm baking spices: cinnamon, nutmeg, clove.","near":["cinnamon","nutmeg","clove","allspice","cardamom","anise"]},
+{"id":"cinnamon","desc":"Sweet, woody, warm baking spice.","near":["nutmeg","allspice","clove","cardamom","dark-chocolate"]},
+{"id":"nutmeg","desc":"Warm, sweet, slightly woody spice.","near":["cinnamon","allspice","clove","cardamom","pecan"]},
+{"id":"clove","desc":"Strong, warm, almost numbing spice.","near":["allspice","cinnamon","nutmeg","pepper","toast"]},
+{"id":"allspice","desc":"Like cinnamon, clove and nutmeg at once.","near":["clove","cinnamon","nutmeg","pepper","pipe-tobacco"]},
+{"id":"cardamom","desc":"Bright, cooling spice with a floral, citrus lift.","near":["ginger","nutmeg","anise","cinnamon","bergamot"]},
+{"id":"ginger","desc":"Zesty, warm, peppery root.","near":["cardamom","pepper","cinnamon","clove","lemon"]},
+{"id":"anise","desc":"Sweet, licorice-like seed spice.","near":["licorice","cardamom","clove","nutmeg","mint"]},
+{"id":"licorice","desc":"Sweet, anise-like root with a slightly medicinal edge.","near":["anise","molasses","clove","cardamom","medicinal"]},
+{"id":"roasted","desc":"Flavors from the roast itself: toast, grain, tobacco and smoke.","near":["cereal","burnt","brown-roast","toast","malt","tobacco"]},
+{"id":"pipe-tobacco","desc":"Sweet, aromatic tobacco, like an unlit pipe.","near":["tobacco","toffee","cinnamon","vanillin","woody"]},
+{"id":"tobacco","desc":"Dry, dusty, earthy tobacco leaf.","near":["pipe-tobacco","smoky","brown-roast","woody","pungent"]},
+{"id":"cereal","desc":"Grain and bakery flavors from roasting: toast, malt, bread.","near":["malt","grain","toast","bread","biscuit"]},
+{"id":"grain","desc":"Raw or lightly toasted cereal, like oats or wheat.","near":["malt","bread","biscuit","toast","baked"]},
+{"id":"malt","desc":"Sweet, toasty malted barley.","near":["grain","toast","biscuit","toffee","baked"]},
+{"id":"bread","desc":"Fresh-baked crust, yeasty and toasty.","near":["toast","biscuit","grain","malt","baked"]},
+{"id":"toast","desc":"Browned bread, roasty and dry.","near":["bread","biscuit","malt","brown-roast","roasty"]},
+{"id":"biscuit","desc":"Sweet, buttery baked goods, like shortbread or graham cracker.","near":["toast","bread","malt","toffee","butterscotch"]},
+{"id":"burnt","desc":"Heavy roast character, from dark roast to ash and smoke.","near":["brown-roast","smoky","ashy","acrid","roasty"]},
+{"id":"brown-roast","desc":"Classic dark-roast flavor, roasty and bittersweet.","near":["smoky","dark-chocolate","toast","cocoa-nibs","roasty"]},
+{"id":"smoky","desc":"Woodsmoke or campfire.","near":["ashy","brown-roast","tobacco","acrid","scorched"]},
+{"id":"ashy","desc":"Dry, dirty ash, like an ashtray.","near":["smoky","acrid","brown-roast","scorched","rubber"]},
+{"id":"acrid","desc":"Harsh, sharp, burnt bitterness.","near":["ashy","smoky","rubber","scorched","bitter"]},
+{"id":"green-vegetative","desc":"Plant-like flavors, from fresh herbs to raw beans.","near":["greens","grassy","herb-like","fresh","under-ripe","peapod"]},
+{"id":"olive-oil","desc":"Smooth, buttery, faintly green and grassy.","near":["grassy","fresh","raw","beany","papaya"]},
+{"id":"raw","desc":"Unroasted, uncooked green taste.","near":["beany","underdeveloped","grassy","peapod","olive-oil"]},
+{"id":"beany","desc":"Like raw green beans or legumes, a sign of underdevelopment.","near":["raw","peapod","underdeveloped","baggy"]},
+{"id":"greens","desc":"Fresh plant flavors: grass, herbs, peas and leaves.","near":["grassy","fresh","herb-like","peapod","hay-like","dark-green"]},
+{"id":"fresh","desc":"Clean, crisp green, like a cut stem or cucumber.","near":["grassy","mint","herb-like","under-ripe","lime"]},
+{"id":"grassy","desc":"Fresh-cut grass, green and slightly sweet.","near":["fresh","hay-like","peapod","herb-like","olive-oil"]},
+{"id":"herb-like","desc":"Green herbs, like basil, thyme or sage.","near":["mint","fresh","lavender","dark-green","grassy"]},
+{"id":"mint","desc":"Cool, fresh, herbal.","near":["herb-like","fresh","anise","grassy"]},
+{"id":"dark-green","desc":"Leafy, bitter greens, like spinach or kale.","near":["vegetative","peapod","herb-like","fresh"]},
+{"id":"vegetative","desc":"Vegetables, raw or cooked, broadly green and savory.","near":["dark-green","peapod","hay-like","potato","musty-earthy"]},
+{"id":"peapod","desc":"Sweet and green, like fresh snap peas.","near":["beany","grassy","dark-green","vegetative","potato"]},
+{"id":"hay-like","desc":"Dry, dusty, sweetish grass, like hay or straw. Common in older green coffee.","near":["grassy","chamomile","woody","baggy","faded"]},
+{"id":"under-ripe","desc":"Sharp, green, unripe fruit.","near":["fresh","herb-like","lime","apple","malic-acid"]},
+{"id":"other","desc":"Off-flavors and taints: chemical, papery and musty.","near":["papery-musty","chemical","papery","musty-earthy","bitter","phenolic"]},
+{"id":"papery-musty","desc":"Stale, dusty, papery or moldy notes, often from age or storage.","near":["papery","cardboard","stale","musty-dusty","musty-earthy","woody"]},
+{"id":"papery","desc":"Flat taste of paper, like a wet filter.","near":["cardboard","stale","woody","faded","baggy"]},
+{"id":"cardboard","desc":"Damp, stale cardboard, a sign of old coffee.","near":["papery","stale","woody","faded","baggy"]},
+{"id":"stale","desc":"Flat, tired and lifeless, like coffee left open too long.","near":["papery","cardboard","faded","baggy","woody"]},
+{"id":"woody","desc":"Dry wood, like a pencil shaving or an old barrel.","near":["cardboard","papery","tobacco","whiskey","hay-like"]},
+{"id":"musty-dusty","desc":"Dry and dusty, like an old cupboard.","near":["musty-earthy","moldy-damp","woody","cardboard"]},
+{"id":"musty-earthy","desc":"Damp soil, forest floor or a cellar.","near":["musty-dusty","moldy-damp","woody","potato","vegetative"]},
+{"id":"moldy-damp","desc":"Damp and mildewy, like a wet basement.","near":["musty-earthy","musty-dusty","potato","phenolic"]},
+{"id":"phenolic","desc":"Medicinal, plastic or chlorine-like taint.","near":["medicinal","rubber","petroleum","moldy-damp"]},
+{"id":"animalic","desc":"Wet animal, leather or barnyard.","near":["meaty-brothy","isovaleric-acid","musty-earthy","tobacco"]},
+{"id":"meaty-brothy","desc":"Savory, stock-like, umami.","near":["animalic","salty","vegetative"]},
+{"id":"chemical","desc":"Taints that taste or smell of chemicals, medicine or rubber.","near":["bitter","salty","medicinal","rubber","petroleum","skunky"]},
+{"id":"bitter","desc":"Bitterness as a taste, from pleasant to harsh.","near":["acrid","dark-chocolate","cocoa-nibs","scorched","salty"]},
+{"id":"salty","desc":"A salty taste on the tongue, rare in coffee.","near":["bitter","meaty-brothy","phenolic"]},
+{"id":"medicinal","desc":"Like cough syrup, antiseptic or iodine.","near":["phenolic","rubber","clove","petroleum"]},
+{"id":"rubber","desc":"Hot rubber or tyres.","near":["petroleum","acrid","ashy","phenolic","scorched"]},
+{"id":"petroleum","desc":"Diesel, kerosene or petrol.","near":["rubber","skunky","smoky","phenolic"]},
+{"id":"skunky","desc":"Sulfurous, like skunk or lightstruck beer.","near":["rubber","petroleum","animalic","fermented"]},
+{"id":"faults","desc":"Roast, age and green faults: a problem to fix, not a flavor of the coffee.","near":["baked","underdeveloped","scorched","tipped","faded","baggy"]},
+{"id":"baked","desc":"Flat, bready and dull, from a roast that stalled or ran too slow.","near":["underdeveloped","grain","bread","papery","stale"]},
+{"id":"underdeveloped","desc":"Grassy, peanutty, sour and astringent, from too little development.","near":["raw","beany","grassy","peanuts","quakery"]},
+{"id":"quakery","desc":"Peanutty, papery, flat, from unripe beans that would not roast.","near":["underdeveloped","peanuts","papery","raw"]},
+{"id":"roasty","desc":"Roast flavor drowning out the coffee: bitter and dark.","near":["brown-roast","toast","scorched","smoky","ashy"]},
+{"id":"scorched","desc":"Smoky, burnt patches from too much heat early in the roast.","near":["tipped","smoky","ashy","acrid","roasty"]},
+{"id":"tipped","desc":"Charred bean tips: an ashy, bitter bite.","near":["scorched","ashy","acrid","smoky","roasty"]},
+{"id":"faded","desc":"Flat and papery: aroma lost from roasted coffee that is too old.","near":["stale","papery","cardboard","baggy","woody"]},
+{"id":"baggy","desc":"Jute-sack, woody, papery taste from old or poorly stored green coffee.","near":["woody","papery","hay-like","faded","stale"]},
+{"id":"potato","desc":"Raw potato or pea skin, the insect-damage defect of some East African coffees.","near":["peapod","vegetative","musty-earthy","raw"]},
+{"id":"over-fermented","desc":"Rotten fruit, vinegar or nail varnish, from fermentation gone too far.","near":["fermented","acetic-acid","overripe","winey","whiskey"]}
+]/*END*/;
 const MAP = /*MAP*/[
 {"id":"floral","name":"Floral","role":"label","kind":"C","cat":"floral","parent":null,"x":-2,"y":-5.196},
 {"id":"flowers","name":"Flowers","role":"label","kind":"F","cat":"floral","parent":"floral","x":0,"y":-5.196},
@@ -436,11 +630,9 @@ function tick(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} } 
 let toastT = 0;
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2400); }
 
-/* ================= map data ================= */
-const U = 100;                                  // map units between neighbouring cells
-const BUB = 90, SIG = 230, SMIN = .3;           // lens: width of the centre bubble, how wide the full-size area is, how small the edge dots get
+/* ================= vocabulary ================= */
 const N = Object.fromEntries(MAP.map(n=>[n.id,n]));
-const CATS = ["floral","fruity","sour-fermented","nutty-cocoa","sweet","green-vegetative","spices","roasted","other"];   // grid order, row by row
+const CATS = ["floral","fruity","sour-fermented","nutty-cocoa","sweet","green-vegetative","spices","roasted","other"];   // grid order, row by row: the wheel's ring around Sweet
 /* colour: one hue per category (lightness, colourfulness, hue angle); families and flavors shift it only slightly */
 const HUES = {floral:[.80,.115,352],fruity:[.665,.195,24],"sour-fermented":[.865,.155,100],"green-vegetative":[.75,.155,148],other:[.72,.105,236],
   roasted:[.68,.022,70],spices:[.69,.145,305],"nutty-cocoa":[.625,.095,50],sweet:[.80,.145,75]};
@@ -454,39 +646,21 @@ function oklch(L,C,h){ const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI
     if(!list.includes(n._f)) list.push(n._f); idx[n.cat+n._f]=(idx[n.cat+n._f]||0)+1; n._i=idx[n.cat+n._f]; }
   for(const n of MAP){ if(n.cat==="fault") continue; const H=HUES[n.cat], list=fams[n.cat], fi=list.indexOf(n._f), k=fi-(list.length-1)/2;
     n.color = n.kind==="C" ? oklch(H[0],H[1],H[2]) : oklch(H[0]+(fi%2?-.03:.018)+((n._i%3)-1)*.016, H[1]*(n._f==="_"?.9:1), H[2]+k*6); } })();
-const HY = "chamo-mile laven-der honey-suckle hibis-cus berga-mot rasp-berry straw-berry black-berry blue-berry cran-berry black-currant grape-fruit pome-granate pine-apple pas-sion-fruit aro-matics isova-leric fer-mented over-ripe caramel-ized molas-ses butter-scotch vanil-lin marsh-mallow choco-late hazel-nut cinna-mon lico-rice carda-mom all-spice under-devel-oped petro-leum medi-cinal card-board phen-olic anim-alic vege-tative lemon-grass goose-berry water-melon elder-flower tanger-ine nec-tarine";
-const CUTS = Object.fromEntries(HY.split(" ").map(w=>[w.replace(/-/g,""),w.split("-").map(p=>p.length)]));
 const GROUPNAME = {roast:"Roast fault",age:"Age fault",green:"Green fault"};
-let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-(function prep(){
-  const c=document.createElement("canvas").getContext("2d"); c.font="600 13px "+FONT;
-  for(const n of MAP){
-    n.px=n.x*U; n.py=n.y*U; minX=Math.min(minX,n.px); maxX=Math.max(maxX,n.px); minY=Math.min(minY,n.py); maxY=Math.max(maxY,n.py);
-    const A=[]; if(n.name.length<=10) A.push(n.name); else for(const t of n.name.split(" ")){ const l=A.length-1; if(l>=0&&(A[l]+" "+t).length<=10) A[l]+=" "+t; else A.push(t); }
-    const B=[]; for(const t of n.name.replace(/-/g,"- ").split(" ")){ const cut=CUTS[t.toLowerCase()]; if(!cut){ const l=B.length-1; if(t==="/"&&l>=0){ B[l]+="/"; continue; } if(l>=0&&!/[-\/]$/.test(B[l])&&(B[l]+" "+t).length<=7) B[l]+=" "+t; else B.push(t); continue; }
-      let p=0; cut.forEach((len,i)=>{ B.push(t.slice(p,p+len)+(i<cut.length-1?"-":"")); p+=len; }); }
-    const lay=L=>({lines:L,w:L.map(l=>c.measureText(l).width)});
-    n.lay=[lay(A)]; if(B.join("|")!==A.join("|")) n.lay.push(lay(B)); n.lines=A; n.w13=Math.max(...n.lay[0].w);
-    n.type = n.cat==="fault" ? "fault" : "flavor";
-    n.path=[]; let p=n.parent&&N[n.parent]; while(p){ n.path.unshift(p.name); p=p.parent&&N[p.parent]; }
-    if(n.kind==="x") n.path=[GROUPNAME[n.group]];
-  }
-})();
-const midX=(minX+maxX)/2, midY=(minY+maxY)/2;
-function nearest(x,y){ let b=null,bd=1e18; for(const n of MAP){ const d=(n.px-x)**2+(n.py-y)**2; if(d<bd){bd=d;b=n;} } return b; }
+const DESC = {}, NEAR = {}, ORDER = {};
+NOTES.forEach((x,i)=>{ DESC[x.id]=x.desc; NEAR[x.id]=x.near; ORDER[x.id]=i; });
+for(const n of MAP){
+  n.type = n.cat==="fault" ? "fault" : "flavor";
+  n.path=[]; let p=n.parent&&N[n.parent]; while(p){ n.path.unshift(p.name); p=p.parent&&N[p.parent]; }
+  if(n.kind==="x") n.path=[GROUPNAME[n.group]];
+}
+const byOrder = (a,b) => (ORDER[a.id]??999)-(ORDER[b.id]??999);
+const kidsOf = id => MAP.filter(n=>n.parent===id).sort(byOrder);
 /* mouthfeel words live on the Structure page, with Body */
 const MOUTH = [["smooth","Smooth"],["syrupy","Syrupy","Smooth"],["silky","Silky","Smooth"],["velvety","Velvety","Smooth"],["creamy","Creamy","Smooth"],["juicy","Juicy"],["oily","Oily"],
   ["watery","Watery"],["mouth-drying","Mouth-drying"],["metallic","Metallic"],["rough","Rough"],["gritty","Gritty","Rough"],["chalky","Chalky","Rough"],["sandy","Sandy","Rough"]];
 const ALL = Object.assign({},N);                // every notable thing by id: map cells and mouthfeel words
 for(const m of MOUTH) ALL[m[0]]={id:m[0],name:m[1],type:"mouthfeel",role:"chip",cat:"mouthfeel",path:m[2]?["Mouthfeel",m[2]]:["Mouthfeel"],color:"#C9CDD4"};
-/* the lens: full size at the centre, shrinking smoothly to dots at the edges, with positions pulled in to match */
-const erf=x=>{ const t=1/(1+.3275911*x); return 1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x); };
-const lensS=(d,g)=>SMIN+(1-SMIN)*Math.exp(-(d/g)*(d/g)), lensR=(d,g)=>SMIN*d+(1-SMIN)*g*.8862269*erf(d/g);
-/* the biggest type that sits inside a bubble of a given width, line by line against the circle */
-function fitFont(L,sd){ const R=sd/2-Math.max(2.5,sd*.06), k=L.lines.length; for(let fs=Math.min(17,sd*.24);fs>=9.5;fs-=.5){ const lh=fs*1.08; let ok=true;
-  for(let i=0;i<k&&ok;i++){ const o=Math.abs(i-(k-1)/2)*lh+fs*.42; ok=o<R&&L.w[i]*fs/13<=2*Math.sqrt(R*R-o*o); } if(ok) return fs; } return 0; }
-function labelFor(n,sd){ const key=Math.round(sd); if(n._k!==key){ n._k=key; const a=fitFont(n.lay[0],sd), b=n.lay[1]?fitFont(n.lay[1],sd):0, useA=a>=12.5||a>=b; n._l=useA?n.lay[0]:n.lay[1]; n._fs=useA?a:b; } return n._fs; }
-
 /* ================= state ================= */
 const KEY = "tasting-table-proto-v3";
 const PASSES = [{n:"Dry",from:-1e9},{n:"Crust",from:0},{n:"Hot",from:8},{n:"Warm",from:16},{n:"Cool",from:26}];   // display only: the record is minutes since the pour
@@ -577,131 +751,59 @@ const qcOf = cupId => { let q=null; for(const m of S.marks) if(m.cup===cupId&&m.
 function setQC(v){ if(locked()) return; const q=qcOf(S.ui.cup), same=q&&q.value===v; S.marks=S.marks.filter(m=>!(m.cup===S.ui.cup&&m.kind==="qc")); if(!same) push({kind:"qc",value:v}); tick(); touch(); render(); }
 const commentsOf = cupId => S.marks.filter(m=>m.cup===cupId&&m.kind==="comment");
 
-/* ================= the map ================= */
-const cv=$("map"), ctx=cv.getContext("2d");
-let view="grid", sel=S.ui.focus&&N[S.ui.focus]?S.ui.focus:"sweet", W=0,H=0,DPR=1,focusY=0,midH=400,zFit=.25,raf=0,lastT=0;
-const cam={x:N[sel].px,y:N[sel].py,k:1,sig:SIG,w:0,f:0,tx:null,ty:null,tk:1,tsig:SIG,tw:0};      // k: lens size, sig: lens width, w: 0 = lens, 1 = whole map
-let catOpen=null, fitCat=null;                  // the category opened from the grid, while the map is still fitted to it; cam.f: how far its neighbours are pushed back
-const ptrs=new Map(); let drag=null, pinch=null, caught=false, press=null, pressAmt=0, backT=0;
-function layout(){
-  DPR=Math.min(window.devicePixelRatio||1,3); W=window.innerWidth; H=window.innerHeight;
-  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
-  const t=$("top").getBoundingClientRect().bottom, b=$("bottom").getBoundingClientRect().top;
-  focusY=(t+b)/2; midH=b-t; const st=document.documentElement.style; st.setProperty("--topH",t+"px"); st.setProperty("--botH",(H-b)+"px");
-  zFit=Math.min((W-20)/(maxX-minX+U),(midH-70)/(maxY-minY+U));
-  const g=Math.max(180,Math.min(W-40,midH-74,380)); $("cats").style.width=$("cats").style.height=g+"px"; for(const b of $("cats").children) b.style.fontSize=clamp(g/22,10,16)+"px";
-  request();
-}
-function request(){ if(!raf) raf=requestAnimationFrame(frame); }
-function frame(t){ raf=0; const dt=Math.min(.05,(t-lastT)/1000||.016), k=1-Math.exp(-dt*10); lastT=t; let moving=false;
-  if(cam.tx!=null){ cam.x+=(cam.tx-cam.x)*k; cam.y+=(cam.ty-cam.y)*k;
-    if(Math.abs(cam.tx-cam.x)<.4&&Math.abs(cam.ty-cam.y)<.4){ cam.x=cam.tx; cam.y=cam.ty; cam.tx=null; } else moving=true; }
-  if(Math.abs(cam.tw-cam.w)>.003){ cam.w+=(cam.tw-cam.w)*k; moving=true; } else cam.w=cam.tw;
-  if(Math.abs(cam.tk-cam.k)>.002){ cam.k+=(cam.tk-cam.k)*k; moving=true; } else cam.k=cam.tk;
-  const tf=catOpen?1:0; if(Math.abs(tf-cam.f)>.01){ cam.f+=(tf-cam.f)*k; moving=true; } else cam.f=tf;
-  if(Math.abs(cam.tsig-cam.sig)>1){ cam.sig+=(cam.tsig-cam.sig)*k; moving=true; } else cam.sig=cam.tsig;
-  const pt=press?1:0; if(Math.abs(pt-pressAmt)>.02){ pressAmt+=(pt-pressAmt)*(1-Math.exp(-dt*32)); moving=true; } else pressAmt=pt;
-  if(draw()||moving) request(); }
-/* opening a category: try a few centres, lens widths and sizes, and keep the one that puts the whole category on screen
-   with the most flavors large enough to carry their name */
-function fitLens(cat){ const mem=MAP.filter(n=>n.cat===cat&&(cat!=="fault"||n.id==="faults"||n.parent==="faults")), hub=cat==="fault"?N.faults:N[cat];
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,sx=0,sy=0; for(const n of mem){ x0=Math.min(x0,n.px); x1=Math.max(x1,n.px); y0=Math.min(y0,n.py); y1=Math.max(y1,n.py); sx+=n.px; sy+=n.py; }
-  const top=focusY-midH/2, bot=focusY+midH/2; let best=null;
-  for(const c of [[(x0+x1)/2,(y0+y1)/2],[sx/mem.length,sy/mem.length],[hub.px,hub.py]]) for(const g of [230,300,400,560,800,1500]) for(let k=1;k>=.5;k-=.02){
-    let ok=true, lab=0, mn=1e9;
-    for(const n of mem){ const dx=n.px-c[0], dy=n.py-c[1], d=Math.hypot(dx,dy), f=(d>.001?lensR(d,g)/d:1)*k, x=W/2+dx*f, y=focusY+dy*f, sd=BUB*lensS(d,g)*k, r=n.role==="label"?sd*.3:sd/2;
-      if(x-r<5||x+r>W-5||y-r<top+4||y+r>bot-4){ ok=false; break; }
-      if(n.role==="bubble"){ mn=Math.min(mn,sd); if(labelFor(n,sd)>=10.4) lab++; } }
-    if(!ok) continue;
-    const score=lab*1000+Math.min(mn,60)*5-g/100; if(!best||score>best.score) best={score,lab,x:c[0],y:c[1],k,sig:g}; break; }
-  return best||{x:hub.px,y:hub.py,k:.5,sig:1500}; }
-function select(n){ if(n.id!==sel){ sel=n.id; S.ui.focus=n.id; renderFocus(); } }
-function goTo(n){ if(catOpen&&n.cat!==catOpen){ catOpen=null; cam.tk=1; cam.tsig=SIG; }      // drifted over the border: back to the everyday lens
-  cam.tx=n.px; cam.ty=n.py; cam.tw=0; select(n); renderFocus(); lastT=performance.now(); request(); }
-function openAt(n,L){ cam.x=L?L.x:n.px; cam.y=L?L.y:n.py; cam.tx=null; cam.w=cam.tw=0; cam.tk=L?L.k:1; cam.k=cam.tk*.8; cam.sig=cam.tsig=L?L.sig:SIG; catOpen=fitCat=L?n.cat:null; cam.f=L?1:0;
-  sel=n.id; S.ui.focus=n.id; setView("map"); }
-function openCat(cat){ openAt(cat==="fault"?N.faults:N[cat],fitLens(cat)); }
-function openWhole(){ cam.x=midX; cam.y=midY; cam.tx=null; cam.w=cam.tw=1; cam.k=cam.tk=1; cam.sig=cam.tsig=SIG; catOpen=null; setView("map"); }
-function setView(v){ clearTimeout(backT); view=v; drag=null; press=null; ptrs.clear(); lastT=performance.now(); render(); }
-function liveSel(){ if(cam.w>.5) return; const n=nearest(clamp(cam.x,minX,maxX),clamp(cam.y,minY,maxY)); if(n.id!==sel){ select(n); tick(); } }
-function ring(n,x,y,r,scale){ const e=NS[n.id]; if(!e) return; const m=e.cur||e.prev, lw=(1.1+m.strength*.95)*scale; ctx.lineWidth=lw; ctx.strokeStyle="#fff";
-  if(!e.cur) ctx.setLineDash([lw*1.7,lw*1.9]); ctx.beginPath(); ctx.arc(x,y,r+lw/2+1.5*scale,0,6.2832); ctx.stroke(); ctx.setLineDash([]); }
-function drawBubble(n,lens,isSel){
-  const x=n.sx,y=n.sy,r=n.sd/2,fault=n.type==="fault";
-  if(isSel){ ctx.save(); ctx.shadowColor=n.color; ctx.shadowBlur=30; }
-  ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fillStyle=fault?"#1A1508":n.color; ctx.fill();
-  if(isSel) ctx.restore();
-  if(fault){ ctx.lineWidth=Math.max(1,r*.045); ctx.strokeStyle=n.color; ctx.stroke(); }
-  if(n===press&&pressAmt>0){ ctx.fillStyle="rgba(255,255,255,"+(.2*pressAmt).toFixed(3)+")"; ctx.fill(); }
-  ring(n,x,y,r,clamp(r/36,.45,1));
-  const fs=lens>.5&&n.out<.5?labelFor(n,n.sd/(1-.5*n.out)):0, a=clamp((fs-9.9)/.5)*clamp((lens-.5)/.3)*(1-2*n.out);
-  if(a>0){ const L=n._l.lines, k=L.length; ctx.globalAlpha=a; ctx.fillStyle=fault?"#F8BB5A":DARK; ctx.font="600 "+fs.toFixed(1)+"px "+FONT; ctx.textAlign="center"; ctx.textBaseline="middle";
-    const lh=fs*1.08, y0=y-(k-1)*lh/2+fs*.04; for(let i=0;i<k;i++) ctx.fillText(L[i],x,y0+i*lh); ctx.globalAlpha=1; }
-}
-/* category and family names are labels sitting in their own cell of the territory, not bubbles */
-function drawLabel(n,lens){
-  const cat=n.kind!=="F", y=n.sy, K=cam.k;
-  const a = cat ? 1 : clamp((n.ls-.42)/.12)*clamp((lens-.5)/.3)*(1-n.out); if(a<=0) return;
-  const room=13*(n.sd/(1-.5*n.out)/.9)/n.w13, fs = lens<.5 ? 13 : cat ? clamp(Math.min(22*n.ls*K,room*.92),12,22) : clamp(Math.min(17*n.ls*K,room*.98),11,17), r=Math.max(n.sd/2-3,fs*1.5);
-  ctx.globalAlpha=a;
-  if(n.id===sel&&lens>.6){ ctx.beginPath(); ctx.arc(n.sx,y,r,0,6.2832); ctx.fillStyle="rgba(255,255,255,"+(.06+.1*(n===press?pressAmt:0)).toFixed(3)+")"; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle="rgba(255,255,255,.34)"; ctx.stroke(); }
-  else if(n===press&&pressAmt>0){ ctx.beginPath(); ctx.arc(n.sx,y,r,0,6.2832); ctx.fillStyle="rgba(255,255,255,"+(.12*pressAmt).toFixed(3)+")"; ctx.fill(); }
-  if(lens>.6) ring(n,n.sx,y,r-3,clamp(r/36,.45,1));
-  ctx.font=(cat?800:650)+" "+fs.toFixed(1)+"px "+FONT; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineJoin="round";
-  const k=n.lines.length, lh=fs*1.1, y0=y-(k-1)*lh/2, half=n.w13*fs/13*.56+6, x=cat&&lens>.5&&n.id!==sel?clamp(n.sx,half,W-half):n.sx;
-  ctx.lineWidth=4; ctx.strokeStyle=BG; for(let i=0;i<k;i++) ctx.strokeText(n.lines[i],x,y0+i*lh);
-  ctx.fillStyle=cat?n.color:"#D3D6DC"; for(let i=0;i<k;i++) ctx.fillText(n.lines[i],x,y0+i*lh);
-  ctx.globalAlpha=1;
-}
-function draw(){
-  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
-  if(view!=="map"||S.ui.mode!=="flavor") return false;
-  const w=cam.w, lens=1-w, K=cam.k, now=performance.now(); let selNode=null, popping=false; const labels=[];
-  for(const n of MAP){ const dx=n.px-cam.x, dy=n.py-cam.y, d=Math.hypot(dx,dy), s=lensS(d,cam.sig), f=(d>.001?lensR(d,cam.sig)/d:1)*K*lens+zFit*w;
-    const sx=W/2+dx*f, sy=focusY+dy*f; if(sx<-60||sx>W+60||sy<-60||sy>H+60){ n.sx=null; continue; }
-    n.out=fitCat&&n.cat!==fitCat?cam.f:0;                         // a neighbour of the opened category: smaller, and without its name
-    n.sx=sx; n.sy=sy; n.ls=s; n.sd=BUB*s*K*(1-.5*n.out)*lens+U*zFit*.8*w;
-    const pa=pops[n.id]; if(pa){ const age=now-pa; if(age<320){ n.sd*=1+.16*Math.sin(Math.PI*age/320); popping=true; } else delete pops[n.id]; }
-    if(n===press) n.sd*=1-.07*pressAmt;
-    if(n.role==="label") labels.push(n); else if(n.id===sel&&lens>.6) selNode=n; else drawBubble(n,lens,false); }
-  for(const n of labels) drawLabel(n,lens);
-  if(selNode) drawBubble(selNode,lens,true);
-  return popping;
-}
-/* ---- touch. Drag pans, a flick glides and settles on a cell, the edges stretch and spring back.
-        A tap on a cell brings it to the centre and selects it. Nothing on the map logs a note: the three circles below do. ---- */
-const cx=x=>clamp(x,minX,maxX), cy=y=>clamp(y,minY,maxY);
-const band=(v,lo,hi)=>{ const o=v<lo?lo-v:v>hi?v-hi:0; if(!o) return v; const e=(1-1/(o*.55/420+1))*420; return v<lo?lo-e:hi+e; };
-function hit(x,y){ let b=null,bd=1e9; for(const n of MAP){ if(n.sx==null) continue; const d=Math.hypot(n.sx-x,n.sy-y); if(d<Math.max(n.sd/2+4,20)&&d<bd){bd=d;b=n;} } return b; }
-function settle(){ if(cam.w>.5||cam.tw>.5){ cam.tx=cx(cam.x); cam.ty=cy(cam.y); lastT=performance.now(); request(); } else goTo(nearest(cx(cam.x),cy(cam.y))); }
-cv.addEventListener("pointerdown",e=>{ try{cv.setPointerCapture(e.pointerId);}catch(_){} ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); clearTimeout(backT);
-  if(ptrs.size===1){ caught=cam.tx!=null&&Math.hypot(cam.tx-cam.x,cam.ty-cam.y)>12; cam.tx=null;        // a new touch stops any motion where it is
-    drag={x0:e.clientX,y0:e.clientY,cx:cam.x,cy:cam.y,moved:false,hist:[]}; press=caught?null:hit(e.clientX,e.clientY); lastT=performance.now(); request(); }
-  else if(ptrs.size===2){ drag=null; press=null; const [a,b]=[...ptrs.values()]; pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,w0:cam.w}; } });
-cv.addEventListener("pointermove",e=>{ const p=ptrs.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY;
-  if(pinch&&ptrs.size>=2){ const [a,b]=[...ptrs.values()]; cam.w=cam.tw=clamp(pinch.w0+(1-Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0)*1.6); cam.tx=null; request(); return; }
-  if(!drag) return; const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0; if(!drag.moved&&Math.hypot(dx,dy)<8) return;
-  drag.moved=true; press=null; const sc=cam.k*(1-cam.w)+zFit*cam.w;
-  cam.x=band(drag.cx-dx/sc,minX,maxX); cam.y=band(drag.cy-dy/sc,minY,maxY); drag.hist.push({t:performance.now(),x:cam.x,y:cam.y}); if(drag.hist.length>5) drag.hist.shift();
-  liveSel(); request(); });
-function pointerEnd(e){ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); press=null; request();
-  if(pinch){ if(ptrs.size<2){ pinch=null; drag=null; if(cam.w>.5){ cam.tw=1; cam.tx=midX; cam.ty=midY; renderFocus(); request(); } else settle(); } return; }
-  if(!drag) return; const d=drag; drag=null;
-  if(!d.moved){ if(caught) settle(); else tap(e.clientX,e.clientY); return; }
-  const h=d.hist, a=h[0], b=h[h.length-1]; let vx=0,vy=0;
-  if(h.length>1&&b.t>a.t&&performance.now()-b.t<90){ vx=(b.x-a.x)/(b.t-a.t)*1000; vy=(b.y-a.y)/(b.t-a.t)*1000; }
-  if(cam.w>.5){ cam.tx=cx(cam.x+vx*.2); cam.ty=cy(cam.y+vy*.2); lastT=performance.now(); request(); }
-  else goTo(nearest(cx(cam.x+vx*.22),cy(cam.y+vy*.22))); }
-cv.addEventListener("pointerup",pointerEnd); cv.addEventListener("pointercancel",pointerEnd);
-function tap(x,y){
-  if(cam.w>.5){ goTo(nearest(cx(cam.x+(x-W/2)/zFit),cy(cam.y+(y-focusY)/zFit))); return; }
-  const n=hit(x,y); if(!n){ settle(); return; }
-  if(n.id===sel&&Math.hypot(n.px-cam.x,n.py-cam.y)<20){ const f=$("fLog"); f.classList.remove("nudge"); void f.offsetWidth; f.classList.add("nudge"); }   // already chosen: point at the circles
-  else goTo(n); }
-
+/* ================= flavor: the grid, and one fixed screen per category =================
+   Nothing on these screens moves under the thumb. A tap only chooses; the three strength circles log.
+   view "grid": the nine categories, notes used at this table, and notes near the last one.
+   view "cat":  one category, its families as labelled groups. */
+let view="grid", catId=null, sel=null, backT=0;
+let gridFocus=null, anchor=null, picked=null;     // grid: what the bar below is about, whose near notes are showing, and which row the choice came from
+const hubOf = cat => cat==="fault" ? N.faults : N[cat];
+function layout(){ const t=$("top").getBoundingClientRect().bottom, b=$("bottom").getBoundingClientRect().top, st=document.documentElement.style;
+  st.setProperty("--topH",t+"px"); st.setProperty("--botH",(window.innerHeight-b)+"px"); moreCue(); }
+function setView(v){ clearTimeout(backT); view=v; render(); }
+function openCat(cat,pick){ catId=cat; sel=pick||hubOf(cat).id; setView("cat");     // opening a category chooses the category itself, so one strength tap logs it
+  const el=pick&&$("catv").querySelector('[data-n="'+pick+'"]'); if(el) el.scrollIntoView({block:"center"}); else $("catv").scrollTop=0; }
+function nudge(){ const f=$("fLog"); f.classList.remove("nudge"); void f.offsetWidth; f.classList.add("nudge"); }
+function mark(id){ const e=NS[id]; if(!e) return ""; return e.cur ? '<i class="s'+e.cur.strength+'"></i>' : '<i class="was"></i>'; }
+function chip(n){ return '<button class="fl '+n.type+(n.id===sel?" sel":"")+'" data-n="'+n.id+'" style="--c:'+n.color+'">'+mark(n.id)+esc(n.name)+"</button>"; }
+function renderCat(){ if(view!=="cat") return; const hub=hubOf(catId), keep=$("catv").scrollTop;
+  let h='<button class="ct'+(sel===hub.id?" sel":"")+'" data-n="'+hub.id+'" style="--c:'+hub.color+'">'+mark(hub.id)+esc(hub.name)+"</button>";
+  if(catId==="fault"){ const fs=MAP.filter(n=>n.cat==="fault"&&n.role==="bubble").sort(byOrder);
+    for(const g of ["roast","age","green"]) h+='<section class="fam"><div class="fh">'+GROUPNAME[g]+'s</div><div class="chips">'+fs.filter(n=>n.group===g).map(chip).join("")+"</div></section>"; }
+  else { const k=kidsOf(hub.id), direct=k.filter(n=>n.role==="bubble");
+    if(direct.length) h+='<section class="fam"><div class="chips">'+direct.map(chip).join("")+"</div></section>";
+    for(const f of k.filter(n=>n.role==="label")) h+='<section class="fam"><button class="fh'+(sel===f.id?" sel":"")+'" data-n="'+f.id+'" style="--c:'+f.color+'">'+mark(f.id)+esc(f.name)+'</button><div class="chips">'+kidsOf(f.id).map(chip).join("")+"</div></section>"; }
+  $("catv").innerHTML=h; $("catv").scrollTop=keep; moreCue(); }
+function moreCue(){ const v=$("catv"); v.classList.toggle("more", v.scrollTop+v.clientHeight < v.scrollHeight-6); }
+$("catv").addEventListener("scroll",moreCue,{passive:true});
+$("catv").addEventListener("click",e=>{ clearTimeout(backT); const b=e.target.closest("[data-n]"); if(!b) return;
+  if(b.dataset.n===sel){ nudge(); return; } sel=b.dataset.n; render(); });
+/* ---- grid: notes already used at this table, and notes near the last one ---- */
+function tableNotes(){ const cnt={}, last={};
+  for(const m of S.marks){ if(!m.node||!N[m.node]||m.cup===S.ui.cup) continue; const k=m.node; (cnt[k]=cnt[k]||new Set()).add(m.cup); last[k]=Math.max(last[k]||0,m.at); }
+  return Object.keys(cnt).filter(id=>!(NS[id]&&NS[id].cur)).sort((a,b)=>cnt[b].size-cnt[a].size||last[b]-last[a]).slice(0,10).map(id=>N[id]); }
+function qk(n,row){ const e=NS[n.id]; return '<button class="qk '+n.type+(e&&e.cur?" on":"")+(gridFocus===n.id&&picked===row?" sel":"")+'" data-n="'+n.id+'" data-row="'+row+'" style="--c:'+n.color+'"><i></i>'+esc(n.name)+"</button>"; }
+function anchorNote(){ return anchor&&N[anchor] ? N[anchor] : lastNote(); }
+let quickKey="";
+function renderQuick(){ if(view!=="grid") return; const t=tableNotes(), a=anchorNote(), tr=$("tableRow"), nr=$("nearRow"), sx=[tr.scrollLeft,nr.scrollLeft];
+  const key=S.ui.cup+"/"+(a&&a.id); if(key!==quickKey){ sx[0]=sx[1]=0; quickKey=key; }
+  $("tableRow").innerHTML = t.length ? "<em>This table</em>"+t.map(n=>qk(n,"table")).join("") : '<span class="hint">Notes from the other cups show here.</span>';
+  $("nearRow").innerHTML = a ? "<em>Near "+esc(a.name)+"</em>"+(NEAR[a.id]||[]).slice(0,6).map(id=>qk(N[id],"near")).join("") : '<span class="hint">Log a note and the notes near it show here.</span>';
+  tr.scrollLeft=sx[0]; nr.scrollLeft=sx[1]; }
+function quickTap(e){ const b=e.target.closest(".qk"); if(!b) return; const id=b.dataset.n;
+  if(gridFocus===id&&picked===b.dataset.row){ nudge(); return; }
+  if(!anchor){ const a=anchorNote(); anchor=a?a.id:null; }               // keep this row in place while choosing from it
+  gridFocus=id; picked=b.dataset.row; render(); }
+$("tableRow").addEventListener("click",quickTap); $("nearRow").addEventListener("click",quickTap);
+/* swap: the note you logged was right in spirit, this one is the precise word. The mark keeps its minute. */
+function canSwap(){ if(view!=="grid"||picked!=="near"||!anchor||gridFocus===anchor) return false; const a=NS[anchor], f=NS[gridFocus]; return !!(a&&(a.cur||a.prev))&&!(f&&f.cur); }
+function swapNote(fromId,toId){ if(locked()) return; const e=NS[fromId], m=e&&(e.cur||e.prev); if(!m) return; const n=ALL[toId];
+  const dup=S.marks.some(x=>x!==m&&x.cup===m.cup&&x.node===toId&&passOf(x.min)===passOf(m.min));
+  if(dup) S.marks=S.marks.filter(x=>x!==m); else { m.node=toId; m.name=n.name; m.path=n.path; m.kind=n.type; }
+  anchor=gridFocus=toId; picked=null; tick(); touch(); render(); toast("Swapped "+ALL[fromId].name+" for "+n.name); }
 /* ================= rendering the chrome ================= */
 function render(){ NS=noteState(S.ui.cup); document.body.dataset.view=view; document.body.dataset.mode=S.ui.mode;
-  renderHeader(); renderStrip(); renderGrid(); renderFocus(); renderRail(); renderMode(); syncStructure(); request(); }
+  renderHeader(); renderStrip(); renderGrid(); renderCat(); renderQuick(); renderFocus(); renderRail(); renderMode(); syncStructure(); }
 function renderHeader(){ const c=cup(); $("cupNo").textContent=c.pos; $("cupName").textContent=cupName(c); $("cupMeta").textContent=cupMeta(c)||"Tap for this cup's record"; renderClock(); }
 let shownPass=-1;
 function renderClock(){ const b=$("clock"), p=S.table.pouredAt;
@@ -716,22 +818,18 @@ function renderStrip(){ const cur=[],prev=[], str=S.ui.mode==="structure"; $("ro
   $("strip").innerHTML = cur.length||prev.length ? cur.map(x=>chipHTML(x[0],x[1],false)).join("")+prev.map(x=>chipHTML(x[0],x[1],true)).join("")
     : '<span class="hint">Nothing noted on this cup yet.</span>';
   const cs=commentsOf(S.ui.cup), lc=$("lastComment");
-  if(cs.length&&!str&&view!=="map"){ const m=cs[cs.length-1]; lc.hidden=false; lc.innerHTML=(m.about&&ALL[m.about]?"<span>"+esc(ALL[m.about].name)+": </span>":"")+esc(m.text)+(cs.length>1?" <span>+"+(cs.length-1)+"</span>":""); } else lc.hidden=true; }
+  if(cs.length&&!str&&view!=="cat"){ const m=cs[cs.length-1]; lc.hidden=false; lc.innerHTML=(m.about&&ALL[m.about]?"<span>"+esc(ALL[m.about].name)+": </span>":"")+esc(m.text)+(cs.length>1?" <span>+"+(cs.length-1)+"</span>":""); } else lc.hidden=true; }
 function renderGrid(){ const count={}; for(const id in NS){ const n=N[id]; if(n) count[n.cat]=(count[n.cat]||0)+1; }
-  $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c+'" style="--c:'+N[c].color+'">'+N[c].name.replace(" / "," /<br>")+"<i>"+"<u></u>".repeat(Math.min(6,count[c]||0))+"</i></button>").join("");
-  const g=parseFloat($("cats").style.width)||330; for(const b of $("cats").children) b.style.fontSize=clamp(g/22,10,16)+"px"; }
-/* what the bar under the map is about: the chosen cell on the map, or on the grid the note you logged last */
+  $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c+'" style="--c:'+N[c].color+'">'+N[c].name.replace(" / "," /<br>")+"<i>"+"<u></u>".repeat(Math.min(6,count[c]||0))+"</i></button>").join(""); }
+/* what the bar at the bottom is about: on a category screen, what is chosen there; on the grid, what was picked from a row, else the note logged last */
 function lastNote(){ let b=null; for(const id in NS){ const e=NS[id]; if(e.cur&&N[id]&&(!b||e.cur.at>NS[b].cur.at)) b=id; } return b?N[b]:null; }
-function target(){ return view==="map" ? (cam.tw>.5?null:N[sel]) : lastNote(); }
+function target(){ return view==="cat" ? N[sel] : gridFocus&&N[gridFocus] ? N[gridFocus] : anchorNote(); }
 function renderFocus(){ const n=target(), f=$("fStr");
-  if(!n){ f.hidden=true; $("fName").style.fontSize="22px";
-    $("fName").textContent=view==="map"?"The whole map":"What is in the cup?"; $("fPath").textContent=view==="map"?"Tap a region to go in.":"Pick a category, choose a flavor, then log how strong it is."; return; }
-  const e=NS[n.id], noted=e&&e.cur; f.hidden=false; $("fName").textContent=n.name; $("fName").style.fontSize=(n.name.length<=11?22:n.name.length<=15?19:16)+"px";
-  let path=n.path.length?n.path.join(", "):n.kind==="C"?"The whole category":"Any fault";
-  if(n.kind==="F"&&n.role==="label") path+=", the whole family";
-  if(view==="grid") path="Last note. "+path; else if(noted) path+=". Logged "+SW[e.cur.strength]; else if(e&&e.prev) path+=". Noted when "+PASSES[passOf(e.prev.min)].n.toLowerCase()+", log it again if it is still there";
-  $("fPath").textContent=path; $("fRemove").hidden=!noted; f.style.setProperty("--tc",n.color);
-  for(const b of f.querySelectorAll("[data-s]")) b.classList.toggle("on",!!noted&&e.cur.strength===+b.dataset.s); }
+  if(!n){ f.hidden=true; $("fName").style.fontSize="22px"; $("fName").textContent="What is in the cup?"; $("fDesc").textContent="Pick a category, choose a note, then tap how strong it is."; return; }
+  const e=NS[n.id], noted=e&&e.cur, was=e&&!e.cur&&e.prev; f.hidden=false;
+  $("fName").textContent=n.name; $("fName").style.fontSize=(n.name.length<=13?22:n.name.length<=17?19:17)+"px";
+  $("fDesc").textContent=DESC[n.id]||""; $("fRemove").hidden=!noted; $("fSwap").hidden=noted||!canSwap(); f.style.setProperty("--tc",n.color);
+  for(const b of f.querySelectorAll("[data-s]")){ const s=+b.dataset.s; b.classList.toggle("on",!!noted&&e.cur.strength===s); b.classList.toggle("was",!!was&&e.prev.strength===s); } }
 function renderRail(){ const cp=curPass(); $("rail").innerHTML=S.table.cups.map(c=>{ const any=S.marks.some(m=>m.cup===c.id&&passOf(m.min)===cp);
   return '<button data-c="'+c.id+'" class="'+(c.id===S.ui.cup?"on":"")+'">'+c.pos+(any?"<u></u>":"")+"</button>"; }).join(""); }
 let lastKey="";
@@ -803,6 +901,7 @@ function confirmTap(btn,fn){ if(btn.dataset.armed){ fn(); return; } const t=btn.
 function scaleLine(m){ const name=m.attr==="overall"?"Overall":ATTRS.find(a=>a[0]===m.attr)[1]; return m.kind==="intensity" ? "<b>"+name+"</b><span>intensity "+m.value+", "+iword(m.value)+"</span>" : "<b>"+name+"</b><span>quality "+m.value+", "+QW[m.value]+"</span>"; }
 function openRecord(){ const c=cup(), ms=S.marks.filter(m=>m.cup===c.id).sort((a,b)=>a.at-b.at), q=qcOf(c.id); let h="<h2>"+esc(cupName(c))+'</h2><div class="sub">'+esc(cupMeta(c)||"Cup "+c.pos)+(q?", QC "+q.value:"")+"</div>";
   if(!ms.length) h+='<div class="sub">Nothing noted yet. What you add builds up here, pass by pass.</div>';
+  else if(ms.some(m=>m.node&&ALL[m.node].type!=="mouthfeel")) h+='<div class="sub">Tap a note to change it, or to swap in a more precise word.</div>';
   for(let p=0;p<PASSES.length;p++){ const g=ms.filter(m=>passOf(m.min)===p&&m.kind!=="qc"); if(!g.length) continue; h+="<h4>"+PASSES[p].n+"</h4>";
     for(const m of g){ if(m.node){ const n=ALL[m.node]; h+='<button class="rec '+n.type+'" data-n="'+m.node+'"><i style="background:'+n.color+'"></i><b>'+esc(n.name)+"</b><span>"+SW[m.strength]+"</span><time>"+fmtMin(m.min)+"</time></button>"; }
       else if(m.kind==="comment") h+='<button class="say" data-edit="'+m.id+'">'+esc(m.text)+"<small>"+(m.about&&ALL[m.about]?"About "+esc(ALL[m.about].name)+", ":"")+fmtMin(m.min)+"</small></button>";
@@ -854,7 +953,7 @@ $("sheet").addEventListener("click",e=>{ const T=S.table, a=e.target.closest("[d
   if(sheetKind==="table"){ const r=e.target.closest(".row");
     if(r){ S.ui.cup=r.dataset.c; save(); closeSheet(); render(); }
     else if(act==="setup") openSetup(); else if(act==="copy") copyOut(summaryText(),"Summary");
-    else if(act==="json") copyOut(JSON.stringify({table:T,marks:S.marks,passBoundaries:PASSES.slice(1).map(p=>({name:p.n,fromMinute:p.from})),mapVersion:1},null,1),"Data");
+    else if(act==="json") copyOut(JSON.stringify({table:T,marks:S.marks,passBoundaries:PASSES.slice(1).map(p=>({name:p.n,fromMinute:p.from})),mapVersion:2},null,1),"Data");
     else if(act==="reveal") confirmTap(a,()=>{ T.revealedAt=Date.now(); touch(); render(); openTable(); });
     else if(act==="submit") confirmTap(a,()=>{ T.submittedAt=Date.now(); touch(); render(); openTable(); toast("Submitted. Notes are final until you reopen."); });
     else if(act==="reopen"){ T.submittedAt=null; touch(); render(); openTable(); }
@@ -886,27 +985,30 @@ function openFind(){ $("overlay").innerHTML='<div class="ovh"><b>Find a note</b>
   $("overlay").classList.add("on"); $("scrim").classList.add("on"); $("find").focus();
   $("find").addEventListener("input",()=>{ const q=$("find").value.trim().toLowerCase(); if(!q){ $("found").innerHTML=""; return; }
     const hits=MAP.filter(n=>n.name.toLowerCase().includes(q)).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.length-b.name.length).slice(0,7);
-    $("found").innerHTML=hits.length?hits.map(n=>'<button data-n="'+n.id+'"><i style="background:'+n.color+'"></i>'+esc(n.name)+"<span>"+esc(n.path.join(", "))+"</span></button>").join(""):'<div style="padding:12px 4px;color:var(--muted)">Not on the map. Add it as a comment instead.</div>'; }); }
+    $("found").innerHTML=hits.length?hits.map(n=>'<button data-n="'+n.id+'"><i style="background:'+n.color+'"></i>'+esc(n.name)+"<span>"+esc(n.path.join(", ")||(n.kind==="C"?"Category":""))+"</span></button>").join(""):'<div style="padding:12px 4px;color:var(--muted)">Not in the list. Add it as a comment instead.</div>'; }); }
 $("overlay").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"), ab=e.target.closest("[data-about]"), n=e.target.closest("#found [data-n]");
   if(ab){ composing.about=ab.dataset.about||null; for(const b of $("about").children) b.classList.toggle("on",b===ab); $("cText").focus(); return; }
-  if(n){ const node=N[n.dataset.n]; closeOverlay(); S.ui.mode="flavor"; openAt(node); return; }
+  if(n){ const node=N[n.dataset.n]; closeOverlay(); S.ui.mode="flavor"; openCat(node.cat,node.id); return; }
   if(!a) return; if(a.dataset.a==="x") closeOverlay(); else if(a.dataset.a==="save") saveComment();
   else if(a.dataset.a==="del") confirmTap(a,()=>{ S.marks=S.marks.filter(m=>m!==composing.edit); touch(); closeOverlay(); render(); }); });
 
 /* ================= wiring ================= */
 $("who").addEventListener("click",openRecord); $("lastComment").addEventListener("click",openRecord);
 $("clock").addEventListener("click",()=>{ if(!S.table.pouredAt){ setPour(Date.now()); tick(); toast("Pour started. Every mark now carries its minute."); } else openPour(); });
-function openNote(id){ if(ALL[id].type==="mouthfeel"){ S.ui.mode="structure"; render(); return; } S.ui.mode="flavor"; openAt(N[id]); }
+/* a note already logged (header chip, cup record): bring it up on the grid to change, remove, or swap for something more precise */
+function openNote(id){ if(ALL[id].type==="mouthfeel"){ S.ui.mode="structure"; render(); return; } S.ui.mode="flavor"; gridFocus=anchor=id; picked=null; setView("grid"); }
 $("strip").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(c) openNote(c.dataset.n); });
 $("cats").addEventListener("click",e=>{ const b=e.target.closest(".cat"); if(b) openCat(b.dataset.c); });
-$("ways").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const w=b.dataset.w; if(w==="faults") openCat("fault"); else if(w==="whole") openWhole(); else openFind(); });
+$("ways").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.w==="faults") openCat("fault"); else openFind(); });
 $("backBtn").addEventListener("click",()=>setView("grid"));
 /* the only place a flavor note is logged */
 $("fStr").addEventListener("click",e=>{ const b=e.target.closest("button"), n=target(); if(!b||!n) return;
   if(b.id==="fRemove"){ removeNote(n.id); return; }
-  const fresh=!(NS[n.id]&&NS[n.id].cur); setNote(n.id,+b.dataset.s);
-  if(fresh&&view==="map"&&!S.table.submittedAt){ clearTimeout(backT); backT=setTimeout(()=>setView("grid"),520); } });   // back to the categories, ready for the next note
-$("rail").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.dataset.c===S.ui.cup) return; S.ui.cup=b.dataset.c; tick(); save(); render(); });
+  if(b.id==="fSwap"){ swapNote(anchor,n.id); return; }
+  if(S.table.submittedAt){ locked(); return; }
+  const fresh=!(NS[n.id]&&NS[n.id].cur); anchor=gridFocus=n.id; picked=null; setNote(n.id,+b.dataset.s);
+  if(fresh&&view==="cat"){ clearTimeout(backT); backT=setTimeout(()=>setView("grid"),420); } });   // back to the categories, ready for the next note
+$("rail").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.dataset.c===S.ui.cup) return; S.ui.cup=b.dataset.c; gridFocus=anchor=picked=null; tick(); save(); render(); });
 $("tableBtn").addEventListener("click",openTable);
 $("seg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; S.ui.mode=b.dataset.m; save(); render(); });
 $("commentBtn").addEventListener("click",()=>openComposer());

@@ -1,0 +1,520 @@
+# Cupper notes: a description and related notes for every flavor, family, category and fault.
+#
+# How to edit
+#   Each entry is two lines:
+#     Name: one-line description.
+#     near: related notes, by their exact names, most related first. Up to six are shown.
+#   The order of entries is the order on screen. Inside a category: the category itself,
+#   then the notes that sit directly under it, then each family followed by its notes.
+#   Lines that start with # are for the reader and are ignored. Blank lines are ignored.
+#   Names must match the app exactly, including capitals and slashes.
+#   After editing, run: node tools/embed.js  (it checks every name and bakes this file into the page).
+#
+# Where the related notes came from
+#   A first draft, seeded from each note's family and its neighbours on the old flavor map,
+#   then edited by hand. Neighbours the map forced together only because of packing
+#   (Raisin and Marshmallow, Orange and Blackberry, Mint and Over-fermented) were dropped.
+#   A family or category lists its own notes first, so a coarse note can be swapped for a precise one.
+#   Faults list the flavors they are mistaken for, and some flavors list the fault they shade into.
+
+
+# ================= Floral
+
+Floral: Perfume-like aromas of blossoms and tea, light and fragrant.
+near: Jasmine, Orange blossom, Honeysuckle, Rose, Bergamot, Black tea
+
+Black tea: Brisk, tannic and gently drying, like a cup of breakfast tea.
+near: Bergamot, Green tea, Chamomile, Malt, Almond
+
+Green tea: Fresh, grassy tea, light and a little drying.
+near: Black tea, Jasmine, Chamomile, Fresh, Grassy
+
+Flowers: Blossom aromas, the perfumed side of a cup.
+near: Jasmine, Orange blossom, Rose, Honeysuckle, Lavender, Chamomile
+
+Jasmine: Sweet, heady white flower, the classic washed Ethiopian note.
+near: Orange blossom, Honeysuckle, Bergamot, Green tea, Lavender
+
+Orange blossom: Sweet citrus flower, like neroli or orange-flower water.
+near: Jasmine, Bergamot, Honeysuckle, Orange, Raspberry
+
+Honeysuckle: Sweet, nectar-like flower with a honeyed edge.
+near: Jasmine, Orange blossom, Rose, Honey, Marshmallow
+
+Rose: Round, rich perfume of rose petals, often riding with red fruit.
+near: Hibiscus, Lavender, Honeysuckle, Raspberry, Blackcurrant
+
+Lavender: Herbal, slightly soapy purple flower.
+near: Rose, Chamomile, Jasmine, Herb-like, Bergamot
+
+Chamomile: Soft, hay-like tea flower, gentle and a little sweet.
+near: Lavender, Honeysuckle, Green tea, Hay-like, Honey
+
+Hibiscus: Tart, red, berry-like flower, like hibiscus tea.
+near: Rose, Bergamot, Cranberry, Raspberry, Blueberry
+
+Bergamot: Floral citrus peel, the Earl Grey note.
+near: Orange blossom, Hibiscus, Black tea, Orange, Lemon
+
+
+# ================= Fruity
+
+Fruity: The aroma and sweet-tart taste of fresh, dried and tropical fruit.
+near: Berry, Dried fruit, Other fruit, Citrus fruit, Winey, Malic acid
+
+Berry: Bright, juicy, sweet-tart berries, dark or red.
+near: Blackberry, Raspberry, Blueberry, Strawberry, Blackcurrant, Cranberry
+
+Blackberry: Dark, ripe, sweet-tart bramble fruit.
+near: Blackcurrant, Blueberry, Raspberry, Plum, Winey
+
+Raspberry: Bright, tart red berry with a perfumed lift.
+near: Strawberry, Cranberry, Blackberry, Rose, Hibiscus, Orange blossom
+
+Blueberry: Sweet, jammy blue berry, a hallmark of natural Ethiopians.
+near: Blackberry, Blackcurrant, Raspberry, Winey, Hibiscus, Fig
+
+Strawberry: Sweet, soft, ripe red berry, sometimes candied.
+near: Raspberry, Cranberry, Cherry, Rose, Candy-like
+
+Blackcurrant: Dark, tart, slightly leafy, like cassis.
+near: Blackberry, Blueberry, Cranberry, Cherry, Rose, Fig
+
+Cranberry: Tart, bright red berry, drier and sharper than raspberry.
+near: Raspberry, Blackcurrant, Hibiscus, Pomegranate, Malic acid
+
+Citrus fruit: Zesty, juicy citrus acidity, from sweet orange to sharp lime.
+near: Lemon, Orange, Lime, Grapefruit, Citric acid, Bergamot
+
+Orange: Sweet, juicy citrus, rounder than lemon.
+near: Grapefruit, Lemon, Orange blossom, Apricot, Bergamot
+
+Lemon: Bright, sharp, clean citrus.
+near: Lime, Grapefruit, Citric acid, Orange, Bergamot
+
+Lime: Sharp, zesty green citrus.
+near: Lemon, Grapefruit, Citric acid, Apple, Under-ripe
+
+Grapefruit: Tart citrus with a slightly bitter pith.
+near: Lemon, Orange, Lime, Passionfruit, Citric acid
+
+Other fruit: Stone fruit, orchard fruit and tropical fruit.
+near: Cherry, Peach, Apple, Grape, Pineapple, Mango
+
+Cherry: Sweet-tart red stone fruit, from fresh to black cherry.
+near: Plum, Blackcurrant, Pomegranate, Winey, Dark chocolate
+
+Plum: Juicy, dark stone fruit with a tart skin.
+near: Cherry, Prune, Fig, Blackberry, Apricot
+
+Peach: Soft, juicy, gently floral stone fruit.
+near: Apricot, Mango, Pineapple, Pear, Honey
+
+Apricot: Tangy-sweet orange stone fruit, fresh or dried.
+near: Peach, Mango, Plum, Prune, Orange
+
+Apple: Crisp, juicy fruit with clean, malic acidity, red or green.
+near: Pear, Malic acid, Grape, Lime, Melon
+
+Pear: Soft, juicy, mellow orchard fruit.
+near: Apple, Melon, Grape, Malic acid, Peach
+
+Grape: Juicy, sweet grape, red or white, sometimes winey.
+near: Winey, Raisin, Pear, Apple, Malic acid, Passionfruit
+
+Pineapple: Tangy, sweet tropical fruit, bright and juicy.
+near: Mango, Passionfruit, Papaya, Winey, Citric acid
+
+Mango: Lush, sweet, ripe tropical fruit.
+near: Papaya, Peach, Pineapple, Apricot, Passionfruit
+
+Papaya: Soft, musky tropical sweetness.
+near: Mango, Melon, Pineapple, Overripe, Passionfruit
+
+Passionfruit: Sharp, perfumed tropical tartness.
+near: Pineapple, Mango, Grapefruit, Winey, Malic acid
+
+Melon: Mild, watery, honeydew-like sweetness.
+near: Pear, Papaya, Mango, Apple, Fresh
+
+Coconut: Creamy, nutty-sweet tropical note.
+near: Pineapple, Mango, Vanilla, Almond, Sweet aromatics
+
+Pomegranate: Tart-sweet, juicy red fruit, a little tannic.
+near: Cranberry, Cherry, Hibiscus, Raspberry, Malic acid
+
+Dried fruit: Concentrated, jammy sweetness of fruit that has been dried.
+near: Raisin, Prune, Date, Fig, Molasses, Winey
+
+Raisin: Dark, sweet, chewy dried grape.
+near: Prune, Date, Fig, Grape, Winey
+
+Prune: Deep, dark dried plum, sweet with a slight tang.
+near: Raisin, Fig, Plum, Date, Molasses
+
+Date: Rich, caramel-like dried fruit, very sweet.
+near: Fig, Raisin, Prune, Honey, Molasses, Caramelized
+
+Fig: Jammy, seedy, honeyed fruit, fresh or dried.
+near: Date, Prune, Raisin, Plum, Blackcurrant
+
+
+# ================= Sour / Fermented
+
+Sour / Fermented: Sharp acids, and the boozy, funky side of fermentation.
+near: Sour, Alcohol / Fermented, Citric acid, Malic acid, Winey, Fermented
+
+Sour: Mouthwatering acidity, from clean citric to vinegary.
+near: Citric acid, Malic acid, Lactic, Acetic acid, Sour aromatics
+
+Citric acid: Bright, clean, lemony acidity.
+near: Malic acid, Lemon, Lime, Orange, Sour aromatics
+
+Malic acid: Crisp, juicy, green-apple acidity.
+near: Citric acid, Apple, Pear, Grape, Cranberry
+
+Lactic: Soft, round, yogurt-like acidity.
+near: Butyric acid, Malic acid, Acetic acid, Fermented, Sour aromatics
+
+Acetic acid: Vinegar-like sharpness: lively when faint, a fault when loud.
+near: Fermented, Winey, Over-fermented, Passionfruit, Malic acid
+
+Sour aromatics: A sour smell more than a sour taste, like fruit vinegar.
+near: Acetic acid, Fermented, Citric acid, Malic acid, Apple
+
+Butyric acid: Cheesy, rancid-butter sourness. Leans toward a defect.
+near: Isovaleric acid, Lactic, Fermented, Acetic acid, Over-fermented
+
+Isovaleric acid: Sweaty, cheesy, sock-like sourness. Leans toward a defect.
+near: Butyric acid, Fermented, Over-fermented, Animalic, Acetic acid
+
+Alcohol / Fermented: Boozy, winey and overripe notes from fermentation.
+near: Winey, Fermented, Overripe, Whiskey, Over-fermented
+
+Winey: Red-wine-like, fruity and slightly boozy, common in naturals.
+near: Grape, Overripe, Fermented, Cherry, Blackberry, Pineapple
+
+Whiskey: Warm, boozy, oaky spirit, often from barrel-aged or long ferments.
+near: Fermented, Winey, Woody, Vanilla, Over-fermented
+
+Fermented: Funky, yeasty, cider-like, the mark of a long ferment.
+near: Overripe, Winey, Acetic acid, Over-fermented, Whiskey
+
+Overripe: Fruit past its peak: soft, sweet and a little boozy.
+near: Winey, Fermented, Papaya, Raisin, Pineapple
+
+
+# ================= Sweet
+
+Sweet: Sugar-like sweetness, from honey and caramel to vanilla.
+near: Brown sugar, Caramelized, Honey, Vanilla, Overall sweet, Toffee
+
+Overall sweet: Plain sweetness in the cup, with no specific flavor attached.
+near: Honey, Caramelized, Candy-like, Sweet aromatics, Date
+
+Sweet aromatics: Sweet-smelling, like a bakery or a sweet shop, more aroma than taste.
+near: Vanilla, Candy-like, Marshmallow, Overall sweet, Coconut
+
+Vanilla: Creamy, warm, bean-like sweetness.
+near: Vanillin, Marshmallow, Caramelized, Milk chocolate, Toffee
+
+Vanillin: Sweet, artificial vanilla, like essence or wafers.
+near: Vanilla, Marshmallow, Candy-like, Toffee, Pipe tobacco
+
+Candy-like: Sugary, confected sweetness, like boiled sweets.
+near: Overall sweet, Marshmallow, Sweet aromatics, Strawberry, Honey
+
+Marshmallow: Soft, fluffy, vanilla-sugar sweetness.
+near: Vanilla, Vanillin, Candy-like, Milk chocolate, Honeysuckle
+
+Brown sugar: Warm, cooked-sugar sweetness, from honey to molasses.
+near: Caramelized, Honey, Toffee, Molasses, Maple syrup, Butterscotch
+
+Honey: Floral, round sweetness, from light clover to dark buckwheat.
+near: Caramelized, Date, Honeysuckle, Maple syrup, Chamomile
+
+Caramelized: Sugar cooked to brown: sweet with a slight bitter edge.
+near: Toffee, Butterscotch, Honey, Molasses, Chocolate
+
+Toffee: Buttery, chewy, deeply cooked sugar.
+near: Butterscotch, Caramelized, Molasses, Malt, Biscuit
+
+Butterscotch: Buttery brown-sugar sweetness, lighter than toffee.
+near: Toffee, Caramelized, Vanilla, Maple syrup, Malt
+
+Maple syrup: Rounded sweetness with a woody, earthy edge.
+near: Molasses, Honey, Butterscotch, Caramelized, Pecan
+
+Molasses: Dark, thick, bittersweet sugar.
+near: Maple syrup, Toffee, Prune, Date, Dark chocolate
+
+
+# ================= Nutty / Cocoa
+
+Nutty / Cocoa: Toasted nuts and chocolate, the comforting middle of many coffees.
+near: Nutty, Cocoa, Chocolate, Hazelnut, Almond, Dark chocolate
+
+Nutty: The toasted, oily sweetness of nuts.
+near: Almond, Hazelnut, Peanuts, Walnut, Pecan, Cashew
+
+Almond: Mild, sweet nut, like marzipan when it is sweet.
+near: Hazelnut, Cashew, Praline, Peanuts, Black tea
+
+Hazelnut: Sweet, buttery, toasted nut.
+near: Praline, Almond, Milk chocolate, Pecan, Toffee
+
+Peanuts: Earthy, roasted, savory nut.
+near: Cashew, Walnut, Almond, Hazelnut, Underdeveloped
+
+Walnut: Woody, slightly bitter, tannic nut.
+near: Pecan, Peanuts, Hazelnut, Dark chocolate, Woody
+
+Pecan: Rich, buttery, sweet nut.
+near: Walnut, Praline, Maple syrup, Cocoa nibs, Nutmeg
+
+Cashew: Creamy, mild, sweet nut.
+near: Almond, Peanuts, Hazelnut, Coconut
+
+Praline: Toasted nuts set in caramelized sugar.
+near: Hazelnut, Pecan, Toffee, Caramelized, Milk chocolate
+
+Cocoa: Chocolate and cocoa, from milky to dark and bitter.
+near: Chocolate, Milk chocolate, Dark chocolate, Cocoa nibs
+
+Chocolate: Classic, rounded chocolate, between milk and dark.
+near: Milk chocolate, Dark chocolate, Cocoa nibs, Caramelized, Hazelnut
+
+Milk chocolate: Sweet, creamy, mild chocolate.
+near: Chocolate, Hazelnut, Caramelized, Vanilla, Praline
+
+Dark chocolate: Bittersweet, intense chocolate.
+near: Chocolate, Cocoa nibs, Cherry, Molasses, Cinnamon
+
+Cocoa nibs: Dry, bitter, roasty raw chocolate, with a little fruit.
+near: Dark chocolate, Chocolate, Brown roast, Walnut, Nutmeg
+
+
+# ================= Spices
+
+Spices: Warm baking spices, pepper and sharp heat.
+near: Brown spice, Cinnamon, Clove, Nutmeg, Cardamom, Pepper
+
+Pepper: Sharp, tingly black-pepper bite.
+near: Pungent, Clove, Ginger, Allspice, Brown roast
+
+Pungent: Sharp, prickly spice that catches the nose.
+near: Pepper, Ginger, Clove, Tobacco, Brown roast
+
+Brown spice: Warm baking spices: cinnamon, nutmeg, clove.
+near: Cinnamon, Nutmeg, Clove, Allspice, Cardamom, Anise
+
+Cinnamon: Sweet, woody, warm baking spice.
+near: Nutmeg, Allspice, Clove, Cardamom, Dark chocolate
+
+Nutmeg: Warm, sweet, slightly woody spice.
+near: Cinnamon, Allspice, Clove, Cardamom, Pecan
+
+Clove: Strong, warm, almost numbing spice.
+near: Allspice, Cinnamon, Nutmeg, Pepper, Toast
+
+Allspice: Like cinnamon, clove and nutmeg at once.
+near: Clove, Cinnamon, Nutmeg, Pepper, Pipe tobacco
+
+Cardamom: Bright, cooling spice with a floral, citrus lift.
+near: Ginger, Nutmeg, Anise, Cinnamon, Bergamot
+
+Ginger: Zesty, warm, peppery root.
+near: Cardamom, Pepper, Cinnamon, Clove, Lemon
+
+Anise: Sweet, licorice-like seed spice.
+near: Licorice, Cardamom, Clove, Nutmeg, Mint
+
+Licorice: Sweet, anise-like root with a slightly medicinal edge.
+near: Anise, Molasses, Clove, Cardamom, Medicinal
+
+
+# ================= Roasted
+
+Roasted: Flavors from the roast itself: toast, grain, tobacco and smoke.
+near: Cereal, Burnt, Brown roast, Toast, Malt, Tobacco
+
+Pipe tobacco: Sweet, aromatic tobacco, like an unlit pipe.
+near: Tobacco, Toffee, Cinnamon, Vanillin, Woody
+
+Tobacco: Dry, dusty, earthy tobacco leaf.
+near: Pipe tobacco, Smoky, Brown roast, Woody, Pungent
+
+Cereal: Grain and bakery flavors from roasting: toast, malt, bread.
+near: Malt, Grain, Toast, Bread, Biscuit
+
+Grain: Raw or lightly toasted cereal, like oats or wheat.
+near: Malt, Bread, Biscuit, Toast, Baked
+
+Malt: Sweet, toasty malted barley.
+near: Grain, Toast, Biscuit, Toffee, Baked
+
+Bread: Fresh-baked crust, yeasty and toasty.
+near: Toast, Biscuit, Grain, Malt, Baked
+
+Toast: Browned bread, roasty and dry.
+near: Bread, Biscuit, Malt, Brown roast, Roasty
+
+Biscuit: Sweet, buttery baked goods, like shortbread or graham cracker.
+near: Toast, Bread, Malt, Toffee, Butterscotch
+
+Burnt: Heavy roast character, from dark roast to ash and smoke.
+near: Brown roast, Smoky, Ashy, Acrid, Roasty
+
+Brown roast: Classic dark-roast flavor, roasty and bittersweet.
+near: Smoky, Dark chocolate, Toast, Cocoa nibs, Roasty
+
+Smoky: Woodsmoke or campfire.
+near: Ashy, Brown roast, Tobacco, Acrid, Scorched
+
+Ashy: Dry, dirty ash, like an ashtray.
+near: Smoky, Acrid, Brown roast, Scorched, Rubber
+
+Acrid: Harsh, sharp, burnt bitterness.
+near: Ashy, Smoky, Rubber, Scorched, Bitter
+
+
+# ================= Green / Vegetative
+
+Green / Vegetative: Plant-like flavors, from fresh herbs to raw beans.
+near: Greens, Grassy, Herb-like, Fresh, Under-ripe, Peapod
+
+Olive oil: Smooth, buttery, faintly green and grassy.
+near: Grassy, Fresh, Raw, Beany, Papaya
+
+Raw: Unroasted, uncooked green taste.
+near: Beany, Underdeveloped, Grassy, Peapod, Olive oil
+
+Beany: Like raw green beans or legumes, a sign of underdevelopment.
+near: Raw, Peapod, Underdeveloped, Baggy
+
+Greens: Fresh plant flavors: grass, herbs, peas and leaves.
+near: Grassy, Fresh, Herb-like, Peapod, Hay-like, Dark green
+
+Fresh: Clean, crisp green, like a cut stem or cucumber.
+near: Grassy, Mint, Herb-like, Under-ripe, Lime
+
+Grassy: Fresh-cut grass, green and slightly sweet.
+near: Fresh, Hay-like, Peapod, Herb-like, Olive oil
+
+Herb-like: Green herbs, like basil, thyme or sage.
+near: Mint, Fresh, Lavender, Dark green, Grassy
+
+Mint: Cool, fresh, herbal.
+near: Herb-like, Fresh, Anise, Grassy
+
+Dark green: Leafy, bitter greens, like spinach or kale.
+near: Vegetative, Peapod, Herb-like, Fresh
+
+Vegetative: Vegetables, raw or cooked, broadly green and savory.
+near: Dark green, Peapod, Hay-like, Potato, Musty / earthy
+
+Peapod: Sweet and green, like fresh snap peas.
+near: Beany, Grassy, Dark green, Vegetative, Potato
+
+Hay-like: Dry, dusty, sweetish grass, like hay or straw. Common in older green coffee.
+near: Grassy, Chamomile, Woody, Baggy, Faded
+
+Under-ripe: Sharp, green, unripe fruit.
+near: Fresh, Herb-like, Lime, Apple, Malic acid
+
+
+# ================= Other
+
+Other: Off-flavors and taints: chemical, papery and musty.
+near: Papery / Musty, Chemical, Papery, Musty / earthy, Bitter, Phenolic
+
+Papery / Musty: Stale, dusty, papery or moldy notes, often from age or storage.
+near: Papery, Cardboard, Stale, Musty / dusty, Musty / earthy, Woody
+
+Papery: Flat taste of paper, like a wet filter.
+near: Cardboard, Stale, Woody, Faded, Baggy
+
+Cardboard: Damp, stale cardboard, a sign of old coffee.
+near: Papery, Stale, Woody, Faded, Baggy
+
+Stale: Flat, tired and lifeless, like coffee left open too long.
+near: Papery, Cardboard, Faded, Baggy, Woody
+
+Woody: Dry wood, like a pencil shaving or an old barrel.
+near: Cardboard, Papery, Tobacco, Whiskey, Hay-like
+
+Musty / dusty: Dry and dusty, like an old cupboard.
+near: Musty / earthy, Moldy / damp, Woody, Cardboard
+
+Musty / earthy: Damp soil, forest floor or a cellar.
+near: Musty / dusty, Moldy / damp, Woody, Potato, Vegetative
+
+Moldy / damp: Damp and mildewy, like a wet basement.
+near: Musty / earthy, Musty / dusty, Potato, Phenolic
+
+Phenolic: Medicinal, plastic or chlorine-like taint.
+near: Medicinal, Rubber, Petroleum, Moldy / damp
+
+Animalic: Wet animal, leather or barnyard.
+near: Meaty brothy, Isovaleric acid, Musty / earthy, Tobacco
+
+Meaty brothy: Savory, stock-like, umami.
+near: Animalic, Salty, Vegetative
+
+Chemical: Taints that taste or smell of chemicals, medicine or rubber.
+near: Bitter, Salty, Medicinal, Rubber, Petroleum, Skunky
+
+Bitter: Bitterness as a taste, from pleasant to harsh.
+near: Acrid, Dark chocolate, Cocoa nibs, Scorched, Salty
+
+Salty: A salty taste on the tongue, rare in coffee.
+near: Bitter, Meaty brothy, Phenolic
+
+Medicinal: Like cough syrup, antiseptic or iodine.
+near: Phenolic, Rubber, Clove, Petroleum
+
+Rubber: Hot rubber or tyres.
+near: Petroleum, Acrid, Ashy, Phenolic, Scorched
+
+Petroleum: Diesel, kerosene or petrol.
+near: Rubber, Skunky, Smoky, Phenolic
+
+Skunky: Sulfurous, like skunk or lightstruck beer.
+near: Rubber, Petroleum, Animalic, Fermented
+
+
+# ================= Faults
+# Diagnoses, not flavors. Logged as faults and kept apart from flavor notes.
+
+Faults: Roast, age and green faults: a problem to fix, not a flavor of the coffee.
+near: Baked, Underdeveloped, Scorched, Tipped, Faded, Baggy
+
+Baked: Flat, bready and dull, from a roast that stalled or ran too slow.
+near: Underdeveloped, Grain, Bread, Papery, Stale
+
+Underdeveloped: Grassy, peanutty, sour and astringent, from too little development.
+near: Raw, Beany, Grassy, Peanuts, Quakery
+
+Quakery: Peanutty, papery, flat, from unripe beans that would not roast.
+near: Underdeveloped, Peanuts, Papery, Raw
+
+Roasty: Roast flavor drowning out the coffee: bitter and dark.
+near: Brown roast, Toast, Scorched, Smoky, Ashy
+
+Scorched: Smoky, burnt patches from too much heat early in the roast.
+near: Tipped, Smoky, Ashy, Acrid, Roasty
+
+Tipped: Charred bean tips: an ashy, bitter bite.
+near: Scorched, Ashy, Acrid, Smoky, Roasty
+
+Faded: Flat and papery: aroma lost from roasted coffee that is too old.
+near: Stale, Papery, Cardboard, Baggy, Woody
+
+Baggy: Jute-sack, woody, papery taste from old or poorly stored green coffee.
+near: Woody, Papery, Hay-like, Faded, Stale
+
+Potato: Raw potato or pea skin, the insect-damage defect of some East African coffees.
+near: Peapod, Vegetative, Musty / earthy, Raw
+
+Over-fermented: Rotten fruit, vinegar or nail varnish, from fermentation gone too far.
+near: Fermented, Acetic acid, Overripe, Winey, Whiskey
