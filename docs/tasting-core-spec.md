@@ -4,7 +4,7 @@ Version 6.1, 4 December 2026. Covers the QC session from start to finish: settin
 
 **What changed from version 5: structure and flow.** The main screen is now the cup: which cup it is, what it is, its notes this pass, and which scales are set and which are still open. Adding a note and setting the scales are views you step into from the cup and come straight back from. A strip of numbered cups runs across the top of every screen, the current one white, each with a ring that fills as that cup is covered this pass; cups also flip sideways like pages. The session has a start (a setup screen) and an end (Finish, then a summary per cup with the QC call, Overall, a draft line for the bag, and the notes and scales by pass). Mouthfeel words show on the Body row. Nothing on screen is ever covered by a message.
 
-**Since version 6.** Your answers to the audit's questions are in: fragrance, aroma and flavor intensity stay out of QC and return in the calibrated session; compare waits for the team database, with no manual sharing in the meantime; and the prototype is at a public web address for the cupping test (section 6). A note from an earlier pass can now be marked gone as explicitly as it can be kept. Setup has one tap to clear the sample coffees.
+**Since version 6.** Your answers to the audit's questions are in: fragrance, aroma and flavor intensity stay out of QC and return in the calibrated session; compare waits for the team database, with no manual sharing in the meantime; and the prototype goes at a plain public web address for the cupping test (section 6). A note from an earlier pass can now be marked gone as explicitly as it can be kept. Setup has one tap to clear the sample coffees.
 
 **The version 4 audit** arrived during this round. Most of it was already addressed by version 5 and this version: the cup-first layout, the type scale, 44 point targets, the scroll fix, the reload bug, an end to the session, a bag-copy output. Three of its points changed this build:
 
@@ -300,6 +300,8 @@ Mark    id, cupId, tasterId, at, min                   <- min: minutes since the
 - **Ticks.** A web page on iPhone cannot make the phone tick at all. With the map gone the tick matters less: it would confirm a log, not guide a drag.
 - **Scroll feel.** The category screens use the browser's own scrolling, which is close to native already. The rows and sheets will feel more settled native.
 - **Storage.** A native app's data sits in its own container and is not subject to the browser's clean-up.
+
+**The public address for testing.** Approved. The page is a static file, so any static host serves it: a Vercel project importing this repo with the root directory `prototype`, framework "Other" and no build command. The page asks search engines not to index it. On the public address each phone keeps its own tables in the browser's storage (a Home Screen app keeps its own, separate from Safari), with no cloud copy; Copy data in the session sheet gets a session out as JSON. Inside Claude the same page also saves to your Claude account.
 
 What carries over unchanged: `notes.txt`, the hierarchy in `flavor-map.json`, the colour rule and tokens, the type scale, the data shape, the pass boundaries, the wording. What gets rewritten: the screens.
 
