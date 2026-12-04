@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tasting">
 <meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
 <style>
 /* Tokens follow Apple's dark system palette and text styles, so they map one to one onto SwiftUI.
    Colour is spent on meaning only: a category's hue marks its notes; amber marks faults; white marks what you are on or acting on;
@@ -103,6 +104,16 @@ body[data-screen="setup"] #top{display:none}
 .nt.prev i,i.was{background:none!important;box-shadow:inset 0 0 0 2px var(--c);width:11px;height:11px}
 .nt.fault{color:var(--faultInk)}.nt.fault i{background:none;box-shadow:inset 0 0 0 2px var(--amber)}
 .nt.land{animation:land 1.3s ease-out}
+.nt.gone{font-size:17px;font-weight:500;color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1.5px}
+.nt.gone i{background:none;box-shadow:inset 0 0 0 1.5px var(--ink3);width:9px;height:9px}
+.kl{flex:0 0 100%;box-sizing:border-box;padding-right:8px;margin:0 0 4px}
+.kr{display:flex;align-items:center;gap:6px;min-height:52px;padding-left:8px;border-top:1px solid var(--sep)}
+.kr:first-child{border-top:0}
+.kn{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-size:17px;font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn i{flex:none;width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--c)}
+.kr.fault .kn{color:var(--faultInk)}.kr.fault .kn i{box-shadow:inset 0 0 0 2px var(--amber)}
+.kb{flex:none;height:44px;min-width:66px;padding:0 14px;border-radius:22px;font-size:15px;font-weight:600;color:var(--ink2)}
+.kb.keep{background:var(--bg3);color:var(--ink)}
 @keyframes land{0%,25%{background:color-mix(in oklab,var(--c) 38%,transparent)}100%{background:transparent}}
 .notes .lbl{flex:0 0 100%;padding:0 8px;font-size:13px;font-weight:600;color:var(--ink3);margin-top:8px}
 .notes .empty{padding:0 8px;font-size:17px;color:var(--ink3);line-height:44px}
@@ -262,6 +273,7 @@ div.fh{color:var(--faultInk)}
 .bpr>span.bn.fault{color:var(--faultInk)}
 .bpr i{display:block;border-radius:50%;background:var(--c)}
 .bpr i.f{background:none;box-shadow:inset 0 0 0 2px var(--amber)}
+.bpr i.g0{width:12px;height:2px;border-radius:1px;background:var(--ink3);box-shadow:none}
 .bph{min-height:28px;border-top:0}
 .bph>span{font-size:13px;font-weight:600;color:var(--ink3)}
 .bph>span.now{color:var(--ink)}
@@ -823,12 +835,14 @@ function touch(){ if(S.table.demo) S.table.demo=false; save(); }
 function push(m,cupId){ const at=Date.now(); const mk=Object.assign({id:uid(),cup:cupId||S.ui.cup,at,min:minAt(at)},m); S.marks.push(mk); return mk; }
 let NS = {};                                                     // nodeId -> {cur, prev} for the cup you are on
 function noteState(cupId){ const cp=curPass(), o={};
-  for(const m of S.marks){ if(m.cup!==cupId||!m.node) continue; const e=o[m.node]||(o[m.node]={cur:null,prev:null});
-    if(passOf(m.min)===cp) e.cur=m; else if(!e.prev||m.at>e.prev.at) e.prev=m; }
+  for(const m of S.marks){ if(m.cup!==cupId||!m.node) continue; const e=o[m.node]||(o[m.node]={cur:null,prev:null,gone:null});
+    if(passOf(m.min)===cp){ if(m.strength) e.cur=m; else e.gone=m; } else if(!e.prev||m.at>e.prev.at) e.prev=m; }
   return o; }
 function setNote(cupId,id,strength){ if(locked()) return; const n=ALL[id], e=noteState(cupId)[id];
-  if(e&&e.cur) e.cur.strength=strength; else push({kind:n.type,node:id,name:n.name,path:n.path,strength},cupId); tick(); touch(); }
-function removeNote(cupId,id){ if(locked()) return; const e=noteState(cupId)[id]; if(!e||!e.cur) return; S.marks=S.marks.filter(m=>m!==e.cur); touch(); }
+  const m=e&&(e.cur||e.gone); if(m) m.strength=strength; else push({kind:n.type,node:id,name:n.name,path:n.path,strength},cupId); tick(); touch(); }
+function removeNote(cupId,id){ if(locked()) return; const e=noteState(cupId)[id], x=e&&(e.cur||e.gone); if(!x) return; S.marks=S.marks.filter(m=>m!==x); touch(); }
+/* checked this pass and not there: a note mark with strength 0, so the record can tell "gone" from "not checked" */
+function markGone(cupId,id){ if(locked()) return; const e=noteState(cupId)[id], n=ALL[id]; if(!e||e.cur||e.gone||!e.prev) return; push({kind:n.type,node:id,name:n.name,path:n.path,strength:0},cupId); touch(); render(); }
 function scaleMarks(cupId,attr,kind){ return S.marks.filter(m=>m.cup===cupId&&m.kind===kind&&m.attr===attr); }
 function scaleNow(cupId,attr,kind){ const cp=curPass(); let cur=null; const prev={};
   for(const m of scaleMarks(cupId,attr,kind)){ const p=passOf(m.min); if(p===cp){ if(!cur||m.at>cur.at) cur=m; } else if(!prev[p]||m.at>prev[p].at) prev[p]=m; }
@@ -890,13 +904,18 @@ function ensurePages(pg){ const ids=S.table.cups.map(c=>c.id).join(); if(pg.data
 /* ================= the cup ================= */
 function noteBtn(id,m,cls){ const n=ALL[id]; return '<button class="nt '+n.type+(cls||"")+(land.id===id&&performance.now()-land.at<1600?" land":"")+'" data-n="'+id+'" style="--c:'+n.color+'"><i class="s'+m.strength+'"></i>'+esc(n.name)+"</button>"; }
 function cupPage(c){ const ns=noteState(c.id), cp=curPass(), pr=preset(), cur=[], flt=[], prev=[];
-  for(const id in ns){ const n=ALL[id], e=ns[id]; if(n.type==="mouthfeel") continue; if(e.cur) (n.type==="fault"?flt:cur).push([id,e.cur]); else prev.push([id,e.prev]); }
-  const byAt=(a,b)=>a[1].at-b[1].at; cur.sort(byAt); flt.sort(byAt); prev.sort(byAt);
+  const gone=[];
+  for(const id in ns){ const n=ALL[id], e=ns[id]; if(n.type==="mouthfeel") continue;
+    if(e.cur) (n.type==="fault"?flt:cur).push([id,e.cur]); else if(e.gone) gone.push([id,e.gone]); else if(e.prev&&e.prev.strength) prev.push([id,e.prev]); }
+  const byAt=(a,b)=>a[1].at-b[1].at; cur.sort(byAt); flt.sort(byAt); prev.sort(byAt); gone.sort(byAt);
   let h='<button class="idn" data-sum><span class="no">'+c.pos+'</span><span class="nm"><b>'+esc(cupName(c))+"</b><small>"+esc(cupMeta(c)||"Cup "+c.pos)+CHEV+"</small></span></button>";
   /* notes: this pass large, faults in amber, earlier passes dimmed */
   h+='<section class="sec"><h2 class="sech">Notes<span>'+PASSES[cp].n+' pass</span></h2><div class="notes">'+
     (cur.length||flt.length ? cur.concat(flt).map(x=>noteBtn(x[0],x[1])).join("") : '<span class="empty">'+(prev.length?"Nothing yet this pass":"No notes yet")+"</span>")+
-    (prev.length ? '<span class="lbl">'+(locked()?"Earlier":"Still there? Tap to keep")+"</span>"+prev.map(x=>noteBtn(x[0],x[1]," prev")).join("") : "")+"</div>";
+    (prev.length&&locked() ? '<span class="lbl">Earlier</span>'+prev.map(x=>noteBtn(x[0],x[1]," prev")).join("") : "")+
+    (prev.length&&!locked() ? '<span class="lbl">Still there?</span><div class="kl">'+prev.map(([id])=>{ const n=ALL[id];
+      return '<div class="kr '+n.type+'" style="--c:'+n.color+'"><span class="kn"><i></i>'+esc(n.name)+'</span><button class="kb" data-gone="'+id+'">Gone</button><button class="kb keep" data-keep="'+id+'">Keep</button></div>'; }).join("")+"</div>" : "")+
+    (gone.length ? '<span class="lbl">Gone this pass'+(locked()?"":", tap to undo")+"</span>"+gone.map(x=>noteBtn(x[0],x[1]," gone")).join("") : "")+"</div>";
   const cs=commentsOf(c.id); if(cs.length){ const m=cs[cs.length-1];
     h+='<button class="cmt" data-edit="'+m.id+'">'+(m.about&&ALL[m.about]?"<b>"+esc(ALL[m.about].name)+"</b>  ":"")+"“"+esc(m.text)+"”"+(cs.length>1?" <span>and "+(cs.length-1)+" more</span>":"")+"</button>"; }
   h+="</section>";
@@ -915,16 +934,18 @@ function cupPage(c){ const ns=noteState(c.id), cp=curPass(), pr=preset(), cur=[]
       (q?cap(q.value):"Not called yet")+"</b><small>"+(ov?"Overall "+ov.value+", "+QW[ov.value]:"Made when you finish")+"</small></span>"+CHEV+"</button></div></section>"; }
   return h; }
 /* a note from an earlier pass, confirmed in this one at the strength it had: the record can then tell "still there" from "not checked" */
-function keepNote(cupId,id){ if(locked()) return; const e=noteState(cupId)[id]; if(!e||e.cur||!e.prev) return; setNote(cupId,id,e.prev.strength); land={id,at:performance.now()}; render(); }
+function keepNote(cupId,id){ if(locked()) return; const e=noteState(cupId)[id]; if(!e||e.cur||!e.prev||!e.prev.strength) return; setNote(cupId,id,e.prev.strength); land={id,at:performance.now()}; render(); }
 function renderCups(){ const pg=$("cupPager"), fresh=ensurePages(pg);
   for(const el of pg.children) el.innerHTML=cupPage(cupById(el.dataset.c));
   if(fresh) scrollPager(pg);
   $("cupBar").innerHTML = locked() ? '<span class="note">Submitted. Reopen it to change anything.</span><button class="btn" data-a="reopen">Reopen</button>'
     : '<button class="btn primary grow" data-a="add">'+PLUS+'Add a note</button><button class="btn" data-a="comment">'+PEN+"Comment</button>"; }
 $("cupPager").addEventListener("click",e=>{ const pg=e.target.closest(".page"); if(!pg) return; S.ui.cup=pg.dataset.c; NS=noteState(S.ui.cup);
+  const k=e.target.closest("[data-keep],[data-gone]"); if(k){ if(k.dataset.keep) keepNote(S.ui.cup,k.dataset.keep); else markGone(S.ui.cup,k.dataset.gone); return; }
   const t=e.target.closest("[data-sum],[data-call],.nt,.att[data-attr],[data-edit]"); if(!t) return;
   if(t.matches("[data-sum],[data-call]")) openSummary();
   else if(t.matches(".nt.prev")) keepNote(S.ui.cup,t.dataset.n);
+  else if(t.matches(".nt.gone")){ removeNote(S.ui.cup,t.dataset.n); render(); }
   else if(t.matches(".nt")) openPick({focus:t.dataset.n});
   else if(t.matches(".att")) openStruct(t.dataset.attr);
   else openComposer(t.dataset.edit); });
@@ -986,7 +1007,7 @@ $("catv").addEventListener("click",e=>{ clearTimeout(backT); const v=$("catv"), 
   const b=e.target.closest("[data-n]"); if(!b) return; if(b.dataset.n===sel){ nudge(); return; } sel=b.dataset.n; render(); });
 /* ---- quick picks: notes already used at this table, and notes near the last one ---- */
 function tableNotes(){ const cnt={}, last={};
-  for(const m of S.marks){ if(!m.node||!N[m.node]||m.cup===S.ui.cup) continue; const k=m.node; (cnt[k]=cnt[k]||new Set()).add(m.cup); last[k]=Math.max(last[k]||0,m.at); }
+  for(const m of S.marks){ if(!m.node||!N[m.node]||m.cup===S.ui.cup||!m.strength) continue; const k=m.node; (cnt[k]=cnt[k]||new Set()).add(m.cup); last[k]=Math.max(last[k]||0,m.at); }
   return Object.keys(cnt).filter(id=>!(NS[id]&&NS[id].cur)).sort((a,b)=>cnt[b].size-cnt[a].size||last[b]-last[a]).slice(0,10).map(id=>N[id]); }
 function qk(n,row){ return '<button class="qk '+n.type+(isOn(n.id)?" on":"")+(gridFocus===n.id&&picked===row?" sel":"")+'" data-n="'+n.id+'" data-row="'+row+'" style="--c:'+n.color+'"><i></i>'+esc(n.name)+"</button>"; }
 function lastNote(){ let b=null; for(const id in NS){ const e=NS[id]; if(e.cur&&N[id]&&(!b||e.cur.at>NS[b].cur.at)) b=id; } return b?N[b]:null; }
@@ -1087,9 +1108,9 @@ function openSummary(){ step=null; S.ui.screen="sum"; save(); render(); }
 /* every note on a cup with its strength in each pass, the ones found most strongly and most often first, faults last */
 function noteRows(cupId){ const by={};
   for(const m of S.marks){ if(m.cup!==cupId||!m.node||!ALL[m.node]||ALL[m.node].type==="mouthfeel") continue;
-    const r=by[m.node]||(by[m.node]={id:m.node,n:ALL[m.node],cells:[0,0,0,0,0],at:[0,0,0,0,0],first:m.at}); const p=passOf(m.min);
+    const r=by[m.node]||(by[m.node]={id:m.node,n:ALL[m.node],cells:[null,null,null,null,null],at:[0,0,0,0,0],first:m.at}); const p=passOf(m.min);
     if(m.at>=r.at[p]){ r.at[p]=m.at; r.cells[p]=m.strength; } r.first=Math.min(r.first,m.at); }
-  const rows=Object.values(by); for(const r of rows) r.score=r.cells.reduce((a,b)=>a+b,0);
+  const rows=Object.values(by); for(const r of rows) r.score=r.cells.reduce((a,b)=>a+(b||0),0);
   return rows.sort((a,b)=>(a.n.type==="fault")-(b.n.type==="fault")||b.score-a.score||a.first-b.first); }
 function perPass(cupId,attr,kind){ const out=[null,null,null,null,null], at=[0,0,0,0,0]; for(const m of scaleMarks(cupId,attr,kind)){ const p=passOf(m.min); if(m.at>=at[p]){ at[p]=m.at; out[p]=m.value; } } return out; }
 function isUnder(id,anc){ let p=N[id]&&N[id].parent; while(p){ if(p===anc) return true; p=N[p]&&N[p].parent; } return false; }
@@ -1106,14 +1127,14 @@ function sumPage(c){ const q=qcOf(c.id), ov=latestScale(c.id,"overall","quality"
   /* the call, with what it rests on: faults, and the overall score */
   const fr=noteRows(c.id).filter(r=>r.n.type==="fault");
   h+='<section class="sec"><h2 class="sech">The call'+(q?"":"<span>Not called yet</span>")+'</h2><div class="callseg">'+["pass","hold","fail"].map(v=>'<button data-q="'+v+'" class="'+(q&&q.value===v?"on":"")+'">'+cap(v)+"</button>").join("")+"</div>"+
-    (fr.length?'<p class="flt">Faults: '+fr.map(r=>esc(r.n.name)+" ("+r.cells.map((s,p)=>s?PASSES[p].n.toLowerCase()+", "+SW[s]:"").filter(Boolean).join("; ")+")").join(", ")+"</p>":'<p class="nof">No faults noted.</p>')+
+    (fr.length?'<p class="flt">Faults: '+fr.map(r=>esc(r.n.name)+" ("+r.cells.map((s,p)=>s==null?"":PASSES[p].n.toLowerCase()+", "+(s?SW[s]:"gone")).filter(Boolean).join("; ")+")").join(", ")+"</p>":'<p class="nof">No faults noted.</p>')+
     '<div class="ovl"><div class="lab"><span>Overall</span><b class="'+(ov?"":"none")+'">'+(ov?ov.value+", "+QW[ov.value]:"Not rated")+'</b></div><div class="steps nodrag" data-attr="overall">'+
     [1,2,3,4,5,6,7,8,9].map(i=>'<span class="'+(ov&&ov.value===i?"on":"")+'"><i>'+(ov&&ov.value===i?i:"")+"</i></span>").join("")+"</div></div></section>";
   const bag=bagLine(c.id);
   if(bag) h+='<section class="sec"><h2 class="sech">For the bag<span>A draft from the notes</span></h2><div class="bag"><p>'+esc(bag)+'</p><button data-copy>Copy</button></div></section>';
   const rows=noteRows(c.id);
-  if(rows.length) h+='<section class="sec"><h2 class="sech">Notes by pass<span>Tap one to change it</span></h2><div class="bp">'+passHead()+rows.map(r=>'<button class="bpr" data-n="'+r.id+'" style="--c:'+r.n.color+'"><span class="bn '+r.n.type+'">'+esc(r.n.name)+"</span>"+
-    r.cells.map(s=>"<span>"+(s?'<i class="s'+s+(r.n.type==="fault"?" f":"")+'"></i>':"")+"</span>").join("")+"</button>").join("")+"</div></section>";
+  if(rows.length) h+='<section class="sec"><h2 class="sech">Notes by pass<span>'+(rows.some(r=>r.cells.includes(0))?"A dash means gone":"Tap one to change it")+'</span></h2><div class="bp">'+passHead()+rows.map(r=>'<button class="bpr" data-n="'+r.id+'" style="--c:'+r.n.color+'"><span class="bn '+r.n.type+'">'+esc(r.n.name)+"</span>"+
+    r.cells.map(s=>"<span>"+(s==null?"":s===0?'<i class="g0"></i>':'<i class="s'+s+(r.n.type==="fault"?" f":"")+'"></i>')+"</span>").join("")+"</button>").join("")+"</div></section>";
   const sc=attrs().map(([a,name])=>{ const I=perPass(c.id,a,"intensity"), Q=perPass(c.id,a,"quality"); if(!I.concat(Q).some(x=>x!=null)) return "";
     return '<div class="bpr"><span class="bn">'+name+"</span>"+I.map(v=>"<span>"+(v??"")+"</span>").join("")+'</div><div class="bpr sq"><span class="bn">quality</span>'+Q.map(v=>"<span>"+(v??"")+"</span>").join("")+"</div>"; }).join("");
   const mw=mouthWords(c.id);
@@ -1149,6 +1170,7 @@ $("sumBar").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); 
 /* ================= setup: the table, before and during ================= */
 function renderSetup(){ const T=S.table, edit=started();
   $("setupBody").innerHTML='<h1>'+(edit?"Cups on this table":"New QC table")+'</h1><p class="sub">'+(edit?"Changes apply straight away.":"Name each cup. Roast number and roast date are optional and can be added later.")+"</p>"+
+    (T.demo&&!edit?'<button class="btn" data-a="blank" style="margin:0 0 18px">Clear the sample coffees</button>':"")+
     '<div class="count"><span>Cups</span><button class="x" data-a="less" aria-label="One cup fewer">−</button><b>'+T.cups.length+'</b><button class="x" data-a="more" aria-label="One more cup">+</button></div>'+
     '<button class="tog'+(T.blind?" on":"")+'" data-a="blind"><span>Blind<small>Names stay hidden until you reveal them.</small></span><i></i></button>'+
     T.cups.map(c=>'<div class="cupEd" data-c="'+c.id+'"><span class="no">'+c.pos+'</span><div class="f"><input data-f="label" placeholder="Coffee" value="'+esc(c.label||"")+'" autocomplete="off">'+
@@ -1157,6 +1179,7 @@ function renderSetup(){ const T=S.table, edit=started();
 $("setupV").addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); if(!a) return; const T=S.table, act=a.dataset.a;
   if(act==="start"){ T.startedAt=Date.now(); S.ui.cup=T.cups[0].id; touch(); go("cup"); }
   else if(act==="done") go("cup");
+  else if(act==="blank"){ for(const c of T.cups){ c.label=""; c.roast=""; c.roastedOn=""; } touch(); render(); }
   else if(act==="blind"){ T.blind=!T.blind; if(T.blind) T.revealedAt=null; touch(); render(); }
   else if(act==="more"&&T.cups.length<12){ T.cups.push({id:uid(),pos:T.cups.length+1,label:"",roast:"",roastedOn:""}); touch(); render(); $("setupBody").scrollTop=1e6; }
   else if(act==="less"&&T.cups.length>1){ const last=T.cups[T.cups.length-1], drop=()=>{ T.cups.pop(); S.marks=S.marks.filter(m=>m.cup!==last.id); if(S.ui.cup===last.id) S.ui.cup=T.cups[0].id; touch(); render(); };
