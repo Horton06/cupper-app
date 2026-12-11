@@ -1,0 +1,1151 @@
+{
+"version": 1,
+"note": "What rolls up to what. kind: C category, F family, f flavor, X the Faults heading, x a fault. Descriptions and related notes live in notes.txt.",
+"nodes": [
+{
+"id": "floral",
+"name": "Floral",
+"kind": "C",
+"cat": "floral",
+"parent": null
+},
+{
+"id": "flowers",
+"name": "Flowers",
+"kind": "F",
+"cat": "floral",
+"parent": "floral"
+},
+{
+"id": "jasmine",
+"name": "Jasmine",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers"
+},
+{
+"id": "rose",
+"name": "Rose",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers"
+},
+{
+"id": "chamomile",
+"name": "Chamomile",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers"
+},
+{
+"id": "lavender",
+"name": "Lavender",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers",
+"house": true
+},
+{
+"id": "honeysuckle",
+"name": "Honeysuckle",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers",
+"house": true
+},
+{
+"id": "orange-blossom",
+"name": "Orange blossom",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers",
+"house": true
+},
+{
+"id": "hibiscus",
+"name": "Hibiscus",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers",
+"house": true
+},
+{
+"id": "bergamot",
+"name": "Bergamot",
+"kind": "f",
+"cat": "floral",
+"parent": "flowers",
+"house": true
+},
+{
+"id": "black-tea",
+"name": "Black tea",
+"kind": "F",
+"cat": "floral",
+"parent": "floral"
+},
+{
+"id": "green-tea",
+"name": "Green tea",
+"kind": "f",
+"cat": "floral",
+"parent": "floral",
+"house": true
+},
+{
+"id": "fruity",
+"name": "Fruity",
+"kind": "C",
+"cat": "fruity",
+"parent": null
+},
+{
+"id": "berry",
+"name": "Berry",
+"kind": "F",
+"cat": "fruity",
+"parent": "fruity"
+},
+{
+"id": "raspberry",
+"name": "Raspberry",
+"kind": "f",
+"cat": "fruity",
+"parent": "berry"
+},
+{
+"id": "strawberry",
+"name": "Strawberry",
+"kind": "f",
+"cat": "fruity",
+"parent": "berry"
+},
+{
+"id": "blackberry",
+"name": "Blackberry",
+"kind": "f",
+"cat": "fruity",
+"parent": "berry"
+},
+{
+"id": "blueberry",
+"name": "Blueberry",
+"kind": "f",
+"cat": "fruity",
+"parent": "berry"
+},
+{
+"id": "cranberry",
+"name": "Cranberry",
+"kind": "f",
+"cat": "fruity",
+"parent": "berry",
+"house": true
+},
+{
+"id": "blackcurrant",
+"name": "Blackcurrant",
+"kind": "f",
+"cat": "fruity",
+"parent": "berry",
+"house": true
+},
+{
+"id": "citrus-fruit",
+"name": "Citrus fruit",
+"kind": "F",
+"cat": "fruity",
+"parent": "fruity"
+},
+{
+"id": "orange",
+"name": "Orange",
+"kind": "f",
+"cat": "fruity",
+"parent": "citrus-fruit"
+},
+{
+"id": "grapefruit",
+"name": "Grapefruit",
+"kind": "f",
+"cat": "fruity",
+"parent": "citrus-fruit"
+},
+{
+"id": "lemon",
+"name": "Lemon",
+"kind": "f",
+"cat": "fruity",
+"parent": "citrus-fruit"
+},
+{
+"id": "lime",
+"name": "Lime",
+"kind": "f",
+"cat": "fruity",
+"parent": "citrus-fruit"
+},
+{
+"id": "other-fruit",
+"name": "Other fruit",
+"kind": "F",
+"cat": "fruity",
+"parent": "fruity"
+},
+{
+"id": "apple",
+"name": "Apple",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "pear",
+"name": "Pear",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "peach",
+"name": "Peach",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "cherry",
+"name": "Cherry",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "pomegranate",
+"name": "Pomegranate",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "grape",
+"name": "Grape",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "pineapple",
+"name": "Pineapple",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "coconut",
+"name": "Coconut",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit"
+},
+{
+"id": "apricot",
+"name": "Apricot",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit",
+"house": true
+},
+{
+"id": "plum",
+"name": "Plum",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit",
+"house": true
+},
+{
+"id": "mango",
+"name": "Mango",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit",
+"house": true
+},
+{
+"id": "papaya",
+"name": "Papaya",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit",
+"house": true
+},
+{
+"id": "melon",
+"name": "Melon",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit",
+"house": true
+},
+{
+"id": "passionfruit",
+"name": "Passionfruit",
+"kind": "f",
+"cat": "fruity",
+"parent": "other-fruit",
+"house": true
+},
+{
+"id": "dried-fruit",
+"name": "Dried fruit",
+"kind": "F",
+"cat": "fruity",
+"parent": "fruity"
+},
+{
+"id": "raisin",
+"name": "Raisin",
+"kind": "f",
+"cat": "fruity",
+"parent": "dried-fruit"
+},
+{
+"id": "prune",
+"name": "Prune",
+"kind": "f",
+"cat": "fruity",
+"parent": "dried-fruit"
+},
+{
+"id": "fig",
+"name": "Fig",
+"kind": "f",
+"cat": "fruity",
+"parent": "dried-fruit",
+"house": true
+},
+{
+"id": "date",
+"name": "Date",
+"kind": "f",
+"cat": "fruity",
+"parent": "dried-fruit",
+"house": true
+},
+{
+"id": "sour-fermented",
+"name": "Sour / Fermented",
+"kind": "C",
+"cat": "sour-fermented",
+"parent": null
+},
+{
+"id": "sour",
+"name": "Sour",
+"kind": "F",
+"cat": "sour-fermented",
+"parent": "sour-fermented"
+},
+{
+"id": "citric-acid",
+"name": "Citric acid",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "sour"
+},
+{
+"id": "malic-acid",
+"name": "Malic acid",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "sour"
+},
+{
+"id": "sour-aromatics",
+"name": "Sour aromatics",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "sour"
+},
+{
+"id": "acetic-acid",
+"name": "Acetic acid",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "sour"
+},
+{
+"id": "butyric-acid",
+"name": "Butyric acid",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "sour"
+},
+{
+"id": "isovaleric-acid",
+"name": "Isovaleric acid",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "sour"
+},
+{
+"id": "lactic",
+"name": "Lactic",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "sour",
+"house": true
+},
+{
+"id": "alcohol-fermented",
+"name": "Alcohol / Fermented",
+"kind": "F",
+"cat": "sour-fermented",
+"parent": "sour-fermented"
+},
+{
+"id": "winey",
+"name": "Winey",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "alcohol-fermented"
+},
+{
+"id": "whiskey",
+"name": "Whiskey",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "alcohol-fermented"
+},
+{
+"id": "fermented",
+"name": "Fermented",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "alcohol-fermented"
+},
+{
+"id": "overripe",
+"name": "Overripe",
+"kind": "f",
+"cat": "sour-fermented",
+"parent": "alcohol-fermented"
+},
+{
+"id": "sweet",
+"name": "Sweet",
+"kind": "C",
+"cat": "sweet",
+"parent": null
+},
+{
+"id": "brown-sugar",
+"name": "Brown sugar",
+"kind": "F",
+"cat": "sweet",
+"parent": "sweet"
+},
+{
+"id": "honey",
+"name": "Honey",
+"kind": "f",
+"cat": "sweet",
+"parent": "brown-sugar"
+},
+{
+"id": "caramelized",
+"name": "Caramelized",
+"kind": "f",
+"cat": "sweet",
+"parent": "brown-sugar"
+},
+{
+"id": "maple-syrup",
+"name": "Maple syrup",
+"kind": "f",
+"cat": "sweet",
+"parent": "brown-sugar"
+},
+{
+"id": "molasses",
+"name": "Molasses",
+"kind": "f",
+"cat": "sweet",
+"parent": "brown-sugar"
+},
+{
+"id": "toffee",
+"name": "Toffee",
+"kind": "f",
+"cat": "sweet",
+"parent": "brown-sugar",
+"house": true
+},
+{
+"id": "butterscotch",
+"name": "Butterscotch",
+"kind": "f",
+"cat": "sweet",
+"parent": "brown-sugar",
+"house": true
+},
+{
+"id": "vanilla",
+"name": "Vanilla",
+"kind": "F",
+"cat": "sweet",
+"parent": "sweet"
+},
+{
+"id": "vanillin",
+"name": "Vanillin",
+"kind": "F",
+"cat": "sweet",
+"parent": "sweet"
+},
+{
+"id": "overall-sweet",
+"name": "Overall sweet",
+"kind": "F",
+"cat": "sweet",
+"parent": "sweet"
+},
+{
+"id": "sweet-aromatics",
+"name": "Sweet aromatics",
+"kind": "F",
+"cat": "sweet",
+"parent": "sweet"
+},
+{
+"id": "candy-like",
+"name": "Candy-like",
+"kind": "f",
+"cat": "sweet",
+"parent": "sweet",
+"house": true
+},
+{
+"id": "marshmallow",
+"name": "Marshmallow",
+"kind": "f",
+"cat": "sweet",
+"parent": "sweet",
+"house": true
+},
+{
+"id": "nutty-cocoa",
+"name": "Nutty / Cocoa",
+"kind": "C",
+"cat": "nutty-cocoa",
+"parent": null
+},
+{
+"id": "cocoa",
+"name": "Cocoa",
+"kind": "F",
+"cat": "nutty-cocoa",
+"parent": "nutty-cocoa"
+},
+{
+"id": "chocolate",
+"name": "Chocolate",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "cocoa"
+},
+{
+"id": "dark-chocolate",
+"name": "Dark chocolate",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "cocoa"
+},
+{
+"id": "milk-chocolate",
+"name": "Milk chocolate",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "cocoa",
+"house": true
+},
+{
+"id": "cocoa-nibs",
+"name": "Cocoa nibs",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "cocoa",
+"house": true
+},
+{
+"id": "nutty",
+"name": "Nutty",
+"kind": "F",
+"cat": "nutty-cocoa",
+"parent": "nutty-cocoa"
+},
+{
+"id": "hazelnut",
+"name": "Hazelnut",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "nutty"
+},
+{
+"id": "almond",
+"name": "Almond",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "nutty"
+},
+{
+"id": "peanuts",
+"name": "Peanuts",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "nutty"
+},
+{
+"id": "walnut",
+"name": "Walnut",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "nutty",
+"house": true
+},
+{
+"id": "pecan",
+"name": "Pecan",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "nutty",
+"house": true
+},
+{
+"id": "cashew",
+"name": "Cashew",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "nutty",
+"house": true
+},
+{
+"id": "praline",
+"name": "Praline",
+"kind": "f",
+"cat": "nutty-cocoa",
+"parent": "nutty",
+"house": true
+},
+{
+"id": "spices",
+"name": "Spices",
+"kind": "C",
+"cat": "spices",
+"parent": null
+},
+{
+"id": "brown-spice",
+"name": "Brown spice",
+"kind": "F",
+"cat": "spices",
+"parent": "spices"
+},
+{
+"id": "cinnamon",
+"name": "Cinnamon",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice"
+},
+{
+"id": "nutmeg",
+"name": "Nutmeg",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice"
+},
+{
+"id": "clove",
+"name": "Clove",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice"
+},
+{
+"id": "anise",
+"name": "Anise",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice"
+},
+{
+"id": "licorice",
+"name": "Licorice",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice",
+"house": true
+},
+{
+"id": "cardamom",
+"name": "Cardamom",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice",
+"house": true
+},
+{
+"id": "allspice",
+"name": "Allspice",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice",
+"house": true
+},
+{
+"id": "ginger",
+"name": "Ginger",
+"kind": "f",
+"cat": "spices",
+"parent": "brown-spice",
+"house": true
+},
+{
+"id": "pepper",
+"name": "Pepper",
+"kind": "F",
+"cat": "spices",
+"parent": "spices"
+},
+{
+"id": "pungent",
+"name": "Pungent",
+"kind": "F",
+"cat": "spices",
+"parent": "spices"
+},
+{
+"id": "roasted",
+"name": "Roasted",
+"kind": "C",
+"cat": "roasted",
+"parent": null
+},
+{
+"id": "cereal",
+"name": "Cereal",
+"kind": "F",
+"cat": "roasted",
+"parent": "roasted"
+},
+{
+"id": "malt",
+"name": "Malt",
+"kind": "f",
+"cat": "roasted",
+"parent": "cereal"
+},
+{
+"id": "grain",
+"name": "Grain",
+"kind": "f",
+"cat": "roasted",
+"parent": "cereal"
+},
+{
+"id": "bread",
+"name": "Bread",
+"kind": "f",
+"cat": "roasted",
+"parent": "cereal",
+"house": true
+},
+{
+"id": "toast",
+"name": "Toast",
+"kind": "f",
+"cat": "roasted",
+"parent": "cereal",
+"house": true
+},
+{
+"id": "biscuit",
+"name": "Biscuit",
+"kind": "f",
+"cat": "roasted",
+"parent": "cereal",
+"house": true
+},
+{
+"id": "brown-roast",
+"name": "Brown roast",
+"kind": "f",
+"cat": "roasted",
+"parent": "burnt"
+},
+{
+"id": "pipe-tobacco",
+"name": "Pipe tobacco",
+"kind": "F",
+"cat": "roasted",
+"parent": "roasted"
+},
+{
+"id": "tobacco",
+"name": "Tobacco",
+"kind": "F",
+"cat": "roasted",
+"parent": "roasted"
+},
+{
+"id": "burnt",
+"name": "Burnt",
+"kind": "F",
+"cat": "roasted",
+"parent": "roasted"
+},
+{
+"id": "smoky",
+"name": "Smoky",
+"kind": "f",
+"cat": "roasted",
+"parent": "burnt"
+},
+{
+"id": "ashy",
+"name": "Ashy",
+"kind": "f",
+"cat": "roasted",
+"parent": "burnt"
+},
+{
+"id": "acrid",
+"name": "Acrid",
+"kind": "f",
+"cat": "roasted",
+"parent": "burnt"
+},
+{
+"id": "faults",
+"name": "Faults",
+"kind": "X",
+"cat": "fault",
+"parent": null
+},
+{
+"id": "baked",
+"name": "Baked",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "roast"
+},
+{
+"id": "underdeveloped",
+"name": "Underdeveloped",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "roast"
+},
+{
+"id": "quakery",
+"name": "Quakery",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "roast"
+},
+{
+"id": "roasty",
+"name": "Roasty",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "roast"
+},
+{
+"id": "scorched",
+"name": "Scorched",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "roast"
+},
+{
+"id": "tipped",
+"name": "Tipped",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "roast"
+},
+{
+"id": "faded",
+"name": "Faded",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "age"
+},
+{
+"id": "baggy",
+"name": "Baggy",
+"kind": "x",
+"cat": "fault",
+"parent": "faults",
+"group": "age"
+},
+{
+"id": "potato",
+"name": "Potato",
+"kind": "x",
+"cat": "fault",
+"parent": null,
+"group": "green"
+},
+{
+"id": "over-fermented",
+"name": "Over-fermented",
+"kind": "x",
+"cat": "fault",
+"parent": null,
+"group": "green"
+},
+{
+"id": "other",
+"name": "Other",
+"kind": "C",
+"cat": "other",
+"parent": null
+},
+{
+"id": "chemical",
+"name": "Chemical",
+"kind": "F",
+"cat": "other",
+"parent": "other"
+},
+{
+"id": "bitter",
+"name": "Bitter",
+"kind": "f",
+"cat": "other",
+"parent": "chemical"
+},
+{
+"id": "rubber",
+"name": "Rubber",
+"kind": "f",
+"cat": "other",
+"parent": "chemical"
+},
+{
+"id": "petroleum",
+"name": "Petroleum",
+"kind": "f",
+"cat": "other",
+"parent": "chemical"
+},
+{
+"id": "skunky",
+"name": "Skunky",
+"kind": "f",
+"cat": "other",
+"parent": "chemical"
+},
+{
+"id": "medicinal",
+"name": "Medicinal",
+"kind": "f",
+"cat": "other",
+"parent": "chemical"
+},
+{
+"id": "salty",
+"name": "Salty",
+"kind": "f",
+"cat": "other",
+"parent": "chemical"
+},
+{
+"id": "papery-musty",
+"name": "Papery / Musty",
+"kind": "F",
+"cat": "other",
+"parent": "other"
+},
+{
+"id": "papery",
+"name": "Papery",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "cardboard",
+"name": "Cardboard",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "stale",
+"name": "Stale",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "woody",
+"name": "Woody",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "phenolic",
+"name": "Phenolic",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "musty-dusty",
+"name": "Musty / dusty",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "musty-earthy",
+"name": "Musty / earthy",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "moldy-damp",
+"name": "Moldy / damp",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "animalic",
+"name": "Animalic",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "meaty-brothy",
+"name": "Meaty brothy",
+"kind": "f",
+"cat": "other",
+"parent": "papery-musty"
+},
+{
+"id": "green-vegetative",
+"name": "Green / Vegetative",
+"kind": "C",
+"cat": "green-vegetative",
+"parent": null
+},
+{
+"id": "olive-oil",
+"name": "Olive oil",
+"kind": "F",
+"cat": "green-vegetative",
+"parent": "green-vegetative"
+},
+{
+"id": "raw",
+"name": "Raw",
+"kind": "F",
+"cat": "green-vegetative",
+"parent": "green-vegetative"
+},
+{
+"id": "beany",
+"name": "Beany",
+"kind": "F",
+"cat": "green-vegetative",
+"parent": "green-vegetative"
+},
+{
+"id": "greens",
+"name": "Greens",
+"kind": "F",
+"cat": "green-vegetative",
+"parent": "green-vegetative"
+},
+{
+"id": "hay-like",
+"name": "Hay-like",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens"
+},
+{
+"id": "peapod",
+"name": "Peapod",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens"
+},
+{
+"id": "vegetative",
+"name": "Vegetative",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens"
+},
+{
+"id": "dark-green",
+"name": "Dark green",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens"
+},
+{
+"id": "fresh",
+"name": "Fresh",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens"
+},
+{
+"id": "herb-like",
+"name": "Herb-like",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens"
+},
+{
+"id": "under-ripe",
+"name": "Under-ripe",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens"
+},
+{
+"id": "grassy",
+"name": "Grassy",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens",
+"house": true
+},
+{
+"id": "mint",
+"name": "Mint",
+"kind": "f",
+"cat": "green-vegetative",
+"parent": "greens",
+"house": true
+}
+]
+}
